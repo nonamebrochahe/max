@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAXIMILIAN BULŞUT KRUEGER CLICK SIMULATOR</title>
+<style>
+@font-face{font-family:"VCR OSD Mono";src:url("VCR_OSD_MONO_1.001.ttf") format("truetype");font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#fff;color:#111;font-family:"VCR OSD Mono",monospace;overscroll-behavior:none}
+body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px dashed #111;outline-offset:4px}[hidden]{display:none!important}
+#top-controls{position:fixed;top:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:20}
+.control-button{padding:10px 16px;min-width:120px;background:#fff;color:#111;border:3px solid #000;font-size:18px;line-height:1;white-space:nowrap}
+.control-button:hover,#close-achievements:hover,.buy-button:not(:disabled):hover{background:#111;color:#fff}
+.control-button:active,.buy-button:not(:disabled):active{transform:translateY(2px)}
+#stage{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);transition:top 250ms ease}
+#max-frame{width:min(420px,80vw,72vh);aspect-ratio:1;transform-origin:center bottom;position:relative}
+#max-button{display:block;width:100%;height:100%;padding:0;background:transparent;border:0;outline-offset:-2px;overflow:visible;position:relative}
+#max-visual{display:block;position:relative;width:100%;height:100%;background:#fff;border:4px solid #000;transform-origin:center bottom}
+#max{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none}
+#max-button:focus-visible{outline:4px dashed #111;outline-offset:6px}
+#max-visual.bounce{animation:maxBounce 650ms cubic-bezier(.28,1.65,.48,1)}
+@keyframes maxBounce{0%{transform:translateY(0) scale(1,1)}22%{transform:translateY(-55px) scale(.94,1.08)}42%{transform:translateY(0) scale(1.12,.82)}58%{transform:translateY(-25px) scale(.98,1.04)}75%{transform:translateY(0) scale(1.04,.96)}88%{transform:translateY(-7px) scale(.99,1.02)}100%{transform:translateY(0) scale(1,1)}}
+/* Fixed HUD: bottom-right of the browser viewport, outside the MAX image. */
+#max-hud{display:flex;flex-direction:column;align-items:flex-end;gap:5px;position:fixed;right:26px;bottom:22px;max-width:calc(100vw - 40px);background:#fff;color:#111;padding:10px 14px;text-align:right;pointer-events:none;font-weight:normal;z-index:15}
+#counter{display:block;max-width:100%;font-size:clamp(22px,3.5vw,38px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#income,#power-income{display:block;font-size:clamp(12px,1.5vw,16px);line-height:1.2;color:#111;white-space:nowrap}
+#counter.tick{animation:counterTick 180ms ease}@keyframes counterTick{50%{transform:translateY(-3px)}}
+#combo{position:fixed;left:26px;bottom:22px;padding:10px 14px;background:#fff;font-size:clamp(16px,2.5vw,26px);opacity:0;transform:translateY(5px);transition:opacity 120ms,transform 120ms;pointer-events:none}#combo.visible{opacity:1;transform:translateY(0)}
+/* One current card per upgrade type. Old versions exit before new ones enter. */
+#shop{position:fixed;right:22px;top:50%;transform:translateY(-50%);width:205px;z-index:10;display:flex;flex-direction:column;gap:12px}
+.shop-card{background:#fff;border:3px solid #000;padding:14px;overflow-wrap:anywhere}
+.shop-card.enter{animation:slideFromRight 450ms cubic-bezier(.22,1,.36,1) both}
+.shop-card.exit{animation:slideToRight 200ms ease-in both;pointer-events:none}
+@keyframes slideFromRight{0%{opacity:0;transform:translateX(calc(100% + 30px))}75%{opacity:1;transform:translateX(-5px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes slideToRight{to{opacity:0;transform:translateX(calc(100% + 30px))}}
+.shop-title{font-size:18px;line-height:1.3;margin-bottom:8px}.shop-description{font-size:13px;color:#555;margin-bottom:12px}.buy-button{display:block;width:100%;padding:9px 6px;border:2px solid #000;background:#fff;color:#111;font-size:15px;overflow-wrap:anywhere}.buy-button:disabled{cursor:default;border-color:#999;color:#777}.shop-card.owned .buy-button{background:#111;color:#fff;border-color:#111}
+#notification{position:fixed;top:85px;left:50%;transform:translate(-50%,-15px);width:max-content;max-width:calc(100vw - 30px);padding:12px 20px;background:#fff;border:3px solid #000;text-align:center;opacity:0;pointer-events:none;transition:opacity 180ms,transform 180ms;z-index:30}#notification.visible{opacity:1;transform:translate(-50%,0)}#notification-title{font-size:14px;margin-bottom:5px}#notification-text{font-size:20px}
+#achievements-panel{width:min(480px,calc(100vw - 30px));max-height:80vh;padding:20px;background:#fff;color:#111;border:4px solid #000;font-family:inherit;overflow-y:auto}#achievements-panel[open]{animation:panelOpen 220ms ease}#achievements-panel::backdrop{background:rgba(0,0,0,.25)}@keyframes panelOpen{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.panel-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:3px solid #111}.panel-header h2{font-weight:normal;font-size:22px;margin:0}#close-achievements{background:#fff;color:#111;border:2px solid #111;padding:5px 10px;font-size:18px}#achievement-summary{margin:15px 0 8px;font-size:15px}#progress-bar{height:10px;border:2px solid #111;margin-bottom:20px}#progress-fill{height:100%;width:0;background:#111;transition:width 250ms}#statistics{display:grid;gap:7px;border:2px solid #111;padding:12px;margin-bottom:20px;font-size:13px}.stat-row{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}#achievement-list{display:flex;flex-direction:column;gap:9px}.achievement{border:2px solid #111;padding:12px}.achievement.locked{opacity:.38;border-style:dashed}.achievement-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.achievement-status{font-size:10px;white-space:nowrap}.achievement-description{font-size:12px;margin-top:7px;line-height:1.3;color:#555}
+@media (min-width:761px) and (max-width:1000px){body.shop-visible #max-frame{width:min(420px,calc(100vw - 470px),68vh)}}
+@media (max-width:760px){#top-controls{top:12px;left:12px;right:12px}.control-button{min-width:0;padding:10px 9px;font-size:clamp(11px,2.5vw,15px)}body.shop-visible #stage{top:40%}body.shop-visible #max-frame{width:min(420px,78vw,44vh)}#max-hud{right:14px;bottom:14px;padding:8px 0}#shop{top:auto;bottom:92px;right:14px;width:min(190px,48vw);transform:none}.shop-card{padding:8px;border-width:2px}.shop-title{font-size:13px;margin-bottom:4px}.shop-description{font-size:11px;margin-bottom:6px}.buy-button{font-size:12px;padding:6px}#combo{left:14px;bottom:14px;padding:8px 0}#notification{top:65px}#notification-text{font-size:16px}}
+@media (max-width:350px){.control-button{padding:9px 6px}#max-hud{padding:5px 0}#combo{bottom:64px}}
+@media (max-height:480px) and (min-width:600px){body.shop-visible #stage{top:50%}body.shop-visible #max-frame{width:min(420px,60vh,calc(100vw - 400px))}#shop{top:50%;bottom:auto;transform:translateY(-50%);width:170px}.shop-card{padding:8px}.shop-title{font-size:14px;margin-bottom:5px}.shop-description{margin-bottom:5px}}
+@media (max-width:760px) and (min-height:481px){body.two-upgrades #shop{width:calc(100vw - 28px);flex-direction:row;justify-content:flex-end;gap:8px}body.two-upgrades #shop>div{width:min(190px,calc((100vw - 36px)/2))}body.two-upgrades #stage{top:37%}body.two-upgrades #max-frame{width:min(420px,78vw,40vh)}}
+@media (max-height:480px) and (min-width:600px){#shop{gap:6px}.shop-card{padding:6px}.shop-description{font-size:11px}.buy-button{padding:5px;font-size:12px}}
+@media (max-height:480px) and (max-width:599px){body.shop-visible #stage{top:32%}body.shop-visible #max-frame{width:min(70vw,32vh)}body.two-upgrades #shop{width:calc(100vw - 28px);flex-direction:row;justify-content:flex-end;gap:6px;bottom:65px}body.two-upgrades #shop>div{width:min(175px,calc((100vw - 34px)/2))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#save-status{font-size:11px;color:#666;line-height:1.2}
+#save-status.error{color:#111;font-weight:bold}
+.save-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.save-tools button{flex:1;min-width:100px;font-size:12px;padding:7px;border:2px solid #111;background:#fff;color:#111}.save-tools button:hover{background:#111;color:#fff}
+.save-hint{font-size:11px;color:#555;margin:0 0 12px;line-height:1.4}
+@media(max-width:760px){#top-controls{gap:4px}.control-button{padding:9px 5px;font-size:clamp(9px,2.4vw,14px)}#save-status{font-size:9px}}
+/* Amount lives directly above each purchase button. */
+.buy-amount-row{display:flex;align-items:center;gap:6px;margin:0 0 7px;font-size:11px;white-space:nowrap}
+.buy-amount{font:inherit;font-size:14px;text-transform:uppercase;min-width:0;width:100%;padding:5px;border:2px solid #111;background:#fff;color:#111;border-radius:0;text-align:center;user-select:text}
+.buy-amount:focus{outline:1px solid #111;outline-offset:1px}.buy-amount[aria-invalid="true"]{border-style:dashed}
+.buy-amount:disabled{opacity:.65}
+#max-button:focus:not(:focus-visible){outline:none}
+@media(max-width:760px){.buy-amount-row{font-size:10px;margin-bottom:4px;gap:4px}.buy-amount{font-size:12px;padding:3px}}
+
+/* V5.2: text never changes control or shop card geometry. */
+#top-controls .control-button{flex:0 0 150px;width:150px;height:44px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
+#top-controls #achievements-button{flex-basis:230px;width:230px}
+#shop>div{min-width:0}
+.shop-card{width:100%;min-width:0;overflow:hidden}
+.shop-title,.shop-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.25;height:2.5em;min-height:2.5em;max-height:2.5em}
+.buy-amount-row{height:30px;min-width:0}
+.buy-amount{flex:1 1 0;width:0;height:30px;min-width:0}
+.buy-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;height:46px;min-height:46px;max-height:46px;padding:3px 4px;line-height:1.1;overflow:hidden;white-space:nowrap}
+.buy-button span{display:block;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buy-button .buy-price{font-size:.86em}
+.save-tools button{flex:1 1 0;min-width:0;height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px}
+@media(max-width:760px){#top-controls .control-button{flex:1 1 0;width:0;height:36px;padding:0 4px}#top-controls #achievements-button{flex:1.6 1 0;width:0}.buy-amount-row,.buy-amount{height:25px}.buy-button{height:36px;min-height:36px;max-height:36px}}
+@media(max-height:480px){.buy-amount-row,.buy-amount{height:24px}.buy-button{height:36px;min-height:36px;max-height:36px}}
+/* V5.4: effects persist until the next click; original black/white layout stays intact. */
+#max-visual.bounce{animation-duration:var(--bounce-ms,650ms)}
+#max-effect{position:absolute;inset:0;display:block;opacity:0;pointer-events:none;overflow:hidden;z-index:1}
+#max-visual.gold-hit #max-effect{background:linear-gradient(130deg,#a75c00 0%,#ffd03a 35%,#fff4ad 49%,#ffca23 65%,#b77300 100%);mix-blend-mode:color;opacity:.95}
+#max-visual.rainbow-hit #max-effect{background:linear-gradient(120deg,#ff365a,#ffbb25,#f5ff38,#35ed8b,#38bfff,#7155ff,#ff46d7);mix-blend-mode:color;opacity:.95;animation:rainbowHit 1.5s linear infinite}
+#max-visual.gold-hit{border-color:#e2ac20;box-shadow:0 0 14px #ffd33888}
+#max-visual.rainbow-hit{border-color:#af65ff;box-shadow:0 0 15px #a05aff80}
+@keyframes rainbowHit{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+/* V5.6: independent 3D hover layer, bounce remains on the inner card. */
+#max-button{perspective:900px;touch-action:manipulation}
+#max-tilt{position:relative;display:block;width:100%;height:100%;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform 420ms cubic-bezier(.2,.8,.2,1);will-change:transform;pointer-events:none}
+#max-tilt.tracking{transition:transform 150ms ease-out}
+#max-visual{isolation:isolate;transition:box-shadow 220ms,border-color 220ms}
+#max-visual.gold-hit{border-color:#bb830b;box-shadow:0 0 0 2px #ffe69b,0 0 0 5px #9b620b,0 12px 30px #ab750642,inset 0 0 20px #ffe49a}
+#max-visual.gold-hit #max-effect{background:linear-gradient(125deg,#a46a12,#ffe3a2 34%,#f2b72b 62%,#ffe79a 85%,#ad7414);opacity:1}
+#max-visual.rainbow-hit{border-color:#a179e8;box-shadow:0 0 0 2px #e9d8ff,0 0 0 5px #aa83e6,0 12px 30px #9466c94a}
+#card-shine{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--mx,50%) var(--my,50%),rgba(255,255,255,.95),rgba(255,244,195,.28) 25%,transparent 65%);mix-blend-mode:screen;transition:opacity 300ms;}
+#max-tilt.tracking #card-shine{opacity:.18}
+#max-tilt.tracking #max-visual.gold-hit #card-shine,#max-tilt.tracking #max-visual.rainbow-hit #card-shine{opacity:.85}
+/* V5.8: no rarity text on the image. */
+#rarity-tag{display:none!important}
+/* V5.9: compact 3:1 purchase button; one level per purchase. */
+.power-shop-card{border:3px solid #111;padding:12px;background:#fff;box-shadow:4px 4px 0 #111;display:flex;flex-direction:column;align-items:center;gap:8px}
+.power-shop-card .shop-title{width:100%;display:block;height:20px;min-height:20px;max-height:20px;line-height:20px;margin:0;text-align:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.power-shop-card .shop-description{width:100%;display:block;height:18px;min-height:18px;max-height:18px;line-height:18px;margin:0;text-align:center;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#555}
+#power-buy{width:min(168px,100%);aspect-ratio:3 / 1;height:auto;min-height:0;max-height:none;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border:2px solid #111;background:#111;color:#fff;box-shadow:0 3px 0 #777;font-size:15px;line-height:1;transition:transform 100ms,box-shadow 100ms,background 150ms;padding:4px;overflow:hidden}
+#power-buy .buy-price{font-size:11px;font-weight:normal}
+#power-buy:not(:disabled):hover{background:#333;color:#fff;transform:translateY(-1px);box-shadow:0 4px 0 #777}
+#power-buy:not(:disabled):active{transform:translateY(3px);box-shadow:0 0 0 #777}
+#power-buy:disabled{background:#eee;color:#777;border-color:#aaa;box-shadow:0 3px 0 #ccc;cursor:default}
+.power-shop-card.owned #power-buy{background:#eee;color:#777;border-color:#aaa}
+@media(max-width:760px){.power-shop-card{padding:8px;gap:5px;box-shadow:3px 3px 0 #111}.power-shop-card .shop-title{font-size:11px}.power-shop-card .shop-description{font-size:10px}#power-buy{font-size:12px;gap:2px}#power-buy .buy-price{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#max-tilt{transform:none!important}#card-shine{display:none}}
+.achievement-reward{font-size:12px;margin-top:9px;padding-top:7px;border-top:1px solid #111;color:#111;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="top-controls">
+  <button id="sound-button" class="control-button" type="button" aria-pressed="true">SOUND: ON</button>
+  <button id="achievements-button" class="control-button" type="button">ACHIEVEMENTS</button>
+  <button id="refresh-button" class="control-button" type="button">REFRESH</button>
+</div>
+<div id="stage"><div id="max-frame">
+  <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
+</div></div>
+<div id="max-hud"><span id="power-income">+1 MAX/click</span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
+<div id="combo">COMBO: x0</div>
+<div id="shop" hidden>
+<div id="auto-slot" hidden><div id="shop-card" class="shop-card"><div id="shop-title" class="shop-title"></div><div id="shop-description" class="shop-description"></div><label class="buy-amount-row" for="auto-amount">BUY AMOUNT <input id="auto-amount" class="buy-amount" type="text" value="1" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Auto Clicker buy amount" title="Enter a whole number or MAX"></label><button id="buy-button" class="buy-button" type="button"></button></div></div>
+<div id="power-slot" hidden><div id="power-card" class="shop-card power-shop-card"><div id="power-title" class="shop-title"></div><div id="power-description" class="shop-description"></div><button id="power-buy" class="buy-button power-buy-button" type="button"></button></div></div>
+</div>
+<div id="notification" role="status"><div id="notification-title"></div><div id="notification-text"></div></div>
+<dialog id="achievements-panel" aria-labelledby="achievements-title">
+  <div class="panel-header"><h2 id="achievements-title">ACHIEVEMENTS</h2><button id="close-achievements" type="button" aria-label="Close achievements">X</button></div>
+  <div id="achievement-summary">0 / 0 UNLOCKED</div><div id="progress-bar"><div id="progress-fill"></div></div>
+  <div id="statistics">
+    <div class="stat-row"><span>TOTAL MAX:</span><span id="stat-total">0</span></div>
+    <div class="stat-row"><span>MANUAL CLICKS:</span><span id="stat-manual">0</span></div>
+    <div class="stat-row"><span>AUTO CLICKS:</span><span id="stat-auto">0</span></div>
+    <div class="stat-row"><span>BEST COMBO:</span><span id="stat-combo">0</span></div>
+    <div class="stat-row"><span>AUTO CLICKER:</span><span id="stat-level">NONE</span></div>
+    <div class="stat-row"><span>CLICK POWER:</span><span id="stat-power">1 MAX/click</span></div>
+  </div>
+  <div class="save-tools"><button id="save-now" type="button">SAVE NOW</button><button id="export-save" type="button">EXPORT SAVE</button><button id="import-save" type="button">IMPORT SAVE</button><input id="save-file" type="file" accept=".json,application/json" hidden></div>
+  <p class="save-hint">SPACE: CLICK · A: ACHIEVEMENTS · R: REFRESH · M: SOUND</p>
+  <div id="achievement-list"></div>
+</dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = "max_click_simulator_v3"; // Keep the original save key.
+const BACKUP_KEY = "max_click_simulator_v3_backup";
+const OLD_STORAGE_KEY = "max_click_simulator_count";
+const SOUND_STORAGE_KEY = "max_click_simulator_sound";
+const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
+const LIMIT = Number.MAX_SAFE_INTEGER;
+// REBIRTH INTEGRATION: keep all auto-clicker code, levels and historical progress.
+// Future rebirth unlock can replace this gate. On unlock, reset autoTimestamp to
+// Date.now(), autoRemainder to 0, saveGame(), checkShopUnlocks(), updateUI(), startAuto().
+function isAutoEnabled(){return false}
+const safe = (n, fallback = 0) => Number.isSafeInteger(n) && n >= 0 ? n : fallback;
+const asInt = (n,fallback=0) => (typeof n === "number" || (typeof n === "string" && /^\d+$/.test(n))) ? safe(Number(n),fallback) : fallback;
+const plus = (a,b) => Math.min(LIMIT,a+b);
+function read(key){try{return localStorage.getItem(key)}catch{return null}}
+function write(key,value){try{localStorage.setItem(key,String(value));return localStorage.getItem(key)===String(value)}catch(e){console.warn("Could not save MAX data",e);return false}}
+function parseSave(raw){
+  try{const s=JSON.parse(raw);return s && typeof s==="object" && !Array.isArray(s) && asInt(s.balance,-1)>=0 ? s:null}catch{return null}
+}
+function loadGame(raw){
+  const old=asInt(read(OLD_STORAGE_KEY));
+  const s=parseSave(raw)||{balance:old,total:old,manual:old};
+  const balance=asInt(s.balance,old),level=asInt(s.autoLevel);
+  // V4.4 used clickLevel. Also accept older numeric-string and power-only saves.
+  const storedPower=asInt(s.clickPower,1);
+  const clickLevel=asInt(s.clickLevel,asInt(s.mousePowerLevel,Math.max(0,storedPower-1)));
+  return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[]};
+}
+function getSavedRaw(){
+  const main=read(STORAGE_KEY),backup=read(BACKUP_KEY),m=parseSave(main),b=parseSave(backup);
+  if(!m)return b?backup:null;
+  if(b && asInt(b.revision)>asInt(m.revision))return backup;
+  return main;
+}
+let lastSavedRaw=getSavedRaw();
+let state=loadGame(lastSavedRaw),soundEnabled=read(SOUND_STORAGE_KEY)!=="off";
+function snapshot(){return {...state,clickPower:plus(state.clickLevel,1),schemaVersion:10}}
+let saveWarning=false;
+function saveGame(){
+  const latest=parseSave(getSavedRaw());
+  state.revision=plus(Math.max(state.revision,asInt(latest?.revision)),1);
+  const raw=JSON.stringify(snapshot());
+  const mainOK=write(STORAGE_KEY,raw),backupOK=write(BACKUP_KEY,raw);
+  if(mainOK||backupOK){lastSavedRaw=raw;write(OLD_STORAGE_KEY,state.balance)}
+  saveWarning=!mainOK||!backupOK;
+  const status=$("save-status");status.textContent=mainOK&&backupOK?"SAVE: OK":mainOK||backupOK?"SAVE: PARTIAL":"SAVE: FAILED";status.classList.toggle("error",saveWarning);
+  return mainOK||backupOK;
+}
+const frame=$("max-visual"),maxButton=$("max-button"),maxImage=$("max"),counter=$("counter"),income=$("income"),comboDisplay=$("combo"),shop=$("shop"),card=$("shop-card"),buyButton=$("buy-button"),panel=$("achievements-panel"),achButton=$("achievements-button"),soundButton=$("sound-button");
+const autoSlot=$("auto-slot"),powerSlot=$("power-slot"),powerCard=$("power-card"),powerBuy=$("power-buy");
+function updateShopVisibility(){const visible=!autoSlot.hidden||!powerSlot.hidden;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden)}
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+// The displayed rarity is a queued reward, consumed by the NEXT accepted click.
+const RAINBOW_CHANCE=.01, GOLD_CHANCE=.05;
+const HIT_MULTIPLIER={normal:1,gold:2,rainbow:5};
+let lastVisualAt=-Infinity,lastVisualDuration=0;
+function rollHit(){const r=Math.random();return r<RAINBOW_CHANCE?"rainbow":r<RAINBOW_CHANCE+GOLD_CHANCE?"gold":"normal"}
+function paintHit(){
+  const hit=state.nextHit;
+  frame.classList.toggle("gold-hit",hit==="gold");
+  frame.classList.toggle("rainbow-hit",hit==="rainbow");
+  const tag=$("rarity-tag");
+  tag.hidden=true;
+  tag.textContent="";
+  maxButton.setAttribute("aria-label","Click MAX");
+}
+function previewManualReward(){
+  const reward=BigInt(getClickPower())*BigInt(HIT_MULTIPLIER[state.nextHit]);
+  const room=BigInt(LIMIT-state.balance);
+  return Number(reward>room?room:reward);
+
+}
+function announceQueuedHit(){if(state.nextHit==="gold"||state.nextHit==="rainbow")playRareCue(state.nextHit)}
+function animateHit(automatic=false){
+  if(document.hidden||panel.open||reducedMotion.matches)return;
+  const now=performance.now();
+  // Limit bounce redraws at high CPS, never the rewards or color changes.
+  if(automatic&&now-lastVisualAt<lastVisualDuration)return;
+  const duration=automatic?Math.max(180,Math.min(650,Math.round(900/Math.max(1,state.autoLevel)))):650;
+  lastVisualAt=now;lastVisualDuration=duration;
+  frame.style.setProperty("--bounce-ms",`${duration}ms`);
+  restartAnimation(frame,"bounce");
+}
+// Efficient binomial sampling for huge offline/automatic click batches.
+// Beta splitting uses order statistics; small batches roll each click directly.
+function randomOpen(){return Math.max(Number.MIN_VALUE,Math.random())}
+function gammaSample(shape){
+  const d=shape-1/3,c=1/Math.sqrt(9*d);
+  for(;;){
+    const x=Math.sqrt(-2*Math.log(randomOpen()))*Math.cos(2*Math.PI*Math.random());
+    const t=1+c*x;if(t<=0)continue;
+    const v=t*t*t,u=randomOpen();
+    if(u<1-.0331*x*x*x*x||Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v;
+  }
+}
+function binomial(n,p){
+  let result=0;
+  while(n>128&&p>0&&p<1){
+    const k=Math.floor(n/2)+1;
+    const x=gammaSample(k),y=gammaSample(n-k+1),u=x/(x+y);
+    if(u>p){n=k-1;p=Math.min(1,p/u)}
+    else{result+=k;n-=k;p=Math.max(0,(p-u)/(1-u))}
+  }
+  if(p>=1)return result+n;
+  if(p<=0)return result;
+  for(let i=0;i<n;i++)if(Math.random()<p)result++;
+  return result;
+}
+function autoRewards(clicks,room){
+  state.lastReward=null;
+  const n=Number(clicks>BigInt(LIMIT)?BigInt(LIMIT):clicks);
+  if(n===0)return 0;
+  let reward=BigInt(HIT_MULTIPLIER[state.nextHit]);
+  state.lastHit=state.nextHit;
+  if(n<=128){
+    for(let i=1;i<n;i++){state.lastHit=rollHit();reward+=BigInt(HIT_MULTIPLIER[state.lastHit])}
+  }else{
+    const middle=n-2;
+    const rainbow=binomial(middle,RAINBOW_CHANCE);
+    const gold=binomial(middle-rainbow,GOLD_CHANCE/(1-RAINBOW_CHANCE));
+    state.lastHit=rollHit();
+    reward+=BigInt(middle)+4n*BigInt(rainbow)+BigInt(gold)+BigInt(HIT_MULTIPLIER[state.lastHit]);
+  }
+  state.nextHit=rollHit();
+  return Number(reward>room?room:reward);
+}
+let currentImage=0;
+const preloadedImages=Array.from({length:TOTAL_IMAGES},(_,i)=>{const img=new Image();img.src=`max${i+1}.png`;return img});
+function refreshMax(){let next;do{next=1+Math.floor(Math.random()*TOTAL_IMAGES)}while(next===currentImage);currentImage=next;maxImage.src=`max${next}.png`;frame.classList.remove("bounce");paintHit()}
+function restartAnimation(element,name){element.classList.remove(name);void element.offsetWidth;element.classList.add(name)}
+frame.addEventListener("animationend",e=>{if(e.animationName==="maxBounce")frame.classList.remove("bounce")});
+counter.addEventListener("animationend",e=>{if(e.animationName==="counterTick")counter.classList.remove("tick")});
+// Audio: preserve escalating and overlapping manual sounds.
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+let audioCtx=null;try{if(AudioCtx)audioCtx=new AudioCtx({latencyHint:"interactive"})}catch{}
+const buffers={},templates={},sources=new Set(),fallbacks=new Set();
+const rareTemplates={gold:new Audio("gold.mp3"),rainbow:new Audio("rainbow.mp3")};
+for(const key of Object.keys(rareTemplates))rareTemplates[key].preload="auto";
+const bgMusic=new Audio("music.mp3");
+bgMusic.loop=true;bgMusic.preload="auto";bgMusic.volume=.18;
+let bgMusicStarted=false;
+for(let i=1;i<=TOTAL_SOUNDS;i++){const a=new Audio(`click${i}.mp3`);a.preload="auto";templates[i]=a;if(audioCtx){fetch(`click${i}.mp3`).then(r=>{if(!r.ok)throw Error("Audio unavailable");return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).then(b=>{buffers[i]=b}).catch(()=>{})}}
+function startBackgroundMusic(){
+  if(!soundEnabled)return;
+  bgMusic.volume=.18;
+  if(bgMusicStarted && !bgMusic.paused)return;
+  const start=bgMusic.play();
+  if(start && typeof start.catch==="function")start.then(()=>{bgMusicStarted=true}).catch(()=>{});
+}
+function unlockAudio(){if(audioCtx && audioCtx.state!=="running")audioCtx.resume().catch(()=>{});startBackgroundMusic()}
+function playSound(i){
+  if(!soundEnabled)return;unlockAudio();
+  if(audioCtx && audioCtx.state==="running" && buffers[i]){try{const s=audioCtx.createBufferSource();s.buffer=buffers[i];s.connect(audioCtx.destination);sources.add(s);s.onended=()=>{sources.delete(s);s.disconnect()};s.start(0);return}catch{}}
+  const a=templates[i].cloneNode(true);fallbacks.add(a);const done=()=>fallbacks.delete(a);a.addEventListener("ended",done,{once:true});a.addEventListener("error",done,{once:true});a.play().catch(done);
+}
+function playRareCue(hit){
+  if(!soundEnabled||!rareTemplates[hit])return;
+  unlockAudio();
+  const a=rareTemplates[hit].cloneNode(true);
+  a.volume=hit==="rainbow"?.6:.5;
+  fallbacks.add(a);
+  const done=()=>fallbacks.delete(a);
+  a.addEventListener("ended",done,{once:true});
+  a.addEventListener("error",done,{once:true});
+  a.play().catch(done);
+}
+function stopSounds(){for(const s of sources){try{s.stop()}catch{}}sources.clear();for(const a of fallbacks){a.pause();try{a.currentTime=0}catch{}}fallbacks.clear();bgMusic.pause();bgMusicStarted=false}
+function updateSound(){soundButton.textContent=soundEnabled?"SOUND: ON":"SOUND: OFF";soundButton.setAttribute("aria-pressed",String(soundEnabled))}
+function toggleSound(){soundEnabled=!soundEnabled;write(SOUND_STORAGE_KEY,soundEnabled?"on":"off");updateSound();if(soundEnabled)unlockAudio();else stopSounds()}
+// Notifications use a queue so simultaneous achievements are not lost.
+let noticeTimer=null;const notices=[];
+function notify(title,message){notices.push([title,message]);if(noticeTimer===null)nextNotice()}
+function nextNotice(){const n=notices.shift();if(!n){$("notification").classList.remove("visible");noticeTimer=null;return}$("notification-title").textContent=n[0];$("notification-text").textContent=n[1];$("notification").classList.add("visible");noticeTimer=setTimeout(()=>{$("notification").classList.remove("visible");noticeTimer=setTimeout(nextNotice,200)},2400)}
+// Retain all V3 achievements, plus higher upgrade targets.
+const ACHIEVEMENTS=[
+["first_max","YOO WELCOME MAX","Click MAX for the first time.",s=>s.manual>=1,5],
+["ten_max","MAX IS HOTTT","Earn 10 MAX in total.",s=>s.total>=10,10],
+["fifty_max","MAX BRO?","Earn 50 MAX in total.",s=>s.total>=50,20],
+["hundred_max","BRO OMG","Earn 100 MAX in total.",s=>s.total>=100,30],
+["five_hundred_max","BISMILLAH MAX?","Earn 500 MAX in total.",s=>s.total>=500,75],
+["thousand_max","MAX KEYS","Earn 1000 MAX in total.",s=>s.total>=1000,150],
+["five_thousand_max","MAX ZA GOAT","Earn 5000 MAX in total.",s=>s.total>=5000,500],
+["ten_thousand_max","MAXIMILIAN BULUT KRUEGER","Earn 10000 MAX in total.",s=>s.total>=10000,1000],
+["hundred_thousand_max","MASHALLAH","Earn 100000 MAX in total.",s=>s.total>=100000,5000],
+["manual_master","NO SHORTCUTS","Click MAX manually 250 times.",s=>s.manual>=250,50],
+["auto_v1","AUTOMATION","Purchase Auto Clicker V1.",s=>s.autoLevel>=1,20],
+["auto_v2","THE UPGRADE","Purchase Auto Clicker V2.",s=>s.autoLevel>=2,30],
+["auto_hundred","MAX MACHINE","Earn 100 MAX automatically.",s=>s.auto>=100,50],
+["combo_10","CLICK MANIAC","Reach a combo of 10.",s=>s.bestCombo>=10,10],
+["combo_50","UNSTOPPABLE","Reach a combo of 50.",s=>s.bestCombo>=50,50],
+["auto_v5","MAX FACTORY","Purchase Auto Clicker V5.",s=>s.autoLevel>=5,100],
+["auto_v10","MAX INDUSTRY","Purchase Auto Clicker V10.",s=>s.autoLevel>=10,200],
+["auto_v50","MAX EMPIRE","Purchase Auto Clicker V50.",s=>s.autoLevel>=50,1000],
+["auto_v100","BEYOND MAX","Purchase Auto Clicker V100.",s=>s.autoLevel>=100,2500],
+["power_v1","POWER UP","Purchase Click Power V1.",s=>s.clickLevel>=1,10],
+["power_v5","HEAVY CLICKER","Purchase Click Power V5.",s=>s.clickLevel>=5,50],
+["power_v10","MAX FORCE","Purchase Click Power V10.",s=>s.clickLevel>=10,100],
+["power_v50","UNLIMITED POWER","Purchase Click Power V50.",s=>s.clickLevel>=50,500],
+["power_v100","MAXIMUM IMPACT","Purchase Click Power V100.",s=>s.clickLevel>=100,1500]
+];
+function visibleAchievements(){return ACHIEVEMENTS.filter(a=>isAutoEnabled()||!a[0].startsWith("auto_")||a[3](state))}
+function earned(){const claims=new Set(state.achievementClaims);return new Set(visibleAchievements().filter(a=>claims.has(a[0])).map(a=>a[0]))}
+let unlocked=earned();
+function updateAchievementButton(){achButton.textContent=`ACHIEVEMENTS (${unlocked.size})`;achButton.title=achButton.textContent}
+function updateStatistics(){$("stat-auto").parentElement.hidden=!isAutoEnabled();$("stat-level").parentElement.hidden=!isAutoEnabled();for(const k of ["total","manual","auto"])$("stat-"+k).textContent=state[k];$("stat-combo").textContent=`x${state.bestCombo}`;$("stat-level").textContent=state.autoLevel?`V${state.autoLevel}`:"NONE";$("stat-power").textContent=`${getClickPower()} MAX/click`}
+function renderAchievements(){
+  const list=$("achievement-list");list.replaceChildren();
+  for(const [id,name,desc,,reward] of visibleAchievements()){const yes=unlocked.has(id),item=document.createElement("div"),head=document.createElement("div"),n=document.createElement("span"),status=document.createElement("span"),d=document.createElement("div");item.className="achievement"+(yes?"":" locked");head.className="achievement-heading";n.textContent=name;status.className="achievement-status";status.textContent=yes?"[ UNLOCKED ]":"[ LOCKED ]";d.className="achievement-description";d.textContent=desc;const r=document.createElement("div");r.className="achievement-reward";r.textContent=yes?`REWARD: +${reward} MAX · RECEIVED`:`REWARD: +${reward} MAX`;head.append(n,status);item.append(head,d,r);list.append(item)}
+  $("achievement-summary").textContent=`${unlocked.size} / ${visibleAchievements().length} UNLOCKED`;$("progress-fill").style.width=`${100*unlocked.size/visibleAchievements().length}%`;updateStatistics();
+}
+function checkAchievements(quiet=false){
+  // Mark rewards before crediting them. Save claims and balance together.
+  const claimed=new Set(state.achievementClaims);let changed=false,totalReward=0,count=0;
+  let previousCount;
+  do{previousCount=count;for(const [id,name,,test,reward] of visibleAchievements()){
+    if(claimed.has(id)||!test(state))continue;
+    claimed.add(id);state.achievementClaims.push(id);changed=true;count++;
+    const gain=Math.min(reward,LIMIT-state.balance);
+    state.balance+=gain;state.total=plus(state.total,gain);totalReward=plus(totalReward,gain);
+    if(!quiet)notify("ACHIEVEMENT UNLOCKED",`${name} · +${gain} MAX`);
+  }}while(count!==previousCount);
+  if(changed){unlocked=earned();checkShopUnlocks();saveGame();updateUI();if(panel.open)renderAchievements();if(quiet)notify("ACHIEVEMENT REWARDS",`${count} UNLOCKED · +${totalReward} MAX`)}
+}
+function openAchievements(){renderAchievements();if(!panel.open)panel.showModal()}
+// Unlimited upgrade sequence, not an array of hardcoded versions.
+// Vn costs n*10 MAX and replaces the previous speed with n MAX/sec.
+function price(level){return level*10}
+function canRepresentPrice(level){return Number.isSafeInteger(price(level)) && price(level)<LIMIT}
+function getClickPower(){return plus(state.clickLevel,1)}
+// Calculate the cost of consecutive upgrades without looping through every level.
+function parseAmount(value){
+  const text=String(value).trim().toUpperCase();
+  if(text==="MAX")return "MAX";
+  if(!/^\d+$/.test(text))return null;
+  const n=Number(text);return Number.isSafeInteger(n)&&n>0?n:null;
+}
+function purchasePlan(level,balance,amount=1){
+  const empty={count:0,cost:0};
+  if(amount===null||!canRepresentPrice(level+1))return empty;
+  const cost=n=>5n*BigInt(n)*(2n*BigInt(level)+BigInt(n)+1n);
+  const maxLevel=Math.floor((LIMIT-1)/10)-level;
+  if(amount!=="MAX"){
+    if(!Number.isSafeInteger(amount)||amount<1||amount>maxLevel)return empty;
+    const total=cost(amount);return {count:total<=BigInt(balance)?amount:0,cost:total<=BigInt(LIMIT)?Number(total):null};
+  }
+  let lo=0,hi=Math.min(Math.floor(balance/10),maxLevel);
+  while(lo<hi){const mid=lo+Math.ceil((hi-lo)/2);if(cost(mid)<=BigInt(balance))lo=mid;else hi=mid-1}
+  return {count:lo,cost:Number(cost(lo))};
+}
+function paintPurchase(button,input,target,level,busy){
+  const amount=parseAmount(input.value),p=purchasePlan(level,state.balance,amount);
+  input.setAttribute("aria-invalid",String(amount===null));
+  let label,detail="";
+  if(target.owned){label="ACTIVE";button.disabled=true}
+  else {
+    label=amount===null?"ENTER AMOUNT":amount==="MAX"?(p.count?`BUY x${p.count}`:"BUY MAX"):p.cost===null?"AMOUNT TOO HIGH":`BUY${amount===1?"":" x"+amount}`;
+    if(amount!==null&&p.cost!==null&&(amount!=="MAX"||p.count))detail=`${p.cost} MAX`;
+    button.disabled=busy||target.level!==level+1||!p.count;
+  }
+  const full=detail?`${label}: ${detail}`:label;
+  if(button.title!==full||!button.firstElementChild){
+    const top=document.createElement("span"),bottom=document.createElement("span");
+    top.textContent=label;bottom.className="buy-price";bottom.textContent=detail;
+    button.replaceChildren(top);if(detail)button.append(bottom);
+    button.title=full;button.setAttribute("aria-label",full);
+  }
+}
+function upgradeHint(level,balance){return canRepresentPrice(level+1)?` · NEXT: ${price(level+1)} MAX`:""}
+function checkShopUnlocks(){const next=state.autoLevel+1;if(isAutoEnabled()&&canRepresentPrice(next)&&state.balance>price(next))state.unlockedOffer=Math.max(state.unlockedOffer,next);const powerNext=state.clickLevel+1;if(canRepresentPrice(powerNext)&&state.balance>price(powerNext))state.clickOffer=Math.max(state.clickOffer,powerNext)}
+function desiredCard(){if(!isAutoEnabled())return null;if(state.unlockedOffer>state.autoLevel)return {level:state.autoLevel+1,owned:false};if(state.autoLevel>0)return {level:state.autoLevel,owned:true};return null}
+let displayed=null,transitioning=false,transitionTimer=null;
+function paintCard(target){
+  displayed=target;card.classList.toggle("owned",target.owned);$("shop-title").textContent=`AUTO CLICKER V${target.level}`;$("shop-description").textContent=`+${target.level} MAX / SEC`+(target.owned?upgradeHint(target.level,state.balance):"");for(const id of ["shop-title","shop-description"])$(id).title=$(id).textContent;paintBuyButton();
+}
+function paintBuyButton(){if(!displayed)return;paintPurchase(buyButton,$("auto-amount"),displayed,state.autoLevel,transitioning)}
+function enterCard(target){transitioning=false;card.classList.remove("exit","enter");paintCard(target);autoSlot.hidden=false;updateShopVisibility();restartAnimation(card,"enter")}
+function finishExit(){clearTimeout(transitionTimer);const target=desiredCard();if(target){enterCard(target)}else{transitioning=false;displayed=null;autoSlot.hidden=true;updateShopVisibility();card.classList.remove("exit","enter")}}
+function updateShop(){
+  if(!isAutoEnabled()){clearTimeout(transitionTimer);transitioning=false;displayed=null;autoSlot.hidden=true;buyButton.disabled=true;card.classList.remove("enter","exit");updateShopVisibility();return}
+  const target=desiredCard();
+  if(transitioning)return;
+  if(!target&&!displayed)return;
+  if(!displayed){enterCard(target);return}
+  if(target && target.level===displayed.level){paintCard(target);return}
+  // Different version: never display two cards at the same time.
+  transitioning=true;buyButton.disabled=true;card.classList.remove("enter");
+  if(reducedMotion.matches){finishExit();return}
+  restartAnimation(card,"exit");transitionTimer=setTimeout(finishExit,230);
+}
+card.addEventListener("animationend",e=>{if(e.animationName==="slideToRight"&&transitioning)finishExit();if(e.animationName==="slideFromRight")card.classList.remove("enter")});
+// Independent click power upgrade: Vn gives n+1 per manual click.
+let powerDisplayed=null,powerTransitioning=false,powerTransitionTimer=null;
+function desiredPower(){if(state.clickOffer>state.clickLevel)return {level:state.clickLevel+1,owned:false};if(state.clickLevel>0)return {level:state.clickLevel,owned:true};return null}
+function paintPower(target){
+  powerDisplayed=target;
+  powerCard.classList.toggle("owned",target.owned);
+  $("power-title").textContent=`CLICK POWER V${target.level}`;
+  $("power-description").textContent=target.owned?`+${getClickPower()} MAX / CLICK`:`${getClickPower()} → ${target.level+1} MAX / CLICK`;
+  for(const id of ["power-title","power-description"])$(id).title=$(id).textContent;
+  const next=state.clickLevel+1;
+  const p=purchasePlan(state.clickLevel,state.balance,1);
+  const label=target.owned?"ACTIVE":"BUY";
+  const detail=canRepresentPrice(next)?`${price(next)} MAX`:"MAX LEVEL";
+  powerBuy.disabled=target.owned||powerTransitioning||target.level!==next||!p.count;
+  const full=`${label}: ${detail}`;
+  if(powerBuy.title!==full||!powerBuy.firstElementChild){
+    const top=document.createElement("span"),bottom=document.createElement("span");
+    top.textContent=label;bottom.className="buy-price";bottom.textContent=detail;
+    powerBuy.replaceChildren(top,bottom);powerBuy.title=full;powerBuy.setAttribute("aria-label",full);
+  }
+}
+function enterPower(target){powerTransitioning=false;powerCard.classList.remove("exit","enter");paintPower(target);powerSlot.hidden=false;updateShopVisibility();restartAnimation(powerCard,"enter")}
+function finishPowerExit(){clearTimeout(powerTransitionTimer);const target=desiredPower();if(target){enterPower(target)}else{powerTransitioning=false;powerDisplayed=null;powerSlot.hidden=true;updateShopVisibility();powerCard.classList.remove("exit","enter")}}
+function updatePowerShop(){const target=desiredPower();if(powerTransitioning)return;if(!target&&!powerDisplayed)return;if(!powerDisplayed){enterPower(target);return}if(target&&target.level===powerDisplayed.level){paintPower(target);return}powerTransitioning=true;powerBuy.disabled=true;powerCard.classList.remove("enter");if(reducedMotion.matches){finishPowerExit();return}restartAnimation(powerCard,"exit");powerTransitionTimer=setTimeout(finishPowerExit,230)}
+powerCard.addEventListener("animationend",e=>{if(e.animationName==="slideToRight"&&powerTransitioning)finishPowerExit();if(e.animationName==="slideFromRight")powerCard.classList.remove("enter")});
+function buyPower(){
+  collectAuto(Date.now(),true);
+  if(powerTransitioning||!powerDisplayed||powerDisplayed.owned||powerDisplayed.level!==state.clickLevel+1||state.clickOffer<state.clickLevel+1)return;
+  const p=purchasePlan(state.clickLevel,state.balance,1);if(!p.count)return;
+  state.balance-=p.cost;state.clickLevel+=p.count;state.clickOffer=state.clickLevel;
+  checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`CLICK POWER V${state.clickLevel}`);checkAchievements();
+}
+function updateUI(){paintHit();counter.textContent=`MAX: ${state.balance}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
+  $("power-income").textContent=`+${getClickPower()} MAX/click`;
+  updateShop();updatePowerShop();updateAchievementButton();if(panel.open)updateStatistics()}
+function addMax(amount,automatic=false){if(automatic&&!isAutoEnabled())return;const gain=Math.min(amount,LIMIT-state.balance);if(gain<=0)return;state.balance+=gain;state.total=plus(state.total,gain);if(automatic)state.auto=plus(state.auto,gain);else state.manual=plus(state.manual,1);checkShopUnlocks();saveGame();updateUI();checkAchievements();}
+// Wall-clock automatic earnings: active, background and closed game time.
+// The saved timestamp and fractional MAX are committed with the balance.
+let autoTimer=null;
+function syncGame(){
+  const raw=getSavedRaw();
+  if(raw===null||raw===lastSavedRaw||asInt(parseSave(raw)?.revision)<state.revision)return;
+  lastSavedRaw=raw;state=loadGame(raw);checkShopUnlocks();unlocked=earned();updateUI();
+  checkAchievements(true);if(panel.open)renderAchievements();
+}
+function collectAuto(now=Date.now(),force=false,animate=false){
+  syncGame();
+  if(!isAutoEnabled()){
+    // No income, no automatic hit rolls and no offline accumulation while locked.
+    state.autoTimestamp=now;state.autoRemainder=0;
+    if(force)saveGame();
+    return 0;
+  }
+  const elapsed=Math.max(0,now-state.autoTimestamp);
+  if(!state.autoLevel){
+    if(force&&elapsed>0){state.autoTimestamp=now;state.autoRemainder=0;saveGame()}
+    return 0;
+  }
+  if(!elapsed)return 0;
+  // Integer milli-MAX arithmetic preserves fractions without rounding drift.
+  const units=BigInt(elapsed)*BigInt(state.autoLevel)+BigInt(state.autoRemainder);
+  const whole=units/1000n;
+  if(!force&&whole===0n)return 0;
+  const room=BigInt(LIMIT-state.balance);
+  const gain=whole>0n?autoRewards(whole,room):0;
+  state.autoTimestamp=now;
+  state.autoRemainder=Number(units%1000n);
+  if(gain>0)addMax(gain,true);else{paintHit();saveGame()}
+  if(whole>0n&&animate)animateHit(true);
+  return gain;
+}
+function startAuto(){clearInterval(autoTimer);autoTimer=null;if(!isAutoEnabled())return;autoTimer=setInterval(()=>collectAuto(Date.now(),false,true),100)}
+document.addEventListener("visibilitychange",()=>collectAuto(Date.now(),true));
+window.addEventListener("pagehide",()=>{collectAuto(Date.now(),true);if(saveWarning)saveGame()});
+window.addEventListener("pageshow",()=>collectAuto());
+window.addEventListener("focus",()=>{collectAuto();if(soundEnabled)startBackgroundMusic()});
+function buyUpgrade(){
+  if(!isAutoEnabled())return;
+  collectAuto(Date.now(),true);
+  if(transitioning||!displayed||displayed.owned||displayed.level!==state.autoLevel+1||state.unlockedOffer<state.autoLevel+1)return;
+  const p=purchasePlan(state.autoLevel,state.balance,parseAmount($("auto-amount").value));if(!p.count)return;
+  state.balance-=p.cost;state.autoLevel+=p.count;state.unlockedOffer=state.autoLevel;state.autoTimestamp=Math.max(state.autoTimestamp,Date.now());
+  checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`AUTO CLICKER V${state.autoLevel}`);checkAchievements();
+}
+// Manual clicking retains V3 combo, sound sequence and original bounce.
+let lastClick=null,lastTrigger=-Infinity,combo=0,soundIndex=1,comboTimer=null;
+// Consume the visible rarity first, then queue and persist a new one.
+function creditManualHit(){
+  state.lastHit=state.nextHit;
+  state.lastReward=previewManualReward();
+  state.nextHit=rollHit();
+  announceQueuedHit();
+  addMax(state.lastReward);
+}
+function clickMax(){const now=performance.now();if(panel.open||now-lastTrigger<15||state.balance>=LIMIT)return;lastTrigger=now;collectAuto();const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;combo=within?combo+1:1;soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`;comboDisplay.classList.toggle("visible",combo>=3);comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);creditManualHit();animateHit()}
+maxButton.addEventListener("pointerdown",e=>{if(e.button===0||e.pointerType!=="mouse"){if(e.pointerType==="mouse"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur()}clickMax()}});maxButton.addEventListener("click",e=>{if(e.detail===0)clickMax()});maxImage.addEventListener("dragstart",e=>e.preventDefault());
+// Pointer tilt reads the stable button bounds, never the moving image.
+const tilt=$("max-tilt");
+function trackCard(e){
+  if(reducedMotion.matches)return;
+  const r=maxButton.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  const y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+  const strength=state.nextHit==="normal"?7:16;
+  tilt.classList.add("tracking");
+  tilt.style.setProperty("--rx",`${(0.5-y)*2*strength}deg`);
+  tilt.style.setProperty("--ry",`${(x-0.5)*2*strength}deg`);
+  tilt.style.setProperty("--mx",`${x*100}%`);
+  tilt.style.setProperty("--my",`${y*100}%`);
+}
+function resetCard(){
+  tilt.classList.remove("tracking");
+  tilt.style.setProperty("--rx","0deg");tilt.style.setProperty("--ry","0deg");
+}
+maxButton.addEventListener("pointerenter",trackCard);
+maxButton.addEventListener("pointermove",trackCard);
+maxButton.addEventListener("pointerleave",resetCard);
+maxButton.addEventListener("pointercancel",resetCard);
+maxButton.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")resetCard()});
+window.addEventListener("blur",resetCard);
+for(const [id,buy,paint] of [["auto-amount",buyUpgrade,paintBuyButton]]){
+  const input=$(id);
+  input.addEventListener("input",paint);
+  input.addEventListener("blur",()=>{const amount=parseAmount(input.value);if(amount!==null)input.value=String(amount);paint()});
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.repeat){e.preventDefault();buy()}});
+}
+$("save-now").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();notify("SAVE",saveWarning?"CHECK SAVE STATUS":"GAME SAVED")});
+$("export-save").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="max-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$("import-save").addEventListener("click",()=>$("save-file").click());
+$("save-file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{const raw=await file.text();if(!parseSave(raw))throw Error("Invalid save");if(!confirm("Replace your current progress with this save?"))return;syncGame();const revision=state.revision;state=loadGame(raw);state.revision=Math.max(state.revision,revision);unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);updateUI();renderAchievements();notify("SAVE IMPORTED",saveWarning?"CHECK SAVE STATUS":"PROGRESS RESTORED")}catch{notify("IMPORT FAILED","INVALID SAVE FILE")}});
+$("refresh-button").addEventListener("click",refreshMax);soundButton.addEventListener("click",toggleSound);buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
+panel.addEventListener("click",e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()});
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){e.preventDefault();clickMax()}if(k==="r"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur();refreshMax()}if(k==="m"){e.preventDefault();toggleSound()}});
+window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY||e.key===BACKUP_KEY)syncGame();if(e.key===SOUND_STORAGE_KEY){soundEnabled=read(SOUND_STORAGE_KEY)!=="off";updateSound();if(soundEnabled)startBackgroundMusic();else stopSounds()}});
+refreshMax();checkShopUnlocks();updateSound();updateUI();
+// Old saves have no timestamp, so only time after this update earns offline MAX.
+const offlineGain=collectAuto(Date.now(),true);
+checkAchievements(true);saveGame();startAuto();
+if(offlineGain>0)notify("WELCOME BACK",`+${offlineGain} OFFLINE MAX`);
+console.log("MAXIMILIAN BULŞUT KRUEGER CLICK SIMULATOR V6.1");
+</script>
+</body>
+</html>
