@@ -107,12 +107,80 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @media(max-width:760px){.power-shop-card{padding:8px;gap:5px;box-shadow:3px 3px 0 #111}.power-shop-card .shop-title{font-size:11px}.power-shop-card .shop-description{font-size:10px}#power-buy{font-size:12px;gap:2px}#power-buy .buy-price{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#max-tilt{transform:none!important}#card-shine{display:none}}
 .achievement-reward{font-size:12px;margin-top:9px;padding-top:7px;border-top:1px solid #111;color:#111;overflow-wrap:anywhere}
+
+/* V6.2 — Rainbow Egg & permanent collection */
+#top-controls #collection-button{flex-basis:190px;width:190px}
+#egg-offer{position:fixed;left:22px;top:50%;transform:translateY(-50%);width:clamp(130px,15vw,205px);z-index:12;text-align:center;animation:eggOfferIn .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes eggOfferIn{from{opacity:0;translate:-35px 0}to{opacity:1;translate:0 0}}
+#egg-buy{display:block;width:100%;padding:0;border:3px solid #111;background:#fff;color:#111;box-shadow:4px 4px 0 #111;overflow:hidden;transition:transform .15s,box-shadow .15s}
+#egg-buy:not(:disabled):hover{transform:translateY(-3px);box-shadow:5px 7px 0 #111}
+#egg-buy:not(:disabled):active{transform:translateY(3px);box-shadow:1px 1px 0 #111}
+#egg-buy:disabled{opacity:.65;cursor:not-allowed}
+#egg-ad{width:100%;aspect-ratio:3/2;object-fit:contain;display:block;background:#fff}
+#egg-ad-fallback{width:100%;aspect-ratio:3/2;display:grid;place-content:center;background:linear-gradient(135deg,#ffb5c6,#fff1a4,#a9f8d7,#b4d5ff,#e2b7ff);font-size:15px;line-height:1.4}
+.egg-buy-caption{display:flex;justify-content:space-between;gap:4px;border-top:2px solid #111;padding:8px 6px;font-size:13px;white-space:nowrap}
+#egg-expiry{margin-top:10px;font-size:11px;background:#fff;padding:3px;display:inline-block}
+#egg-time-track{height:5px;background:#eee;border:1px solid #111;margin-top:3px}#egg-time-fill{height:100%;background:#111;width:100%;transition:width .2s linear}
+.egg-dialog{width:min(540px,calc(100vw - 28px));max-height:88vh;overflow:auto;padding:20px;border:4px solid #111;background:#fff;color:#111;font-family:inherit;box-shadow:6px 6px 0 #111;animation:panelOpen .22s ease}
+.egg-dialog::backdrop{background:#0007}.egg-dialog .panel-header button{font:inherit;background:#fff;border:2px solid #111;color:#111;padding:6px 10px}.egg-dialog .panel-header button:hover{background:#111;color:#fff}
+#collection-summary{display:flex;justify-content:space-between;gap:8px;margin:16px 0 8px;font-size:13px}
+#collection-progress{height:9px;border:2px solid #111;margin-bottom:18px}#collection-fill{height:100%;background:#111;transition:width .3s}
+#collection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.collection-card{min-width:0;text-align:center;border:2px solid #111;padding:6px;background:#fff;color:#111;display:flex;flex-direction:column;gap:7px;align-items:stretch}
+.collection-card:disabled{border-style:dashed;cursor:default}.collection-card:not(:disabled):hover{box-shadow:3px 3px 0 #111;transform:translateY(-2px)}.collection-card.equipped{box-shadow:3px 3px 0 #111;background:#f0f0f0}
+.collection-picture{aspect-ratio:1;display:grid;place-items:center;overflow:hidden;position:relative;border:1px solid #111;background:#fafafa;min-width:0}
+.collection-picture img{width:100%;height:100%;object-fit:contain;display:block}.collection-lock{font-size:30px;line-height:1;color:#111}.collection-name{font-size:14px}.collection-rarity{font-size:10px;overflow-wrap:anywhere;color:#555}.collection-action{font-size:10px;padding:5px 0;border-top:1px solid #111;white-space:nowrap}.collection-note{font-size:12px;line-height:1.5;color:#555;margin:16px 0 0}
+#egg-panel{width:min(470px,calc(100vw - 28px));text-align:center;overflow:hidden}
+#egg-panel .panel-header{justify-content:center}#egg-panel .panel-header h2{font-size:20px}
+#hatch-stage{position:relative;isolation:isolate;display:grid;place-items:center;height:min(43vh,270px);margin:12px 0;overflow:hidden}
+#hatch-glow{position:absolute;width:75%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#ff6685,#ffe16b,#62f1b8,#60c4ff,#ac82ff,#ff6685);filter:blur(30px);opacity:.48;z-index:-1;animation:eggGlow 5s linear infinite}
+@keyframes eggGlow{to{transform:rotate(360deg)}}
+#hatch-egg{width:min(65%,220px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 7px 12px #0002);transform-origin:50% 75%}
+#hatch-fallback{font-size:clamp(72px,20vw,145px);line-height:1;transform-origin:50% 75%}
+#hatch-stage.hatching #hatch-egg,#hatch-stage.hatching #hatch-fallback{animation:eggShake 1.9s ease-in-out both}
+@keyframes eggShake{0%{transform:scale(.85) rotate(0)}15%{transform:scale(1.02) rotate(-10deg)}27%{transform:rotate(12deg)}40%{transform:rotate(-16deg) scale(1.04)}53%{transform:rotate(17deg)}65%{transform:rotate(-20deg) scale(1.1)}77%{transform:rotate(20deg)}88%{transform:rotate(-10deg) scale(1.16)}100%{transform:scale(.65);opacity:0}}
+#hatch-result{width:min(72%,235px);aspect-ratio:1;display:grid;place-items:center;border:3px solid #111;background:#fff;box-shadow:5px 5px 0 #111;animation:eggReveal .45s cubic-bezier(.2,.9,.3,1.35) both;overflow:hidden}#hatch-result img{width:100%;height:100%;object-fit:contain}
+@keyframes eggReveal{from{opacity:0;transform:scale(.35) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+#hatch-title{font-size:23px;margin:7px 0}#hatch-detail{font-size:13px;color:#555;margin:8px 0 16px}#hatch-actions{display:flex;gap:8px;justify-content:center;min-height:38px}#hatch-actions button{flex:1;font:inherit;font-size:13px;border:2px solid #111;background:#fff;padding:10px 4px;color:#111}#hatch-actions button:hover{background:#111;color:#fff}#hatch-equip{background:#111!important;color:#fff!important}
+@media(min-width:761px) and (max-width:1000px){body.egg-visible #max-frame{width:min(420px,calc(100vw - 470px),68vh)}}
+@media(max-width:760px){#top-controls #collection-button{flex:1.35 1 0;width:0}#top-controls #achievements-button{flex:1.65 1 0}#top-controls .control-button{font-size:clamp(8px,2.05vw,13px)}#egg-offer{left:12px;top:58px;width:clamp(105px,27vw,140px);transform:none}.egg-buy-caption{font-size:10px;padding:5px 3px}#egg-expiry{font-size:9px;margin-top:4px}body.egg-visible #stage{top:53%}body.egg-visible #max-frame{width:min(65vw,36vh)}body.egg-visible.shop-visible #stage{top:49%}body.egg-visible.shop-visible #max-frame{width:min(64vw,30vh)}.egg-dialog{padding:14px}#collection-grid{gap:6px}.collection-card{padding:4px}.collection-name{font-size:12px}.collection-rarity,.collection-action{font-size:9px}}
+@media(max-height:480px) and (max-width:760px){#egg-offer{width:100px}body.egg-visible #stage,body.egg-visible.shop-visible #stage{top:48%}body.egg-visible #max-frame,body.egg-visible.shop-visible #max-frame{width:min(42vw,39vh)}}
+@media(prefers-reduced-motion:reduce){#hatch-glow{animation:none}#egg-offer,#hatch-result{animation:none}}
+
+
+/* V6.3: image-only inventory and frameless full-screen hatch. */
+#collection-panel{width:min(760px,calc(100vw - 28px));padding:20px;box-shadow:none}
+#collection-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.collection-card{padding:0;position:relative;border:2px solid #111;gap:0;background:transparent;aspect-ratio:1;overflow:hidden}
+.collection-picture{width:100%;height:100%;border:0;background:#f4f4f4;aspect-ratio:1}
+.collection-picture img{object-fit:contain;background:#fff}
+.collection-card:disabled{background:#f5f5f5;border:2px solid #d0d0d0}
+.collection-card.equipped{outline:2px solid #111;outline-offset:2px;box-shadow:none}
+.inventory-check{position:absolute;right:0;bottom:0;background:#111;color:white;font-size:15px;padding:2px 5px;line-height:1.3}
+.collection-note{font-size:11px}
+#egg-buy,#egg-buy:not(:disabled):hover,#egg-buy:not(:disabled):active{border:0;background:transparent;box-shadow:none;overflow:visible}
+#egg-ad{background:transparent;object-fit:contain}#egg-price{border:0;display:block;text-align:center;padding:3px 0;font-size:14px}#egg-time-track{border:0;height:3px}#egg-expiry{background:transparent}
+#egg-panel{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;box-shadow:none;background:#fff;overflow:hidden;color:#111;animation:none}
+#egg-panel[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#egg-panel::backdrop{background:white}
+#hatch-stage{width:100%;height:min(72vh,690px);flex:0 1 auto;min-height:0;margin:0;overflow:visible;isolation:isolate}
+#hatch-glow{width:min(70vw,65vh,620px);opacity:.35;filter:blur(45px);animation:eggGlow 4s linear infinite}
+#hatch-egg{width:min(72vw,65vh,570px);height:auto;max-height:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 0 35px #a879ff77)}
+#hatch-stage.hatching #hatch-egg{animation:eggShake 1.9s ease-in-out both,eggRainbow 1.9s linear both}
+@keyframes eggRainbow{0%{filter:drop-shadow(0 0 15px #ff5c8d88)}50%{filter:drop-shadow(0 0 35px #6d65ffcc) hue-rotate(90deg)}100%{filter:drop-shadow(0 0 65px #ff9bed) hue-rotate(180deg)}}
+#hatch-result{width:min(72vw,65vh,550px);height:auto;max-height:100%;border:0;box-shadow:none;background:transparent;overflow:visible;filter:drop-shadow(0 0 22px #ae8cff50)}
+#hatch-title{position:relative;font-size:clamp(18px,3vw,29px);margin:6px 0}#hatch-detail{position:relative;margin:4px 0 12px;font-size:12px}
+#hatch-actions{position:relative;width:min(340px,85vw);min-height:38px}#hatch-actions button{font-size:13px}
+@media(max-width:600px){#collection-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#collection-panel{padding:13px}#hatch-stage{height:min(64vh,85vw)}#hatch-egg,#hatch-result{width:min(80vw,54vh)}}
+@media(prefers-reduced-motion:reduce){#hatch-stage.hatching #hatch-egg{animation:none!important}}
+
 </style>
 </head>
 <body>
 <div id="top-controls">
   <button id="sound-button" class="control-button" type="button" aria-pressed="true">SOUND: ON</button>
   <button id="achievements-button" class="control-button" type="button">ACHIEVEMENTS</button>
+  <button id="collection-button" class="control-button" type="button">INVENTORY (10/13)</button>
   <button id="refresh-button" class="control-button" type="button">REFRESH</button>
 </div>
 <div id="stage"><div id="max-frame">
@@ -120,6 +188,12 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 </div></div>
 <div id="max-hud"><span id="power-income">+1 MAX/click</span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
 <div id="combo">COMBO: x0</div>
+<aside id="egg-offer" hidden aria-label="Limited Rainbow Egg offer">
+  <button id="egg-buy" type="button" aria-label="Buy Rainbow Max Egg">
+    <img id="egg-ad" src="rainbowmaxeggad.png" alt="Rainbow Max Egg" draggable="false"><span id="egg-ad-fallback" hidden>RAINBOW<br>MAX EGG</span>
+    <span id="egg-price" class="egg-buy-caption">10 MAX</span>
+  </button><span id="egg-expiry"></span><div id="egg-time-track"><div id="egg-time-fill"></div></div>
+</aside>
 <div id="shop" hidden>
 <div id="auto-slot" hidden><div id="shop-card" class="shop-card"><div id="shop-title" class="shop-title"></div><div id="shop-description" class="shop-description"></div><label class="buy-amount-row" for="auto-amount">BUY AMOUNT <input id="auto-amount" class="buy-amount" type="text" value="1" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Auto Clicker buy amount" title="Enter a whole number or MAX"></label><button id="buy-button" class="buy-button" type="button"></button></div></div>
 <div id="power-slot" hidden><div id="power-card" class="shop-card power-shop-card"><div id="power-title" class="shop-title"></div><div id="power-description" class="shop-description"></div><button id="power-buy" class="buy-button power-buy-button" type="button"></button></div></div>
@@ -137,8 +211,21 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
     <div class="stat-row"><span>CLICK POWER:</span><span id="stat-power">1 MAX/click</span></div>
   </div>
   <div class="save-tools"><button id="save-now" type="button">SAVE NOW</button><button id="export-save" type="button">EXPORT SAVE</button><button id="import-save" type="button">IMPORT SAVE</button><input id="save-file" type="file" accept=".json,application/json" hidden></div>
-  <p class="save-hint">SPACE: CLICK · A: ACHIEVEMENTS · R: REFRESH · M: SOUND</p>
+  <p class="save-hint">SPACE: CLICK · A: ACHIEVEMENTS · C: INVENTORY · R: REFRESH · M: SOUND</p>
   <div id="achievement-list"></div>
+</dialog>
+<dialog id="collection-panel" class="egg-dialog" aria-labelledby="collection-title">
+  <div class="panel-header"><h2 id="collection-title">INVENTORY</h2><button id="close-collection" type="button" aria-label="Close inventory">X</button></div>
+  <div id="collection-summary"><span>UNLOCKED</span><span id="collection-count">10 / 13</span></div>
+  <div id="collection-progress"><div id="collection-fill"></div></div>
+  <div id="collection-grid"></div>
+  <p class="collection-note" id="collection-note">Click an unlocked image to use it.</p>
+</dialog>
+<dialog id="egg-panel" class="egg-dialog" aria-labelledby="hatch-title">
+  
+  <div id="hatch-stage"><div id="hatch-glow" aria-hidden="true"></div><img id="hatch-egg" src="rainbowmaxegg.png" alt="Rainbow Egg" draggable="false"><span id="hatch-fallback" hidden aria-hidden="true">🥚</span><div id="hatch-result" hidden></div></div>
+  <div id="hatch-title" role="status">HATCHING...</div><div id="hatch-detail">Something is inside!</div>
+  <div id="hatch-actions"><button id="hatch-close" type="button" hidden>CONTINUE</button><button id="hatch-equip" type="button" hidden>EQUIP</button></div>
 </dialog>
 <script>
 "use strict";
@@ -148,6 +235,8 @@ const BACKUP_KEY = "max_click_simulator_v3_backup";
 const OLD_STORAGE_KEY = "max_click_simulator_count";
 const SOUND_STORAGE_KEY = "max_click_simulator_sound";
 const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
+const EGG_PRICE=10, EGG_CHANCE=.04, EGG_LIFETIME=30000, EGG_PITY=40;
+const EGG_MAXES=[{id:11,weight:60,rarity:"RARE"},{id:12,weight:30,rarity:"EPIC"},{id:13,weight:10,rarity:"LEGENDARY"}];
 const LIMIT = Number.MAX_SAFE_INTEGER;
 // REBIRTH INTEGRATION: keep all auto-clicker code, levels and historical progress.
 // Future rebirth unlock can replace this gate. On unlock, reset autoTimestamp to
@@ -168,7 +257,7 @@ function loadGame(raw){
   // V4.4 used clickLevel. Also accept older numeric-string and power-only saves.
   const storedPower=asInt(s.clickPower,1);
   const clickLevel=asInt(s.clickLevel,asInt(s.mousePowerLevel,Math.max(0,storedPower-1)));
-  return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[]};
+  return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[],eggCollection:Array.isArray(s.eggCollection)?[...new Set(s.eggCollection.map(Number).filter(id=>EGG_MAXES.some(item=>item.id===id)))]:[],eggOfferUntil:Math.min(Date.now()+EGG_LIFETIME,asInt(s.eggOfferUntil)),eggMisses:Math.min(EGG_PITY,asInt(s.eggMisses)),equippedImage:asInt(s.equippedImage)};
 }
 function getSavedRaw(){
   const main=read(STORAGE_KEY),backup=read(BACKUP_KEY),m=parseSave(main),b=parseSave(backup);
@@ -178,7 +267,7 @@ function getSavedRaw(){
 }
 let lastSavedRaw=getSavedRaw();
 let state=loadGame(lastSavedRaw),soundEnabled=read(SOUND_STORAGE_KEY)!=="off";
-function snapshot(){return {...state,clickPower:plus(state.clickLevel,1),schemaVersion:10}}
+function snapshot(){return {...state,clickPower:plus(state.clickLevel,1),schemaVersion:11}}
 let saveWarning=false;
 function saveGame(){
   const latest=parseSave(getSavedRaw());
@@ -216,7 +305,7 @@ function previewManualReward(){
 }
 function announceQueuedHit(){if(state.nextHit==="gold"||state.nextHit==="rainbow")playRareCue(state.nextHit)}
 function animateHit(automatic=false){
-  if(document.hidden||panel.open||reducedMotion.matches)return;
+  if(document.hidden||panel.open||collectionPanel.open||eggPanel.open||reducedMotion.matches)return;
   const now=performance.now();
   // Limit bounce redraws at high CPS, never the rewards or color changes.
   if(automatic&&now-lastVisualAt<lastVisualDuration)return;
@@ -269,8 +358,11 @@ function autoRewards(clicks,room){
   return Number(reward>room?room:reward);
 }
 let currentImage=0;
-const preloadedImages=Array.from({length:TOTAL_IMAGES},(_,i)=>{const img=new Image();img.src=`max${i+1}.png`;return img});
-function refreshMax(){let next;do{next=1+Math.floor(Math.random()*TOTAL_IMAGES)}while(next===currentImage);currentImage=next;maxImage.src=`max${next}.png`;frame.classList.remove("bounce");paintHit()}
+const preloadedImages=Array.from({length:TOTAL_IMAGES+EGG_MAXES.length},(_,i)=>{const img=new Image();img.src=`max${i+1}.png`;return img});
+function availableImages(){return [...Array.from({length:TOTAL_IMAGES},(_,i)=>i+1),...state.eggCollection]}
+function setMaxImage(id,persist=false){if(!availableImages().includes(id))return false;currentImage=id;state.equippedImage=id;maxImage.src=`max${id}.png`;frame.classList.remove("bounce");paintHit();if(persist)saveGame();return true}
+function refreshMax(persist=true){const choices=availableImages().filter(id=>id!==currentImage);setMaxImage(choices[Math.floor(Math.random()*choices.length)],persist)}
+function restoreMaxImage(){if(!availableImages().includes(state.equippedImage)){refreshMax(false);return}if(currentImage!==state.equippedImage)setMaxImage(state.equippedImage)}
 function restartAnimation(element,name){element.classList.remove(name);void element.offsetWidth;element.classList.add(name)}
 frame.addEventListener("animationend",e=>{if(e.animationName==="maxBounce")frame.classList.remove("bounce")});
 counter.addEventListener("animationend",e=>{if(e.animationName==="counterTick")counter.classList.remove("tick")});
@@ -464,18 +556,18 @@ function buyPower(){
   state.balance-=p.cost;state.clickLevel+=p.count;state.clickOffer=state.clickLevel;
   checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`CLICK POWER V${state.clickLevel}`);checkAchievements();
 }
-function updateUI(){paintHit();counter.textContent=`MAX: ${state.balance}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
+function updateUI(){paintHit();renderEggOffer();updateCollectionButton();counter.textContent=`MAX: ${state.balance}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
   $("power-income").textContent=`+${getClickPower()} MAX/click`;
   updateShop();updatePowerShop();updateAchievementButton();if(panel.open)updateStatistics()}
-function addMax(amount,automatic=false){if(automatic&&!isAutoEnabled())return;const gain=Math.min(amount,LIMIT-state.balance);if(gain<=0)return;state.balance+=gain;state.total=plus(state.total,gain);if(automatic)state.auto=plus(state.auto,gain);else state.manual=plus(state.manual,1);checkShopUnlocks();saveGame();updateUI();checkAchievements();}
+function addMax(amount,automatic=false){if(automatic&&!isAutoEnabled())return;const gain=Math.min(amount,LIMIT-state.balance);if(gain<=0)return;state.balance+=gain;state.total=plus(state.total,gain);if(automatic)state.auto=plus(state.auto,gain);else {state.manual=plus(state.manual,1);maybeRollEgg()}checkShopUnlocks();saveGame();updateUI();checkAchievements();}
 // Wall-clock automatic earnings: active, background and closed game time.
 // The saved timestamp and fractional MAX are committed with the balance.
 let autoTimer=null;
 function syncGame(){
   const raw=getSavedRaw();
   if(raw===null||raw===lastSavedRaw||asInt(parseSave(raw)?.revision)<state.revision)return;
-  lastSavedRaw=raw;state=loadGame(raw);checkShopUnlocks();unlocked=earned();updateUI();
-  checkAchievements(true);if(panel.open)renderAchievements();
+  lastSavedRaw=raw;state=loadGame(raw);restoreMaxImage();checkShopUnlocks();unlocked=earned();updateUI();
+  checkAchievements(true);if(panel.open)renderAchievements();if(collectionPanel.open)renderCollection();
 }
 function collectAuto(now=Date.now(),force=false,animate=false){
   syncGame();
@@ -526,7 +618,7 @@ function creditManualHit(){
   announceQueuedHit();
   addMax(state.lastReward);
 }
-function clickMax(){const now=performance.now();if(panel.open||now-lastTrigger<15||state.balance>=LIMIT)return;lastTrigger=now;collectAuto();const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;combo=within?combo+1:1;soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`;comboDisplay.classList.toggle("visible",combo>=3);comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);creditManualHit();animateHit()}
+function clickMax(){const now=performance.now();if(panel.open||collectionPanel.open||eggPanel.open||now-lastTrigger<15||state.balance>=LIMIT)return;lastTrigger=now;collectAuto();const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;combo=within?combo+1:1;soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`;comboDisplay.classList.toggle("visible",combo>=3);comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);creditManualHit();animateHit()}
 maxButton.addEventListener("pointerdown",e=>{if(e.button===0||e.pointerType!=="mouse"){if(e.pointerType==="mouse"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur()}clickMax()}});maxButton.addEventListener("click",e=>{if(e.detail===0)clickMax()});maxImage.addEventListener("dragstart",e=>e.preventDefault());
 // Pointer tilt reads the stable button bounds, never the moving image.
 const tilt=$("max-tilt");
@@ -562,17 +654,80 @@ for(const [id,buy,paint] of [["auto-amount",buyUpgrade,paintBuyButton]]){
 $("save-now").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();notify("SAVE",saveWarning?"CHECK SAVE STATUS":"GAME SAVED")});
 $("export-save").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="max-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("import-save").addEventListener("click",()=>$("save-file").click());
-$("save-file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{const raw=await file.text();if(!parseSave(raw))throw Error("Invalid save");if(!confirm("Replace your current progress with this save?"))return;syncGame();const revision=state.revision;state=loadGame(raw);state.revision=Math.max(state.revision,revision);unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);updateUI();renderAchievements();notify("SAVE IMPORTED",saveWarning?"CHECK SAVE STATUS":"PROGRESS RESTORED")}catch{notify("IMPORT FAILED","INVALID SAVE FILE")}});
-$("refresh-button").addEventListener("click",refreshMax);soundButton.addEventListener("click",toggleSound);buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
+$("save-file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{const raw=await file.text();if(!parseSave(raw))throw Error("Invalid save");if(!confirm("Replace your current progress with this save?"))return;syncGame();const revision=state.revision;state=loadGame(raw);restoreMaxImage();state.revision=Math.max(state.revision,revision);unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);updateUI();renderAchievements();notify("SAVE IMPORTED",saveWarning?"CHECK SAVE STATUS":"PROGRESS RESTORED")}catch{notify("IMPORT FAILED","INVALID SAVE FILE")}});
+$("refresh-button").addEventListener("click",()=>{syncGame();refreshMax()});soundButton.addEventListener("click",toggleSound);buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
 panel.addEventListener("click",e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()});
-document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){e.preventDefault();clickMax()}if(k==="r"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur();refreshMax()}if(k==="m"){e.preventDefault();toggleSound()}});
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(eggPanel.open)return;if(k==="c"&&!panel.open){e.preventDefault();collectionPanel.open?collectionPanel.close():openCollection();return}if(collectionPanel.open)return;if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){if(e.target instanceof HTMLButtonElement && e.target!==maxButton)return;e.preventDefault();clickMax()}if(k==="r"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur();refreshMax()}if(k==="m"){e.preventDefault();toggleSound()}});
 window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY||e.key===BACKUP_KEY)syncGame();if(e.key===SOUND_STORAGE_KEY){soundEnabled=read(SOUND_STORAGE_KEY)!=="off";updateSound();if(soundEnabled)startBackgroundMusic();else stopSounds()}});
-refreshMax();checkShopUnlocks();updateSound();updateUI();
+// Rainbow Egg: one-time unlocks, no duplicates, save the result before animation.
+const collectionPanel=$("collection-panel"),eggPanel=$("egg-panel"),eggOffer=$("egg-offer"),eggBuy=$("egg-buy");
+let hatching=false,hatchId=null,hatchTimer=null;
+const missingImageFallback=(img,fallback)=>{const show=()=>{img.hidden=true;fallback.hidden=false};img.addEventListener("error",show);if(img.complete&&!img.naturalWidth)show()};
+missingImageFallback($("egg-ad"),$("egg-ad-fallback"));missingImageFallback($("hatch-egg"),$("hatch-fallback"));
+function eggAvailable(){return EGG_MAXES.filter(item=>!state.eggCollection.includes(item.id))}
+function maybeRollEgg(){
+  if(!eggAvailable().length||state.balance<EGG_PRICE||state.eggOfferUntil>Date.now())return;
+  state.eggMisses=Math.min(EGG_PITY,state.eggMisses+1);
+  if(Math.random()<EGG_CHANCE||state.eggMisses>=EGG_PITY){state.eggOfferUntil=Date.now()+EGG_LIFETIME;state.eggMisses=0}
+}
+function renderEggOffer(){
+  const remaining=Math.max(0,state.eggOfferUntil-Date.now());
+  const visible=remaining>0&&eggAvailable().length>0&&!hatching;
+  eggOffer.hidden=!visible;document.body.classList.toggle("egg-visible",visible);
+  if(!visible)return;
+  eggBuy.disabled=state.balance<EGG_PRICE;$("egg-price").textContent=`${EGG_PRICE} MAX`;
+  $("egg-expiry").textContent=eggBuy.disabled?`NEED ${EGG_PRICE-state.balance} MORE MAX · ${Math.ceil(remaining/1000)}s`:`LIMITED OFFER · ${Math.ceil(remaining/1000)}s`;
+  $("egg-time-fill").style.width=`${100*remaining/EGG_LIFETIME}%`;
+}
+function updateCollectionButton(){const b=$("collection-button");b.textContent=`INVENTORY (${availableImages().length}/${TOTAL_IMAGES+EGG_MAXES.length})`;b.title=b.textContent}
+function collectibleImage(id){const img=new Image();img.alt="";img.draggable=false;img.addEventListener("error",()=>{const label=document.createElement("span");label.textContent="IMAGE UNAVAILABLE";img.replaceWith(label)},{once:true});img.src=`max${id}.png`;return img}
+function renderCollection(){
+  const grid=$("collection-grid");grid.replaceChildren();
+  for(const item of [...Array.from({length:TOTAL_IMAGES},(_,i)=>({id:i+1})),...EGG_MAXES]){
+    const owned=availableImages().includes(item.id),equipped=owned&&currentImage===item.id;
+    const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"");button.disabled=!owned;button.setAttribute("aria-label",owned?`Equip MAX ${item.id}`:"Locked collectible");
+    const picture=document.createElement("span");picture.className="collection-picture";
+    if(owned)picture.append(collectibleImage(item.id));else{const lock=document.createElement("span");lock.className="collection-lock";lock.textContent="🔒";picture.append(lock)}
+    button.append(picture);button.setAttribute("aria-pressed",String(equipped));if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)};if(owned)button.addEventListener("click",()=>{syncGame();if(setMaxImage(item.id,true)){renderCollection();collectionPanel.close()}});grid.append(button);
+  }
+  const count=availableImages().length,total=TOTAL_IMAGES+EGG_MAXES.length;
+  $("collection-count").textContent=`${count} / ${total}`;$("collection-fill").style.width=`${100*count/total}%`;
+  $("collection-note").textContent=eggAvailable().length?"Click an image to use it. Locked slots are unlocked by hatching eggs.":"All images unlocked.";
+  updateCollectionButton();
+}
+function openCollection(){if(eggPanel.open||panel.open)return;syncGame();renderCollection();if(!collectionPanel.open)collectionPanel.showModal()}
+function rollCollectible(){const pool=eggAvailable();let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
+function showHatchResult(){
+  const item=EGG_MAXES.find(item=>item.id===hatchId);if(!item||!eggPanel.open)return;
+  const stage=$("hatch-stage");stage.classList.remove("hatching");$("hatch-egg").hidden=true;$("hatch-fallback").hidden=true;
+  const result=$("hatch-result");result.replaceChildren(collectibleImage(item.id));result.hidden=false;
+  $("hatch-title").textContent="UNLOCKED!";$("hatch-detail").textContent="ADDED TO INVENTORY";
+  $("hatch-close").hidden=false;$("hatch-equip").hidden=false;hatching=false;playRareCue("rainbow");
+}
+function buyEgg(){
+  if(hatching||eggPanel.open||collectionPanel.open||panel.open)return;
+  syncGame();if(state.eggOfferUntil<=Date.now()||state.balance<EGG_PRICE||!eggAvailable().length){renderEggOffer();return}
+  const item=rollCollectible();if(!item)return;
+  // Commit currency and collectible in a single snapshot; a reload cannot lose a purchased MAX.
+  state.balance-=EGG_PRICE;state.eggCollection.push(item.id);state.eggOfferUntil=0;state.eggMisses=0;hatchId=item.id;hatching=true;
+  saveGame();updateUI();unlockAudio();
+  $("hatch-result").hidden=true;$("hatch-result").replaceChildren();$("hatch-egg").hidden=$("hatch-egg").complete&&!$("hatch-egg").naturalWidth;$("hatch-fallback").hidden=!$("hatch-egg").hidden;
+  $("hatch-title").textContent="HATCHING...";$("hatch-detail").textContent=`-${EGG_PRICE} MAX · SOMETHING IS INSIDE!`;
+  $("hatch-close").hidden=true;$("hatch-equip").hidden=true;eggPanel.showModal();restartAnimation($("hatch-stage"),"hatching");
+  clearTimeout(hatchTimer);hatchTimer=setTimeout(showHatchResult,reducedMotion.matches?100:1900);
+}
+eggBuy.addEventListener("click",buyEgg);$("collection-button").addEventListener("click",openCollection);$("close-collection").addEventListener("click",()=>collectionPanel.close());
+$("hatch-close").addEventListener("click",()=>{if(!hatching)eggPanel.close()});$("hatch-equip").addEventListener("click",()=>{if(!hatching){syncGame();if(hatchId)setMaxImage(hatchId,true);eggPanel.close()}});
+eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});eggPanel.addEventListener("close",()=>{clearTimeout(hatchTimer);hatching=false;hatchId=null;renderEggOffer()});
+collectionPanel.addEventListener("click",e=>{if(e.target!==collectionPanel)return;const r=collectionPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)collectionPanel.close()});
+setInterval(renderEggOffer,250);
+
+restoreMaxImage();checkShopUnlocks();updateSound();updateUI();
 // Old saves have no timestamp, so only time after this update earns offline MAX.
 const offlineGain=collectAuto(Date.now(),true);
 checkAchievements(true);saveGame();startAuto();
 if(offlineGain>0)notify("WELCOME BACK",`+${offlineGain} OFFLINE MAX`);
-console.log("MAXIMILIAN BULŞUT KRUEGER CLICK SIMULATOR V6.1");
+console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR V6.3 — INVENTORY");
 </script>
 </body>
 </html>
