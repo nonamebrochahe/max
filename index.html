@@ -174,6 +174,16 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @media(max-width:600px){#collection-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#collection-panel{padding:13px}#hatch-stage{height:min(64vh,85vw)}#hatch-egg,#hatch-result{width:min(80vw,54vh)}}
 @media(prefers-reduced-motion:reduce){#hatch-stage.hatching #hatch-egg{animation:none!important}}
 
+
+/* V6.4 — square inventory thumbnails, edge to edge. */
+#collection-grid .collection-card{display:block;position:relative;min-width:0;min-height:0;width:100%;height:auto;aspect-ratio:1/1;padding:0;margin:0;border:2px solid #111;overflow:hidden;background:#fff;box-sizing:border-box}
+#collection-grid .collection-picture{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;display:grid;place-items:center;border:0;padding:0;margin:0;overflow:hidden;background:#fff}
+#collection-grid .collection-picture img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:block;object-fit:cover;object-position:center;background:#fff}
+#collection-grid .collection-card:disabled{border:2px solid #ccc;background:#f4f4f4}
+#collection-grid .collection-card:disabled .collection-picture{background:#f4f4f4}
+#collection-grid .inventory-check{z-index:2}
+#collection-grid .collection-card.equipped{outline:2px solid #111;outline-offset:2px}
+
 </style>
 </head>
 <body>
@@ -727,7 +737,7 @@ restoreMaxImage();checkShopUnlocks();updateSound();updateUI();
 const offlineGain=collectAuto(Date.now(),true);
 checkAchievements(true);saveGame();startAuto();
 if(offlineGain>0)notify("WELCOME BACK",`+${offlineGain} OFFLINE MAX`);
-console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR V6.3 — INVENTORY");
+console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR V6.4 — INVENTORY");
 </script>
 </body>
 </html>
