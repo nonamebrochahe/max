@@ -190,7 +190,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 <div id="top-controls">
   <button id="sound-button" class="control-button" type="button" aria-pressed="true">SOUND: ON</button>
   <button id="achievements-button" class="control-button" type="button">ACHIEVEMENTS</button>
-  <button id="collection-button" class="control-button" type="button">INVENTORY (10/13)</button>
+  <button id="collection-button" class="control-button" type="button">INVENTORY</button>
   <button id="refresh-button" class="control-button" type="button">REFRESH</button>
 </div>
 <div id="stage"><div id="max-frame">
@@ -201,7 +201,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 <aside id="egg-offer" hidden aria-label="Limited Rainbow Egg offer">
   <button id="egg-buy" type="button" aria-label="Buy Rainbow Max Egg">
     <img id="egg-ad" src="rainbowmaxeggad.png" alt="Rainbow Max Egg" draggable="false"><span id="egg-ad-fallback" hidden>RAINBOW<br>MAX EGG</span>
-    <span id="egg-price" class="egg-buy-caption">10 MAX</span>
+    <span id="egg-price" class="egg-buy-caption"></span>
   </button><span id="egg-expiry"></span><div id="egg-time-track"><div id="egg-time-fill"></div></div>
 </aside>
 <div id="shop" hidden>
@@ -226,8 +226,6 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 </dialog>
 <dialog id="collection-panel" class="egg-dialog" aria-labelledby="collection-title">
   <div class="panel-header"><h2 id="collection-title">INVENTORY</h2><button id="close-collection" type="button" aria-label="Close inventory">X</button></div>
-  <div id="collection-summary"><span>UNLOCKED</span><span id="collection-count">10 / 13</span></div>
-  <div id="collection-progress"><div id="collection-fill"></div></div>
   <div id="collection-grid"></div>
   <p class="collection-note" id="collection-note">Click an unlocked image to use it.</p>
 </dialog>
@@ -245,7 +243,10 @@ const BACKUP_KEY = "max_click_simulator_v3_backup";
 const OLD_STORAGE_KEY = "max_click_simulator_count";
 const SOUND_STORAGE_KEY = "max_click_simulator_sound";
 const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
-const EGG_PRICE=10, EGG_CHANCE=.04, EGG_LIFETIME=30000, EGG_PITY=40;
+const EGG_CHANCE=.04, EGG_LIFETIME=30000, EGG_PITY=80, EGG_MIN_CLICKS=30;
+const EGG_DELAY_MIN=45000, EGG_DELAY_MAX=90000;
+function eggPrice(balance=state.balance){return balance>0?Math.max(1,Number(BigInt(balance)*95n/100n)):0}
+function eggDelay(){return EGG_DELAY_MIN+Math.floor(Math.random()*(EGG_DELAY_MAX-EGG_DELAY_MIN+1))}
 const EGG_MAXES=[{id:11,weight:60,rarity:"RARE"},{id:12,weight:30,rarity:"EPIC"},{id:13,weight:10,rarity:"LEGENDARY"}];
 const LIMIT = Number.MAX_SAFE_INTEGER;
 // REBIRTH INTEGRATION: keep all auto-clicker code, levels and historical progress.
@@ -277,7 +278,7 @@ function getSavedRaw(){
 }
 let lastSavedRaw=getSavedRaw();
 let state=loadGame(lastSavedRaw),soundEnabled=read(SOUND_STORAGE_KEY)!=="off";
-function snapshot(){return {...state,clickPower:plus(state.clickLevel,1),schemaVersion:11}}
+function snapshot(){return {...state,clickPower:plus(state.clickLevel,1),schemaVersion:12}}
 let saveWarning=false;
 function saveGame(){
   const latest=parseSave(getSavedRaw());
@@ -672,24 +673,33 @@ window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY||e.key===BACKUP_KEY
 // Rainbow Egg: one-time unlocks, no duplicates, save the result before animation.
 const collectionPanel=$("collection-panel"),eggPanel=$("egg-panel"),eggOffer=$("egg-offer"),eggBuy=$("egg-buy");
 let hatching=false,hatchId=null,hatchTimer=null;
+let nextEggAt=Date.now()+eggDelay();
+// Never pop an old offer immediately when opening or refreshing the game.
+state.eggOfferUntil=0;state.eggMisses=0;
 const missingImageFallback=(img,fallback)=>{const show=()=>{img.hidden=true;fallback.hidden=false};img.addEventListener("error",show);if(img.complete&&!img.naturalWidth)show()};
 missingImageFallback($("egg-ad"),$("egg-ad-fallback"));missingImageFallback($("hatch-egg"),$("hatch-fallback"));
 function eggAvailable(){return EGG_MAXES.filter(item=>!state.eggCollection.includes(item.id))}
 function maybeRollEgg(){
-  if(!eggAvailable().length||state.balance<EGG_PRICE||state.eggOfferUntil>Date.now())return;
+  const now=Date.now();
+  if(!eggAvailable().length||state.balance<1||state.eggOfferUntil>now||hatching)return;
   state.eggMisses=Math.min(EGG_PITY,state.eggMisses+1);
-  if(Math.random()<EGG_CHANCE||state.eggMisses>=EGG_PITY){state.eggOfferUntil=Date.now()+EGG_LIFETIME;state.eggMisses=0}
+  if(now<nextEggAt||state.eggMisses<EGG_MIN_CLICKS)return;
+  if(Math.random()<EGG_CHANCE||state.eggMisses>=EGG_PITY){
+    state.eggOfferUntil=now+EGG_LIFETIME;state.eggMisses=0;
+    nextEggAt=state.eggOfferUntil+eggDelay();
+  }
 }
 function renderEggOffer(){
   const remaining=Math.max(0,state.eggOfferUntil-Date.now());
   const visible=remaining>0&&eggAvailable().length>0&&!hatching;
   eggOffer.hidden=!visible;document.body.classList.toggle("egg-visible",visible);
   if(!visible)return;
-  eggBuy.disabled=state.balance<EGG_PRICE;$("egg-price").textContent=`${EGG_PRICE} MAX`;
-  $("egg-expiry").textContent=eggBuy.disabled?`NEED ${EGG_PRICE-state.balance} MORE MAX · ${Math.ceil(remaining/1000)}s`:`LIMITED OFFER · ${Math.ceil(remaining/1000)}s`;
+  const cost=eggPrice();
+  eggBuy.disabled=cost===0;$("egg-price").textContent=`${cost.toLocaleString("en-US")} MAX`;
+  $("egg-expiry").textContent=eggBuy.disabled?`NEED MAX · ${Math.ceil(remaining/1000)}s`:`LIMITED OFFER · ${Math.ceil(remaining/1000)}s`;
   $("egg-time-fill").style.width=`${100*remaining/EGG_LIFETIME}%`;
 }
-function updateCollectionButton(){const b=$("collection-button");b.textContent=`INVENTORY (${availableImages().length}/${TOTAL_IMAGES+EGG_MAXES.length})`;b.title=b.textContent}
+function updateCollectionButton(){const b=$("collection-button");b.textContent="INVENTORY";b.title=b.textContent}
 function collectibleImage(id){const img=new Image();img.alt="";img.draggable=false;img.addEventListener("error",()=>{const label=document.createElement("span");label.textContent="IMAGE UNAVAILABLE";img.replaceWith(label)},{once:true});img.src=`max${id}.png`;return img}
 function renderCollection(){
   const grid=$("collection-grid");grid.replaceChildren();
@@ -700,8 +710,6 @@ function renderCollection(){
     if(owned)picture.append(collectibleImage(item.id));else{const lock=document.createElement("span");lock.className="collection-lock";lock.textContent="🔒";picture.append(lock)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)};if(owned)button.addEventListener("click",()=>{syncGame();if(setMaxImage(item.id,true)){renderCollection();collectionPanel.close()}});grid.append(button);
   }
-  const count=availableImages().length,total=TOTAL_IMAGES+EGG_MAXES.length;
-  $("collection-count").textContent=`${count} / ${total}`;$("collection-fill").style.width=`${100*count/total}%`;
   $("collection-note").textContent=eggAvailable().length?"Click an image to use it. Locked slots are unlocked by hatching eggs.":"All images unlocked.";
   updateCollectionButton();
 }
@@ -712,17 +720,17 @@ function showHatchResult(){
   const stage=$("hatch-stage");stage.classList.remove("hatching");$("hatch-egg").hidden=true;$("hatch-fallback").hidden=true;
   const result=$("hatch-result");result.replaceChildren(collectibleImage(item.id));result.hidden=false;
   $("hatch-title").textContent="UNLOCKED!";$("hatch-detail").textContent="ADDED TO INVENTORY";
-  $("hatch-close").hidden=false;$("hatch-equip").hidden=false;hatching=false;playRareCue("rainbow");
+  $("hatch-close").hidden=false;$("hatch-equip").hidden=false;hatching=false;
 }
 function buyEgg(){
   if(hatching||eggPanel.open||collectionPanel.open||panel.open)return;
-  syncGame();if(state.eggOfferUntil<=Date.now()||state.balance<EGG_PRICE||!eggAvailable().length){renderEggOffer();return}
+  syncGame();const cost=eggPrice();if(state.eggOfferUntil<=Date.now()||cost===0||!eggAvailable().length){renderEggOffer();return}
   const item=rollCollectible();if(!item)return;
   // Commit currency and collectible in a single snapshot; a reload cannot lose a purchased MAX.
-  state.balance-=EGG_PRICE;state.eggCollection.push(item.id);state.eggOfferUntil=0;state.eggMisses=0;hatchId=item.id;hatching=true;
-  saveGame();updateUI();unlockAudio();
+  state.balance-=cost;state.eggCollection.push(item.id);state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay();hatchId=item.id;hatching=true;
+  saveGame();updateUI();playRareCue("rainbow");
   $("hatch-result").hidden=true;$("hatch-result").replaceChildren();$("hatch-egg").hidden=$("hatch-egg").complete&&!$("hatch-egg").naturalWidth;$("hatch-fallback").hidden=!$("hatch-egg").hidden;
-  $("hatch-title").textContent="HATCHING...";$("hatch-detail").textContent=`-${EGG_PRICE} MAX · SOMETHING IS INSIDE!`;
+  $("hatch-title").textContent="HATCHING...";$("hatch-detail").textContent=`-${cost.toLocaleString("en-US")} MAX · SOMETHING IS INSIDE!`;
   $("hatch-close").hidden=true;$("hatch-equip").hidden=true;eggPanel.showModal();restartAnimation($("hatch-stage"),"hatching");
   clearTimeout(hatchTimer);hatchTimer=setTimeout(showHatchResult,reducedMotion.matches?100:1900);
 }
@@ -737,7 +745,7 @@ restoreMaxImage();checkShopUnlocks();updateSound();updateUI();
 const offlineGain=collectAuto(Date.now(),true);
 checkAchievements(true);saveGame();startAuto();
 if(offlineGain>0)notify("WELCOME BACK",`+${offlineGain} OFFLINE MAX`);
-console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR V6.4 — INVENTORY");
+console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR V6.5 — RAINBOW EGG");
 </script>
 </body>
 </html>
