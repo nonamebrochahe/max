@@ -1123,6 +1123,18 @@ function showHatchResult(){
   $("egg-panel").classList.remove("hatch-cinematic");$("egg-panel").classList.add("hatch-revealed");
   $("hatch-egg").hidden=true;$("hatch-fallback").hidden=true;
   const result=$("hatch-result");result.replaceChildren(collectibleImage(item.id));result.hidden=false;
+  const revealedMax=result.querySelector("img");
+  if(revealedMax){
+    const bounceRevealed=()=>revealedMax.animate([
+      {transform:"translateY(0) scale(1)",offset:0},
+      {transform:"translateY(-34px) scale(.94,1.08)",offset:.28},
+      {transform:"translateY(0) scale(1.1,.86)",offset:.52},
+      {transform:"translateY(-12px) scale(.98,1.03)",offset:.72},
+      {transform:"translateY(0) scale(1)",offset:1}
+    ],{duration:720,easing:"cubic-bezier(.28,1.35,.48,1)"});
+    if(revealedMax.complete&&revealedMax.naturalWidth)requestAnimationFrame(bounceRevealed);
+    else revealedMax.addEventListener("load",()=>requestAnimationFrame(bounceRevealed),{once:true});
+  }
   const meta=getMaxMeta(item.id);
   $("hatch-title").textContent=`MAX ${item.id} DISCOVERED!`;
   $("hatch-detail").textContent=`${meta.rarity} · ADDED TO INVENTORY`;
@@ -1156,27 +1168,46 @@ $("inventory-context-cancel").addEventListener("click",closeInventoryMenu);
 document.addEventListener("pointerdown",e=>{if(!inventoryContextMenu.hidden&&!inventoryContextMenu.contains(e.target))closeInventoryMenu()});
 collectionPanel.addEventListener("close",closeInventoryMenu);
 eggBuy.addEventListener("click",buyEgg);$("collection-button").addEventListener("click",openCollection);$("close-collection").addEventListener("click",()=>collectionPanel.close());
-$("hatch-close").addEventListener("click",()=>{if(!hatching)eggPanel.close()});$("hatch-equip").addEventListener("click",()=>{if(!hatching){syncGame();if(hatchUid!==null)equipInventoryItem(hatchUid,true);eggPanel.close()}});
-eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});eggPanel.addEventListener("close",()=>{clearTimeout(hatchTimer);hatching=false;hatchId=null;hatchUid=null;
+let hatchRewardEquipped=false;
+$("hatch-close").addEventListener("click",()=>{if(!hatching)eggPanel.close()});
+$("hatch-equip").addEventListener("click",()=>{
+  if(!hatching){
+    syncGame();
+    hatchRewardEquipped=hatchUid!==null&&equipInventoryItem(hatchUid,true);
+    eggPanel.close();
+  }
+});
+eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});
+eggPanel.addEventListener("close",()=>{
+  clearTimeout(hatchTimer);hatching=false;hatchId=null;hatchUid=null;
   eggPanel.classList.remove("hatch-cinematic","hatch-revealed");
   $("hatch-stage").classList.remove("hatching","revealed");
   $("hatch-shell-pieces").classList.remove("breaking");$("hatch-shell-pieces").replaceChildren();
   $("hatch-egg").hidden=false;$("hatch-egg").style.visibility="visible";$("hatch-fallback").hidden=false;$("hatch-result").hidden=true;$("hatch-result").replaceChildren();
   $("hatch-title").textContent="";$("hatch-detail").textContent="";
-  renderEggOffer()
+  renderEggOffer();
+  if(hatchRewardEquipped){
+    hatchRewardEquipped=false;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>animateHit(false)));
+  }
 });
 collectionPanel.addEventListener("click",e=>{if(e.target!==collectionPanel)return;const r=collectionPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)collectionPanel.close()});
 setInterval(renderEggOffer,250);
 
 
-// Global UI click sound: play clickbutton.mp3 for every click except the main MAX button.
+// Button-only UI click sound. Main MAX button keeps its original click audio.
 const uiClickSoundTemplate = new Audio("clickbutton.mp3");
 uiClickSoundTemplate.preload = "auto";
 document.addEventListener("click", (event) => {
   const target = event.target;
-  if (target instanceof Element && target.closest("#max-button")) return;
+  if (!(target instanceof Element)) return;
+  const button = target.closest("button");
+  if (!button || button.id === "max-button" || button.disabled) return;
+
   const clickSound = uiClickSoundTemplate.cloneNode();
-  clickSound.volume = 0.7;
+  // Tiny pitch variation on each press; keep it subtle and natural.
+  clickSound.playbackRate = 0.985 + Math.random() * 0.03;
+  clickSound.volume = 0.62;
   clickSound.play().catch(() => {});
 }, true);
 
