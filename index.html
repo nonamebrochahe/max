@@ -10,6 +10,9 @@
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#fff;color:#111;font-family:"VCR OSD Mono",monospace;overscroll-behavior:none}
 body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px dashed #111;outline-offset:4px}[hidden]{display:none!important}
 #top-controls{position:fixed;top:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:20}
+#music-volume-control{display:flex;flex:0 0 180px;align-items:center;justify-content:space-between;gap:8px;width:180px;height:44px;min-width:0;padding:0 9px;border:3px solid #000;background:#fff;color:#111;font-size:13px;white-space:nowrap}
+#music-volume{flex:1 1 auto;width:70px;min-width:25px;margin:0;accent-color:#111;cursor:pointer}
+#music-volume-value{width:32px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
 .control-button{padding:10px 16px;min-width:120px;background:#fff;color:#111;border:3px solid #000;font-size:18px;line-height:1;white-space:nowrap}
 .control-button:hover,#close-achievements:hover,.buy-button:not(:disabled):hover{background:#111;color:#fff}
 .control-button:active,.buy-button:not(:disabled):active{transform:translateY(2px)}
@@ -38,6 +41,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #notification{position:fixed;top:85px;left:50%;transform:translate(-50%,-15px);width:max-content;max-width:calc(100vw - 30px);padding:12px 20px;background:#fff;border:3px solid #000;text-align:center;opacity:0;pointer-events:none;transition:opacity 180ms,transform 180ms;z-index:30}#notification.visible{opacity:1;transform:translate(-50%,0)}#notification-title{font-size:14px;margin-bottom:5px}#notification-text{font-size:20px}
 #achievements-panel{width:min(480px,calc(100vw - 30px));max-height:80vh;padding:20px;background:#fff;color:#111;border:4px solid #000;font-family:inherit;overflow-y:auto}#achievements-panel[open]{animation:panelOpen 220ms ease}#achievements-panel::backdrop{background:rgba(0,0,0,.25)}@keyframes panelOpen{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 .panel-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:3px solid #111}.panel-header h2{font-weight:normal;font-size:22px;margin:0}#close-achievements{background:#fff;color:#111;border:2px solid #111;padding:5px 10px;font-size:18px}#achievement-summary{margin:15px 0 8px;font-size:15px}#progress-bar{height:10px;border:2px solid #111;margin-bottom:20px}#progress-fill{height:100%;width:0;background:#111;transition:width 250ms}#statistics{display:grid;gap:7px;border:2px solid #111;padding:12px;margin-bottom:20px;font-size:13px}.stat-row{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}#achievement-list{display:flex;flex-direction:column;gap:9px}.achievement{border:2px solid #111;padding:12px}.achievement.locked{opacity:.38;border-style:dashed}.achievement-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.achievement-status{font-size:10px;white-space:nowrap}.achievement-description{font-size:12px;margin-top:7px;line-height:1.3;color:#555}
+@media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control{flex:1.4 1 0;width:0}}
 @media (min-width:761px) and (max-width:1000px){body.shop-visible #max-frame{width:min(420px,calc(100vw - 470px),68vh)}}
 @media (max-width:760px){#top-controls{top:12px;left:12px;right:12px}.control-button{min-width:0;padding:10px 9px;font-size:clamp(11px,2.5vw,15px)}body.shop-visible #stage{top:40%}body.shop-visible #max-frame{width:min(420px,78vw,44vh)}#max-hud{right:14px;bottom:14px;padding:8px 0}#shop{top:auto;bottom:92px;right:14px;width:min(190px,48vw);transform:none}.shop-card{padding:8px;border-width:2px}.shop-title{font-size:13px;margin-bottom:4px}.shop-description{font-size:11px;margin-bottom:6px}.buy-button{font-size:12px;padding:6px}#combo{left:14px;bottom:14px;padding:8px 0}#notification{top:65px}#notification-text{font-size:16px}}
 @media (max-width:350px){.control-button{padding:9px 6px}#max-hud{padding:5px 0}#combo{bottom:64px}}
@@ -71,7 +75,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .buy-button span{display:block;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .buy-button .buy-price{font-size:.86em}
 .save-tools button{flex:1 1 0;min-width:0;height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px}
-@media(max-width:760px){#top-controls .control-button{flex:1 1 0;width:0;height:36px;padding:0 4px}#top-controls #achievements-button{flex:1.6 1 0;width:0}.buy-amount-row,.buy-amount{height:25px}.buy-button{height:36px;min-height:36px;max-height:36px}}
+@media(max-width:760px){#top-controls .control-button{flex:1 1 0;width:0;height:36px;padding:0 4px}#top-controls #achievements-button{flex:1.6 1 0;width:0}#top-controls #collection-button{flex:1.3 1 0;width:0}#music-volume-control{flex:1.5 1 0;width:0;min-width:0;height:36px;padding:0 4px;gap:3px;font-size:clamp(8px,2vw,11px)}#music-volume{min-width:14px;width:0}#music-volume-value{width:20px;font-size:8px}.buy-amount-row,.buy-amount{height:25px}.buy-button{height:36px;min-height:36px;max-height:36px}}
 @media(max-height:480px){.buy-amount-row,.buy-amount{height:24px}.buy-button{height:36px;min-height:36px;max-height:36px}}
 /* V5.4: effects persist until the next click; original black/white layout stays intact. */
 #max-visual.bounce{animation-duration:var(--bounce-ms,650ms)}
@@ -173,6 +177,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #hatch-actions{position:relative;width:min(340px,85vw);min-height:38px}#hatch-actions button{font-size:13px}
 @media(max-width:600px){#collection-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#collection-panel{padding:13px}#hatch-stage{height:min(64vh,85vw)}#hatch-egg,#hatch-result{width:min(80vw,54vh)}}
 @media(prefers-reduced-motion:reduce){#hatch-stage.hatching #hatch-egg{animation:none!important}}
+@media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control{flex:1.4 1 0;width:0}}
 
 
 /* V6.4 — square inventory thumbnails, edge to edge. */
@@ -184,6 +189,9 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #collection-grid .inventory-check{z-index:2}
 #collection-grid .collection-card.equipped{outline:2px solid #111;outline-offset:2px}
 
+#max.mutation-pop{animation:mutationPop 720ms cubic-bezier(.2,.9,.25,1.2)}
+@keyframes mutationPop{0%{transform:scale(1) rotate(0);filter:brightness(1)}35%{transform:scale(.72) rotate(-9deg);filter:brightness(1.7) saturate(1.5)}70%{transform:scale(1.12) rotate(6deg);filter:brightness(1.3)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){#max.mutation-pop{animation:none!important}}
 </style>
 </head>
 <body>
@@ -191,7 +199,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   <button id="sound-button" class="control-button" type="button" aria-pressed="true">SOUND: ON</button>
   <button id="achievements-button" class="control-button" type="button">ACHIEVEMENTS</button>
   <button id="collection-button" class="control-button" type="button">INVENTORY</button>
-  <button id="refresh-button" class="control-button" type="button">REFRESH</button>
+  <label id="music-volume-control" for="music-volume"><span>MUSIC</span><input id="music-volume" type="range" min="0" max="100" step="1" value="18" aria-label="Music volume"><span id="music-volume-value">18%</span></label>
 </div>
 <div id="stage"><div id="max-frame">
   <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
@@ -221,7 +229,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
     <div class="stat-row"><span>CLICK POWER:</span><span id="stat-power">1 MAX/click</span></div>
   </div>
   <div class="save-tools"><button id="save-now" type="button">SAVE NOW</button><button id="export-save" type="button">EXPORT SAVE</button><button id="import-save" type="button">IMPORT SAVE</button><input id="save-file" type="file" accept=".json,application/json" hidden></div>
-  <p class="save-hint">SPACE: CLICK · A: ACHIEVEMENTS · C: INVENTORY · R: REFRESH · M: SOUND</p>
+  <p class="save-hint">SPACE: CLICK · A: ACHIEVEMENTS · C: INVENTORY · M: SOUND</p>
   <div id="achievement-list"></div>
 </dialog>
 <dialog id="collection-panel" class="egg-dialog" aria-labelledby="collection-title">
@@ -242,7 +250,10 @@ const STORAGE_KEY = "max_click_simulator_v3"; // Keep the original save key.
 const BACKUP_KEY = "max_click_simulator_v3_backup";
 const OLD_STORAGE_KEY = "max_click_simulator_count";
 const SOUND_STORAGE_KEY = "max_click_simulator_sound";
+const MUSIC_VOLUME_STORAGE_KEY = "max_click_simulator_music_volume";
 const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
+const COMMON_IMAGES = [1,2,3];
+const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks.
 const EGG_CHANCE=.04, EGG_LIFETIME=30000, EGG_PITY=80, EGG_MIN_CLICKS=30;
 const EGG_DELAY_MIN=45000, EGG_DELAY_MAX=90000;
 function eggPrice(balance=state.balance){return balance>0?Math.max(1,Number(BigInt(balance)*95n/100n)):0}
@@ -268,7 +279,7 @@ function loadGame(raw){
   // V4.4 used clickLevel. Also accept older numeric-string and power-only saves.
   const storedPower=asInt(s.clickPower,1);
   const clickLevel=asInt(s.clickLevel,asInt(s.mousePowerLevel,Math.max(0,storedPower-1)));
-  return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[],eggCollection:Array.isArray(s.eggCollection)?[...new Set(s.eggCollection.map(Number).filter(id=>EGG_MAXES.some(item=>item.id===id)))]:[],eggOfferUntil:Math.min(Date.now()+EGG_LIFETIME,asInt(s.eggOfferUntil)),eggMisses:Math.min(EGG_PITY,asInt(s.eggMisses)),equippedImage:asInt(s.equippedImage)};
+  return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[],eggCollection:Array.isArray(s.eggCollection)?[...new Set(s.eggCollection.map(Number).filter(id=>EGG_MAXES.some(item=>item.id===id)))]:[],eggOfferUntil:Math.min(Date.now()+EGG_LIFETIME,asInt(s.eggOfferUntil)),eggMisses:Math.min(EGG_PITY,asInt(s.eggMisses)),starterChosen:s.starterChosen===true,equippedImage:asInt(s.equippedImage)};
 }
 function getSavedRaw(){
   const main=read(STORAGE_KEY),backup=read(BACKUP_KEY),m=parseSave(main),b=parseSave(backup);
@@ -372,8 +383,25 @@ let currentImage=0;
 const preloadedImages=Array.from({length:TOTAL_IMAGES+EGG_MAXES.length},(_,i)=>{const img=new Image();img.src=`max${i+1}.png`;return img});
 function availableImages(){return [...Array.from({length:TOTAL_IMAGES},(_,i)=>i+1),...state.eggCollection]}
 function setMaxImage(id,persist=false){if(!availableImages().includes(id))return false;currentImage=id;state.equippedImage=id;maxImage.src=`max${id}.png`;frame.classList.remove("bounce");paintHit();if(persist)saveGame();return true}
-function refreshMax(persist=true){const choices=availableImages().filter(id=>id!==currentImage);setMaxImage(choices[Math.floor(Math.random()*choices.length)],persist)}
-function restoreMaxImage(){if(!availableImages().includes(state.equippedImage)){refreshMax(false);return}if(currentImage!==state.equippedImage)setMaxImage(state.equippedImage)}
+function restoreMaxImage(){
+  if(!state.starterChosen||!availableImages().includes(state.equippedImage)){
+    const starter=COMMON_IMAGES[Math.floor(Math.random()*COMMON_IMAGES.length)];
+    state.starterChosen=true;
+    setMaxImage(starter,false);
+    return;
+  }
+  if(currentImage!==state.equippedImage)setMaxImage(state.equippedImage);
+}
+function maybeMutateMax(){
+  if(Math.random()>=MUTATION_CHANCE)return false;
+  const choices=Array.from({length:TOTAL_IMAGES},(_,i)=>i+1).filter(id=>id!==currentImage);
+  if(!choices.length)return false;
+  const next=choices[Math.floor(Math.random()*choices.length)];
+  if(!setMaxImage(next,true))return false;
+  restartAnimation(maxImage,"mutation-pop");
+  notify("RARE MUTATION!",`MAX ${next} APPEARED!`);
+  return true;
+}
 function restartAnimation(element,name){element.classList.remove(name);void element.offsetWidth;element.classList.add(name)}
 frame.addEventListener("animationend",e=>{if(e.animationName==="maxBounce")frame.classList.remove("bounce")});
 counter.addEventListener("animationend",e=>{if(e.animationName==="counterTick")counter.classList.remove("tick")});
@@ -384,12 +412,31 @@ const buffers={},templates={},sources=new Set(),fallbacks=new Set();
 const rareTemplates={gold:new Audio("gold.mp3"),rainbow:new Audio("rainbow.mp3")};
 for(const key of Object.keys(rareTemplates))rareTemplates[key].preload="auto";
 const bgMusic=new Audio("music.mp3");
-bgMusic.loop=true;bgMusic.preload="auto";bgMusic.volume=.18;
+bgMusic.loop=true;bgMusic.preload="auto";
+const musicVolumeSlider=$("music-volume"),musicVolumeValue=$("music-volume-value");
+function readMusicVolume(){
+  const raw=read(MUSIC_VOLUME_STORAGE_KEY);
+  if(raw===null)return .18;
+  const value=Number(raw);
+  return Number.isFinite(value)?Math.max(0,Math.min(1,value)):.18;
+}
+let musicVolume=readMusicVolume();
+function setMusicVolume(value,persist=true){
+  const numeric=Number(value);
+  if(!Number.isFinite(numeric))return;
+  musicVolume=Math.max(0,Math.min(1,numeric/100));
+  bgMusic.volume=musicVolume;
+  const percent=Math.round(musicVolume*100);
+  musicVolumeSlider.value=String(percent);
+  musicVolumeValue.textContent=`${percent}%`;
+  if(persist)write(MUSIC_VOLUME_STORAGE_KEY,String(musicVolume));
+}
+setMusicVolume(musicVolume*100,false);
 let bgMusicStarted=false;
 for(let i=1;i<=TOTAL_SOUNDS;i++){const a=new Audio(`click${i}.mp3`);a.preload="auto";templates[i]=a;if(audioCtx){fetch(`click${i}.mp3`).then(r=>{if(!r.ok)throw Error("Audio unavailable");return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).then(b=>{buffers[i]=b}).catch(()=>{})}}
 function startBackgroundMusic(){
   if(!soundEnabled)return;
-  bgMusic.volume=.18;
+  bgMusic.volume=musicVolume;
   if(bgMusicStarted && !bgMusic.paused)return;
   const start=bgMusic.play();
   if(start && typeof start.catch==="function")start.then(()=>{bgMusicStarted=true}).catch(()=>{});
@@ -629,7 +676,20 @@ function creditManualHit(){
   announceQueuedHit();
   addMax(state.lastReward);
 }
-function clickMax(){const now=performance.now();if(panel.open||collectionPanel.open||eggPanel.open||now-lastTrigger<15||state.balance>=LIMIT)return;lastTrigger=now;collectAuto();const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;combo=within?combo+1:1;soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`;comboDisplay.classList.toggle("visible",combo>=3);comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);creditManualHit();animateHit()}
+function clickMax(){
+  const now=performance.now();
+  if(panel.open||collectionPanel.open||eggPanel.open||now-lastTrigger<15||state.balance>=LIMIT)return;
+  lastTrigger=now;collectAuto();
+  const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;
+  combo=within?combo+1:1;
+  soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);
+  lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);
+  clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`;comboDisplay.classList.toggle("visible",combo>=3);
+  comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);
+  creditManualHit();
+  if(maybeMutateMax())playRareCue("rainbow");
+  animateHit();
+}
 maxButton.addEventListener("pointerdown",e=>{if(e.button===0||e.pointerType!=="mouse"){if(e.pointerType==="mouse"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur()}clickMax()}});maxButton.addEventListener("click",e=>{if(e.detail===0)clickMax()});maxImage.addEventListener("dragstart",e=>e.preventDefault());
 // Pointer tilt reads the stable button bounds, never the moving image.
 const tilt=$("max-tilt");
@@ -666,15 +726,19 @@ $("save-now").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGam
 $("export-save").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="max-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("import-save").addEventListener("click",()=>$("save-file").click());
 $("save-file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{const raw=await file.text();if(!parseSave(raw))throw Error("Invalid save");if(!confirm("Replace your current progress with this save?"))return;syncGame();const revision=state.revision;state=loadGame(raw);restoreMaxImage();state.revision=Math.max(state.revision,revision);unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);updateUI();renderAchievements();notify("SAVE IMPORTED",saveWarning?"CHECK SAVE STATUS":"PROGRESS RESTORED")}catch{notify("IMPORT FAILED","INVALID SAVE FILE")}});
-$("refresh-button").addEventListener("click",()=>{syncGame();refreshMax()});soundButton.addEventListener("click",toggleSound);buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
+soundButton.addEventListener("click",toggleSound);musicVolumeSlider.addEventListener("input",()=>setMusicVolume(musicVolumeSlider.value));buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
 panel.addEventListener("click",e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()});
-document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(eggPanel.open)return;if(k==="c"&&!panel.open){e.preventDefault();collectionPanel.open?collectionPanel.close():openCollection();return}if(collectionPanel.open)return;if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){if(e.target instanceof HTMLButtonElement && e.target!==maxButton)return;e.preventDefault();clickMax()}if(k==="r"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur();refreshMax()}if(k==="m"){e.preventDefault();toggleSound()}});
-window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY||e.key===BACKUP_KEY)syncGame();if(e.key===SOUND_STORAGE_KEY){soundEnabled=read(SOUND_STORAGE_KEY)!=="off";updateSound();if(soundEnabled)startBackgroundMusic();else stopSounds()}});
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(eggPanel.open)return;if(k==="c"&&!panel.open){e.preventDefault();collectionPanel.open?collectionPanel.close():openCollection();return}if(collectionPanel.open)return;if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){if(e.target instanceof HTMLButtonElement && e.target!==maxButton)return;e.preventDefault();clickMax()}if(k==="m"){e.preventDefault();toggleSound()}});
+window.addEventListener("storage",e=>{
+  if(e.key===STORAGE_KEY||e.key===BACKUP_KEY)syncGame();
+  if(e.key===SOUND_STORAGE_KEY){soundEnabled=read(SOUND_STORAGE_KEY)!=="off";updateSound();if(soundEnabled)startBackgroundMusic();else stopSounds()}
+  if(e.key===MUSIC_VOLUME_STORAGE_KEY)setMusicVolume(readMusicVolume()*100,false);
+});
 // Rainbow Egg: one-time unlocks, no duplicates, save the result before animation.
 const collectionPanel=$("collection-panel"),eggPanel=$("egg-panel"),eggOffer=$("egg-offer"),eggBuy=$("egg-buy");
 let hatching=false,hatchId=null,hatchTimer=null;
 let nextEggAt=Date.now()+eggDelay();
-// Never pop an old offer immediately when opening or refreshing the game.
+// Never pop an old offer immediately when opening the game.
 state.eggOfferUntil=0;state.eggMisses=0;
 const missingImageFallback=(img,fallback)=>{const show=()=>{img.hidden=true;fallback.hidden=false};img.addEventListener("error",show);if(img.complete&&!img.naturalWidth)show()};
 missingImageFallback($("egg-ad"),$("egg-ad-fallback"));missingImageFallback($("hatch-egg"),$("hatch-fallback"));
