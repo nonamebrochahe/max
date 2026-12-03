@@ -26,7 +26,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @keyframes maxBounce{0%{transform:translateY(0) scale(1,1)}22%{transform:translateY(-55px) scale(.94,1.08)}42%{transform:translateY(0) scale(1.12,.82)}58%{transform:translateY(-25px) scale(.98,1.04)}75%{transform:translateY(0) scale(1.04,.96)}88%{transform:translateY(-7px) scale(.99,1.02)}100%{transform:translateY(0) scale(1,1)}}
 /* Fixed HUD: bottom-right of the browser viewport, outside the MAX image. */
 #max-hud{display:flex;flex-direction:column;align-items:flex-end;gap:5px;position:fixed;right:26px;bottom:22px;max-width:calc(100vw - 40px);background:#fff;color:#111;padding:10px 14px;text-align:right;pointer-events:none;font-weight:normal;z-index:15}
-#counter{display:block;max-width:100%;font-size:clamp(22px,3.5vw,38px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#counter{display:block;max-width:100%;font-size:clamp(22px,3.5vw,38px);line-height:1;white-space:nowrap;overflow:hiddena;text-overflow:ellipsis}
 #income,#power-income{display:block;font-size:clamp(12px,1.5vw,16px);line-height:1.2;color:#111;white-space:nowrap}
 #counter.tick{animation:counterTick 180ms ease}@keyframes counterTick{50%{transform:translateY(-3px)}}
 #combo{position:fixed;left:26px;bottom:22px;padding:10px 14px;background:#fff;font-size:clamp(16px,2.5vw,26px);opacity:0;transform:translateY(5px);transition:opacity 120ms,transform 120ms;pointer-events:none}#combo.visible{opacity:1;transform:translateY(0)}
@@ -273,6 +273,48 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   #egg-panel.hatch-cinematic #hatch-stars,#egg-panel.hatch-cinematic #hatch-flash{animation:none!important}
 }
 
+
+/* V7.3 — simple bright egg hatch; reliable shake, cracks and shell break. */
+#egg-panel,#egg-panel[open]{background:#fff!important;color:#171717!important}
+#egg-panel::backdrop{background:#fff!important}
+#hatch-darken,#hatch-stars,#hatch-vignette,#hatch-flash,#hatch-glow,#hatch-shockwave{display:none!important}
+#hatch-stage{height:min(72vh,690px);overflow:visible;background:transparent}
+#hatch-egg{filter:drop-shadow(0 10px 12px #00000018)!important}
+#hatch-stage.hatching #hatch-egg,
+#hatch-stage.hatching #hatch-fallback{animation:eggSimpleShake 1.75s ease-in-out forwards!important}
+@keyframes eggSimpleShake{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  12%{transform:translateX(-7px) rotate(-7deg) scale(1.02)}
+  24%{transform:translateX(7px) rotate(8deg) scale(1.04)}
+  36%{transform:translateX(-9px) rotate(-10deg) scale(1.06)}
+  48%{transform:translateX(9px) rotate(11deg) scale(1.08)}
+  60%{transform:translateX(-7px) rotate(-9deg) scale(1.1)}
+  72%{transform:translateX(7px) rotate(8deg) scale(1.12)}
+  84%{transform:scale(1.16) rotate(-4deg)}
+  100%{transform:scale(.9);opacity:0}
+}
+#hatch-cracks{opacity:0;width:min(72vw,65vh,570px);height:min(72vw,65vh,570px)}
+#hatch-cracks path{stroke:#555;stroke-width:1.7;filter:none;stroke-dasharray:180;stroke-dashoffset:180}
+#hatch-stage.hatching #hatch-cracks{animation:eggCrackShow 1.8s ease-out forwards!important}
+#hatch-stage.hatching #hatch-cracks path{animation:eggCrackDraw 1.8s ease-out forwards!important}
+@keyframes eggCrackShow{0%,30%{opacity:0}45%,88%{opacity:1}100%{opacity:0}}
+@keyframes eggCrackDraw{0%,30%{stroke-dashoffset:180;opacity:0}55%{stroke-dashoffset:80;opacity:1}88%{stroke-dashoffset:0;opacity:1}100%{opacity:0}}
+#hatch-shell-pieces{position:absolute;left:50%;top:50%;width:min(72vw,65vh,570px);height:min(72vw,65vh,570px);transform:translate(-50%,-50%);pointer-events:none;z-index:5}
+.hatch-shell-piece{position:absolute;inset:0;display:block;background-image:url("rainbowmaxegg.png");background-size:100% 100%;background-repeat:no-repeat;opacity:0;transform:translate(0,0) rotate(0) scale(1)}
+#hatch-shell-pieces.breaking .hatch-shell-piece{animation:shellPieceFly .95s cubic-bezier(.15,.75,.25,1) 1.45s forwards}
+@keyframes shellPieceFly{
+  0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+  100%{opacity:0;transform:translate(var(--piece-x),var(--piece-y)) rotate(var(--piece-r)) scale(.72)}
+}
+#hatch-title,#hatch-detail{color:#171717!important;text-shadow:none!important;letter-spacing:normal}
+#hatch-title:empty,#hatch-detail:empty{display:none}
+#hatch-result{filter:none!important}
+#hatch-result img{filter:none!important}
+#hatch-actions button{border-color:#171717;background:#fff;color:#171717}
+#hatch-actions button:hover{background:#171717;color:#fff}
+#hatch-equip{background:#171717!important;color:#fff!important;border-color:#171717!important}
+@media(max-width:600px){#hatch-shell-pieces{width:min(80vw,54vh);height:min(80vw,54vh)}}
+
 </style>
 </head>
 <body>
@@ -335,6 +377,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
     <div id="hatch-shockwave" aria-hidden="true"></div>
     <img id="hatch-egg" src="rainbowmaxegg.png" alt="Rainbow Egg" draggable="false">
     <span id="hatch-fallback" hidden aria-hidden="true">🥚</span>
+    <div id="hatch-shell-pieces" aria-hidden="true"></div>
     <svg id="hatch-cracks" viewBox="0 0 100 100" aria-hidden="true">
       <path d="M50 3 L46 18 L54 27 L45 39 L53 48 L42 61 L49 72 L43 89 M46 18 L32 23 L37 35 L24 43 M54 27 L68 19 L64 34 L78 43 M53 48 L69 55 L63 68 L78 77 M42 61 L27 58 L20 72 L32 82"/>
     </svg>
@@ -1024,7 +1067,9 @@ $("hatch-close").addEventListener("click",()=>{if(!hatching)eggPanel.close()});$
 eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});eggPanel.addEventListener("close",()=>{clearTimeout(hatchTimer);hatching=false;hatchId=null;hatchUid=null;
   eggPanel.classList.remove("hatch-cinematic","hatch-revealed");
   $("hatch-stage").classList.remove("hatching","revealed");
-  $("hatch-egg").hidden=false;$("hatch-result").hidden=true;$("hatch-result").replaceChildren();
+  $("hatch-shell-pieces").classList.remove("breaking");$("hatch-shell-pieces").replaceChildren();
+  $("hatch-egg").hidden=false;$("hatch-fallback").hidden=false;$("hatch-result").hidden=true;$("hatch-result").replaceChildren();
+  $("hatch-title").textContent="";$("hatch-detail").textContent="";
   renderEggOffer()
 });
 collectionPanel.addEventListener("click",e=>{if(e.target!==collectionPanel)return;const r=collectionPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)collectionPanel.close()});
