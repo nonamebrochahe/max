@@ -78,7 +78,8 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @media(max-width:760px){#top-controls .control-button{flex:1 1 0;width:0;height:36px;padding:0 4px}#top-controls #achievements-button{flex:1.6 1 0;width:0}#top-controls #collection-button{flex:1.3 1 0;width:0}#music-volume-control{flex:1.5 1 0;width:0;min-width:0;height:36px;padding:0 4px;gap:3px;font-size:clamp(8px,2vw,11px)}#music-volume{min-width:14px;width:0}#music-volume-value{width:20px;font-size:8px}.buy-amount-row,.buy-amount{height:25px}.buy-button{height:36px;min-height:36px;max-height:36px}}
 @media(max-height:480px){.buy-amount-row,.buy-amount{height:24px}.buy-button{height:36px;min-height:36px;max-height:36px}}
 /* V5.4: effects persist until the next click; original black/white layout stays intact. */
-#max-visual.bounce{animation-duration:var(--bounce-ms,650ms)}
+#max-visual.bounce{animation:maxBounce var(--bounce-ms,650ms) cubic-bezier(.28,1.35,.48,1) both!important}
+#max-visual.bounce{will-change:transform}
 #max-effect{position:absolute;inset:0;display:block;opacity:0;pointer-events:none;overflow:hidden;z-index:1}
 #max-visual.gold-hit #max-effect{background:linear-gradient(130deg,#a75c00 0%,#ffd03a 35%,#fff4ad 49%,#ffca23 65%,#b77300 100%);mix-blend-mode:color;opacity:.95}
 #max-visual.rainbow-hit #max-effect{background:linear-gradient(120deg,#ff365a,#ffbb25,#f5ff38,#35ed8b,#38bfff,#7155ff,#ff46d7);mix-blend-mode:color;opacity:.95;animation:rainbowHit 1.5s linear infinite}
@@ -279,37 +280,58 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 }
 
 
-/* V7.3 — simple bright egg hatch; reliable shake, cracks and shell break. */
+/* V7.4 — bright egg tear, reliable bounce, gradual offer entrance. */
+#egg-offer{
+  animation:eggOfferFade 1.15s cubic-bezier(.18,.72,.22,1) both!important;
+}
+@keyframes eggOfferFade{
+  0%{opacity:0;transform:translate(-24px,-50%) scale(.96)}
+  100%{opacity:1;transform:translate(0,-50%) scale(1)}
+}
+@media(max-width:760px){
+  #egg-offer{animation:eggOfferFadeMobile 1.15s cubic-bezier(.18,.72,.22,1) both!important}
+}
+@keyframes eggOfferFadeMobile{
+  0%{opacity:0;transform:translateY(-12px) scale(.96)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+#egg-ad{opacity:0;animation:eggAdFade 1.35s ease-out .12s forwards}
+@keyframes eggAdFade{to{opacity:1}}
 #egg-panel,#egg-panel[open]{background:#fff!important;color:#171717!important}
 #egg-panel::backdrop{background:#fff!important}
-#hatch-darken,#hatch-stars,#hatch-vignette,#hatch-flash,#hatch-glow,#hatch-shockwave{display:none!important}
+#hatch-darken,#hatch-stars,#hatch-vignette,#hatch-flash,#hatch-glow,#hatch-shockwave,#hatch-cracks{display:none!important}
 #hatch-stage{height:min(72vh,690px);overflow:visible;background:transparent}
 #hatch-egg{filter:drop-shadow(0 10px 12px #00000018)!important}
 #hatch-stage.hatching #hatch-egg,
-#hatch-stage.hatching #hatch-fallback{animation:eggSimpleShake 1.75s ease-in-out forwards!important}
-@keyframes eggSimpleShake{
-  0%{transform:translateY(0) rotate(0) scale(1)}
-  12%{transform:translateX(-7px) rotate(-7deg) scale(1.02)}
-  24%{transform:translateX(7px) rotate(8deg) scale(1.04)}
-  36%{transform:translateX(-9px) rotate(-10deg) scale(1.06)}
-  48%{transform:translateX(9px) rotate(11deg) scale(1.08)}
-  60%{transform:translateX(-7px) rotate(-9deg) scale(1.1)}
-  72%{transform:translateX(7px) rotate(8deg) scale(1.12)}
-  84%{transform:scale(1.16) rotate(-4deg)}
-  100%{transform:scale(.9);opacity:0}
+#hatch-stage.hatching #hatch-fallback{animation:eggShakeReliable 2.25s ease-in-out forwards!important}
+@keyframes eggShakeReliable{
+  0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+  12%{transform:translate(-8px,0) rotate(-8deg) scale(1.03)}
+  24%{transform:translate(8px,0) rotate(8deg) scale(1.05)}
+  36%{transform:translate(-10px,0) rotate(-11deg) scale(1.07)}
+  48%{transform:translate(10px,0) rotate(11deg) scale(1.09)}
+  60%{transform:translate(-8px,0) rotate(-9deg) scale(1.12)}
+  72%{transform:translate(8px,0) rotate(9deg) scale(1.15)}
+  84%{transform:translate(0,0) rotate(-4deg) scale(1.2)}
+  100%{transform:translate(0,0) rotate(0) scale(1.25);opacity:0}
 }
-#hatch-cracks{opacity:0;width:min(72vw,65vh,570px);height:min(72vw,65vh,570px)}
-#hatch-cracks path{stroke:#555;stroke-width:1.7;filter:none;stroke-dasharray:180;stroke-dashoffset:180}
-#hatch-stage.hatching #hatch-cracks{animation:eggCrackShow 1.8s ease-out forwards!important}
-#hatch-stage.hatching #hatch-cracks path{animation:eggCrackDraw 1.8s ease-out forwards!important}
-@keyframes eggCrackShow{0%,30%{opacity:0}45%,88%{opacity:1}100%{opacity:0}}
-@keyframes eggCrackDraw{0%,30%{stroke-dashoffset:180;opacity:0}55%{stroke-dashoffset:80;opacity:1}88%{stroke-dashoffset:0;opacity:1}100%{opacity:0}}
-#hatch-shell-pieces{position:absolute;left:50%;top:50%;width:min(72vw,65vh,570px);height:min(72vw,65vh,570px);transform:translate(-50%,-50%);pointer-events:none;z-index:5}
-.hatch-shell-piece{position:absolute;inset:0;display:block;background-image:url("rainbowmaxegg.png");background-size:100% 100%;background-repeat:no-repeat;opacity:0;transform:translate(0,0) rotate(0) scale(1)}
-#hatch-shell-pieces.breaking .hatch-shell-piece{animation:shellPieceFly .95s cubic-bezier(.15,.75,.25,1) 1.45s forwards}
-@keyframes shellPieceFly{
+#hatch-shell-pieces{
+  position:absolute;left:50%;top:50%;
+  width:min(72vw,65vh,570px);height:min(72vw,65vh,570px);
+  transform:translate(-50%,-50%);pointer-events:none;z-index:6;
+}
+.hatch-shell-piece{
+  position:absolute;inset:0;display:block;
+  background-image:url("rainbowmaxegg.png");background-size:100% 100%;
+  background-repeat:no-repeat;opacity:0;will-change:transform,opacity;
+}
+#hatch-shell-pieces.breaking .hatch-shell-piece{
+  animation:shellTearAway 1.05s cubic-bezier(.12,.72,.18,1) forwards;
+}
+@keyframes shellTearAway{
   0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
-  100%{opacity:0;transform:translate(var(--piece-x),var(--piece-y)) rotate(var(--piece-r)) scale(.72)}
+  18%{opacity:1}
+  100%{opacity:0;transform:translate(var(--piece-x),var(--piece-y)) rotate(var(--piece-r)) scale(.62)}
 }
 #hatch-title,#hatch-detail{color:#171717!important;text-shadow:none!important;letter-spacing:normal}
 #hatch-title:empty,#hatch-detail:empty{display:none}
@@ -318,8 +340,13 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #hatch-actions button{border-color:#171717;background:#fff;color:#171717}
 #hatch-actions button:hover{background:#171717;color:#fff}
 #hatch-equip{background:#171717!important;color:#fff!important;border-color:#171717!important}
-@media(max-width:600px){#hatch-shell-pieces{width:min(80vw,54vh);height:min(80vw,54vh)}}
-
+@media(max-width:600px){
+  #hatch-shell-pieces{width:min(80vw,54vh);height:min(80vw,54vh)}
+}
+@media(prefers-reduced-motion:reduce){
+  #egg-offer,#egg-ad{animation:none!important;opacity:1}
+  #max-visual.bounce{animation:maxBounce 420ms ease-out both!important}
+}
 </style>
 </head>
 <body>
@@ -511,14 +538,14 @@ function previewManualReward(){
 }
 function announceQueuedHit(){if(state.nextHit==="gold"||state.nextHit==="rainbow")playRareCue(state.nextHit)}
 function animateHit(automatic=false){
-  if(document.hidden||panel.open||collectionPanel.open||eggPanel.open||reducedMotion.matches)return;
+  if(document.hidden||panel.open||collectionPanel.open||eggPanel.open)return;
   const now=performance.now();
   // Limit bounce redraws at high CPS, never the rewards or color changes.
   if(automatic&&now-lastVisualAt<lastVisualDuration)return;
   const duration=automatic?Math.max(180,Math.min(650,Math.round(900/Math.max(1,state.autoLevel)))):650;
   lastVisualAt=now;lastVisualDuration=duration;
   frame.style.setProperty("--bounce-ms",`${duration}ms`);
-  restartAnimation(frame,"bounce");
+  frame.style.animation="none";void frame.offsetWidth;frame.style.animation="";frame.classList.remove("bounce");void frame.offsetWidth;frame.classList.add("bounce");
 }
 // Efficient binomial sampling for huge offline/automatic click batches.
 // Beta splitting uses order statistics; small batches roll each click directly.
@@ -609,7 +636,7 @@ function maybeMutateMax(){
   equipInventoryItem(item.uid,false);saveGame();
   restartAnimation(maxImage,"mutation-pop");
   const meta=getMaxMeta(next);
-  notify(meta.rarity==="LEGENDARY"?"LEGENDARY MAX!":"COMMON MAX FOUND!",`MAX ${next} · ${meta.multiplier.toFixed(1)}x · ADDED TO INVENTORY`);
+  notify(meta.rarity==="LEGENDARY"?"LEGENDARY MAX!":"COMMON MAX FOUND!",`MAX ${next} · ADDED TO INVENTORY`);
   if(collectionPanel.open)renderCollection();
   return true;
 }
@@ -707,7 +734,7 @@ function visibleAchievements(){return ACHIEVEMENTS.filter(a=>isAutoEnabled()||!a
 function earned(){const claims=new Set(state.achievementClaims);return new Set(visibleAchievements().filter(a=>claims.has(a[0])).map(a=>a[0]))}
 let unlocked=earned();
 function updateAchievementButton(){achButton.textContent=`ACHIEVEMENTS (${unlocked.size})`;achButton.title=achButton.textContent}
-function updateStatistics(){$("stat-auto").parentElement.hidden=!isAutoEnabled();$("stat-level").parentElement.hidden=!isAutoEnabled();for(const k of ["total","manual","auto"])$("stat-"+k).textContent=state[k];$("stat-combo").textContent=`x${state.bestCombo}`;$("stat-level").textContent=state.autoLevel?`V${state.autoLevel}`:"NONE";$("stat-power").textContent=`${getClickPower()*getMaxMeta(currentImage).multiplier} MAX/click (${getMaxMeta(currentImage).multiplier.toFixed(1)}x MAX)`}
+function updateStatistics(){$("stat-auto").parentElement.hidden=!isAutoEnabled();$("stat-level").parentElement.hidden=!isAutoEnabled();for(const k of ["total","manual","auto"])$("stat-"+k).textContent=state[k];$("stat-combo").textContent=`x${state.bestCombo}`;$("stat-level").textContent=state.autoLevel?`V${state.autoLevel}`:"NONE";$("stat-power").textContent=`${getClickPower()*getMaxMeta(currentImage).multiplier} MAX/click`}
 function renderAchievements(){
   const list=$("achievement-list");list.replaceChildren();
   for(const [id,name,desc,,reward] of visibleAchievements()){const yes=unlocked.has(id),item=document.createElement("div"),head=document.createElement("div"),n=document.createElement("span"),status=document.createElement("span"),d=document.createElement("div");item.className="achievement"+(yes?"":" locked");head.className="achievement-heading";n.textContent=name;status.className="achievement-status";status.textContent=yes?"[ UNLOCKED ]":"[ LOCKED ]";d.className="achievement-description";d.textContent=desc;const r=document.createElement("div");r.className="achievement-reward";r.textContent=yes?`REWARD: +${reward} MAX · RECEIVED`:`REWARD: +${reward} MAX`;head.append(n,status);item.append(head,d,r);list.append(item)}
@@ -826,7 +853,7 @@ function buyPower(){
   checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`CLICK POWER V${state.clickLevel}`);checkAchievements();
 }
 function updateUI(){paintHit();renderEggOffer();updateCollectionButton();counter.textContent=`MAX: ${state.balance}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
-  const equippedMeta=getMaxMeta(currentImage);$("power-income").textContent=`+${getClickPower()*equippedMeta.multiplier} MAX/click · ${equippedMeta.multiplier.toFixed(1)}x`;
+  const equippedMeta=getMaxMeta(currentImage);$("power-income").textContent=`+${getClickPower()*equippedMeta.multiplier} MAX/click`;
   updateShop();updatePowerShop();updateAchievementButton();if(panel.open)updateStatistics()}
 function addMax(amount,automatic=false){if(automatic&&!isAutoEnabled())return;const gain=Math.min(amount,LIMIT-state.balance);if(gain<=0)return;state.balance+=gain;state.total=plus(state.total,gain);if(automatic)state.auto=plus(state.auto,gain);else {state.manual=plus(state.manual,1);maybeRollEgg()}checkShopUnlocks();saveGame();updateUI();checkAchievements();}
 // Wall-clock automatic earnings: active, background and closed game time.
@@ -982,7 +1009,7 @@ function closeInventoryMenu(){inventoryContextMenu.hidden=true;contextItemUid=nu
 function openInventoryMenu(uid,x,y){
   const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;
   contextItemUid=uid;const meta=getMaxMeta(item.id);
-  $("inventory-context-title").textContent=`MAX ${item.id} · ${meta.rarity} · ${meta.multiplier.toFixed(1)}x`;
+  $("inventory-context-title").textContent=`MAX ${item.id} · ${meta.rarity}`;
   $("inventory-context-sell").textContent=`SELL ONE · +${meta.sellValue.toLocaleString("en-US")} MAX`;
   inventoryContextMenu.hidden=false;
   const rect=inventoryContextMenu.getBoundingClientRect();
@@ -1033,15 +1060,15 @@ function renderCollection(){
   for(const item of state.inventory){
     const meta=getMaxMeta(item.id),equipped=item.uid===state.equippedUid;
     const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"");
-    button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}, ${meta.multiplier.toFixed(1)}x${equipped?", equipped":""}. Right-click for actions.`);
+    button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${equipped?", equipped":""}. Right-click for actions.`);
     const picture=document.createElement("span");picture.className="collection-picture";picture.append(collectibleImage(item.id));
-    const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=`${meta.rarity} · ${meta.multiplier.toFixed(1)}x`;picture.append(rarity);
+    const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=`${meta.rarity}`;picture.append(rarity);
     if(counts.get(item.id)>1){const duplicate=document.createElement("span");duplicate.className="inventory-duplicate";duplicate.textContent=`x${counts.get(item.id)}`;picture.append(duplicate)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
     button.addEventListener("click",()=>{
       if(button.dataset.longPress==="true"){button.dataset.longPress="false";return}
-      syncGame();if(equipInventoryItem(item.uid,true)){renderCollection();notify("EQUIPPED",`MAX ${item.id} · ${meta.multiplier.toFixed(1)}x`)}
+      syncGame();if(equipInventoryItem(item.uid,true)){renderCollection();notify("EQUIPPED",`MAX ${item.id}`)}
     });
     button.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();openInventoryMenu(item.uid,e.clientX,e.clientY)});
     let longPressTimer=null;
@@ -1055,6 +1082,28 @@ function renderCollection(){
 }
 function openCollection(){if(eggPanel.open||panel.open)return;syncGame();renderCollection();if(!collectionPanel.open)collectionPanel.showModal()}
 function rollCollectible(){const pool=EGG_MAXES;let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
+function buildEggShellPieces(){
+  const layer=$("hatch-shell-pieces");
+  layer.classList.remove("breaking");
+  layer.replaceChildren();
+  const pieces=[
+    {clip:"polygon(50% 50%, 50% 0%, 18% 8%, 4% 35%)",x:"-105px",y:"-125px",r:"-32deg"},
+    {clip:"polygon(50% 50%, 50% 0%, 82% 8%, 96% 35%)",x:"105px",y:"-125px",r:"32deg"},
+    {clip:"polygon(50% 50%, 96% 35%, 100% 68%, 72% 94%)",x:"145px",y:"-5px",r:"48deg"},
+    {clip:"polygon(50% 50%, 72% 94%, 50% 100%, 28% 94%)",x:"35px",y:"145px",r:"18deg"},
+    {clip:"polygon(50% 50%, 28% 94%, 0% 68%, 4% 35%)",x:"-145px",y:"-5px",r:"-48deg"},
+    {clip:"polygon(50% 50%, 4% 35%, 18% 8%, 50% 0%)",x:"-55px",y:"-145px",r:"-18deg"}
+  ];
+  for(const p of pieces){
+    const piece=document.createElement("span");
+    piece.className="hatch-shell-piece";
+    piece.style.clipPath=p.clip;
+    piece.style.setProperty("--piece-x",p.x);
+    piece.style.setProperty("--piece-y",p.y);
+    piece.style.setProperty("--piece-r",p.r);
+    layer.append(piece);
+  }
+}
 function showHatchResult(){
   const item=EGG_MAXES.find(item=>item.id===hatchId);if(!item||!eggPanel.open)return;
   const stage=$("hatch-stage");stage.classList.remove("hatching");stage.classList.add("revealed");
@@ -1063,7 +1112,7 @@ function showHatchResult(){
   const result=$("hatch-result");result.replaceChildren(collectibleImage(item.id));result.hidden=false;
   const meta=getMaxMeta(item.id);
   $("hatch-title").textContent=`MAX ${item.id} DISCOVERED!`;
-  $("hatch-detail").textContent=`${meta.rarity} · ${meta.multiplier.toFixed(1)}x MAX · ADDED TO INVENTORY`;
+  $("hatch-detail").textContent=`${meta.rarity} · ADDED TO INVENTORY`;
   $("hatch-close").hidden=false;$("hatch-equip").hidden=false;hatching=false;
 }
 function buyEgg(){
@@ -1079,8 +1128,13 @@ function buyEgg(){
   $("hatch-close").hidden=true;$("hatch-equip").hidden=true;
   $("hatch-stage").classList.remove("revealed");
   eggPanel.classList.remove("hatch-revealed");eggPanel.classList.add("hatch-cinematic");
-  eggPanel.showModal();restartAnimation($("hatch-stage"),"hatching");
-  clearTimeout(hatchTimer);hatchTimer=setTimeout(showHatchResult,reducedMotion.matches?150:4300);
+  eggPanel.showModal();
+  buildEggShellPieces();
+  restartAnimation($("hatch-stage"),"hatching");
+  const shellLayer=$("hatch-shell-pieces");
+  clearTimeout(hatchTimer);
+  setTimeout(()=>{if(eggPanel.open&&hatching){$("hatch-egg").style.visibility="hidden";shellLayer.classList.add("breaking")}},1250);
+  hatchTimer=setTimeout(showHatchResult,reducedMotion.matches?150:2450);
 }
 $("inventory-context-equip").addEventListener("click",()=>{const uid=contextItemUid;closeInventoryMenu();if(uid!==null&&equipInventoryItem(uid,true)){renderCollection();updateUI()}});
 $("inventory-context-sell").addEventListener("click",()=>{const uid=contextItemUid;if(uid!==null)removeInventoryItem(uid,"sell")});
@@ -1094,7 +1148,7 @@ eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});eggPanel
   eggPanel.classList.remove("hatch-cinematic","hatch-revealed");
   $("hatch-stage").classList.remove("hatching","revealed");
   $("hatch-shell-pieces").classList.remove("breaking");$("hatch-shell-pieces").replaceChildren();
-  $("hatch-egg").hidden=false;$("hatch-fallback").hidden=false;$("hatch-result").hidden=true;$("hatch-result").replaceChildren();
+  $("hatch-egg").hidden=false;$("hatch-egg").style.visibility="visible";$("hatch-fallback").hidden=false;$("hatch-result").hidden=true;$("hatch-result").replaceChildren();
   $("hatch-title").textContent="";$("hatch-detail").textContent="";
   renderEggOffer()
 });
