@@ -193,11 +193,6 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @keyframes mutationPop{0%{transform:scale(1) rotate(0);filter:brightness(1)}35%{transform:scale(.72) rotate(-9deg);filter:brightness(1.7) saturate(1.5)}70%{transform:scale(1.12) rotate(6deg);filter:brightness(1.3)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){#max.mutation-pop{animation:none!important}}
 
-/* Additive MAX rarity ring. The existing outline/visual engine above is unchanged. */
-#max-rarity-outline{position:absolute;inset:-10px;z-index:4;pointer-events:none;opacity:0;border:4px solid transparent;transition:opacity 180ms ease}
-#max-visual.legendary-equipped #max-rarity-outline,
-#max-visual.rainbow-equipped #max-rarity-outline{opacity:1;border:4px solid #000;background:none;box-shadow:0 0 0 3px #fff,0 0 22px #0006;animation:none}
-@keyframes maxRarityOutlineSpin{to{filter:hue-rotate(360deg)}}
 #collection-grid .collection-rarity-chip{position:absolute;left:4px;top:4px;z-index:3;max-width:calc(100% - 8px);padding:3px 4px;background:#fff;color:#111;border:1px solid #111;font-size:8px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #collection-grid .inventory-duplicate{position:absolute;right:4px;top:4px;z-index:3;padding:3px 5px;background:#111;color:#fff;font-size:10px;line-height:1.1;pointer-events:none}
 #inventory-context-menu{position:fixed;z-index:1000;min-width:170px;padding:7px;background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;display:flex;flex-direction:column;gap:5px}
@@ -206,6 +201,78 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #inventory-context-menu button:hover{background:#111;color:#fff}
 #inventory-context-menu #inventory-context-sell{border-color:#286b3b}
 @media(max-width:600px){#inventory-context-menu{min-width:155px}#inventory-context-menu button{padding:10px;font-size:12px}}
+
+/* V7.2 — cinematic Rainbow Egg opening. Existing MAX Outliner Engine untouched. */
+#egg-panel{background:#05040a!important;color:#fff!important}
+#egg-panel::backdrop{background:#05040a!important}
+#egg-panel[open]{isolation:isolate}
+#hatch-darken,#hatch-stars,#hatch-vignette,#hatch-flash{position:fixed;inset:0;pointer-events:none}
+#hatch-darken{z-index:0;background:radial-gradient(ellipse at 50% 46%,#171027 0%,#090711 42%,#020205 100%);opacity:1}
+#hatch-stars{z-index:0;opacity:.48;background-image:
+  radial-gradient(1px 1px at 8% 18%,#fff 98%,transparent),
+  radial-gradient(2px 2px at 22% 72%,#c9baff 98%,transparent),
+  radial-gradient(1px 1px at 37% 31%,#fff 98%,transparent),
+  radial-gradient(2px 2px at 61% 15%,#fff 98%,transparent),
+  radial-gradient(1px 1px at 76% 63%,#d8c9ff 98%,transparent),
+  radial-gradient(2px 2px at 91% 38%,#fff 98%,transparent),
+  radial-gradient(1px 1px at 48% 84%,#fff 98%,transparent);
+  background-size:100% 100%;animation:hatchStars 7s ease-in-out infinite alternate}
+#hatch-vignette{z-index:4;background:radial-gradient(ellipse at center,transparent 25%,#0008 68%,#000 120%);opacity:.9}
+#hatch-flash{z-index:5;background:#fff;opacity:0}
+#hatch-stage{position:relative;z-index:2;overflow:visible}
+#hatch-glow{z-index:0;width:min(78vw,72vh,700px);opacity:.22;filter:blur(65px);
+  background:conic-gradient(from 0deg,#7d45ff,#32d9ff,#ff4fc8,#ffcf5c,#7d45ff);
+  animation:hatchCorePulse 3.8s ease-in-out infinite}
+#hatch-egg{position:relative;z-index:2;filter:drop-shadow(0 0 24px #9a63ff55) drop-shadow(0 22px 28px #000b);transform-origin:50% 55%}
+#hatch-stage.hatching #hatch-egg,#hatch-stage.hatching #hatch-fallback{animation:eggCinematicShake 4.3s cubic-bezier(.22,.75,.2,1) both}
+#hatch-stage.hatching #hatch-glow{animation:hatchCoreBuild 4.3s ease-in-out both}
+#hatch-shockwave{position:absolute;left:50%;top:50%;width:min(12vw,100px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);border:2px solid #f6d8ff;border-radius:50%;opacity:0;z-index:1;box-shadow:0 0 30px #bb79ff}
+#hatch-stage.hatching #hatch-shockwave{animation:hatchShockwave 4.3s ease-out both}
+#hatch-cracks{position:absolute;z-index:3;left:50%;top:50%;width:min(72vw,65vh,570px);height:min(72vw,65vh,570px);max-height:100%;transform:translate(-50%,-50%);overflow:visible;opacity:0;pointer-events:none}
+#hatch-cracks path{fill:none;stroke:#fff;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:180;stroke-dashoffset:180;filter:drop-shadow(0 0 5px #d7a8ff)}
+#hatch-stage.hatching #hatch-cracks{animation:crackAppear 4.3s ease-out both}
+#hatch-stage.hatching #hatch-cracks path{animation:drawCracks 4.3s ease-out both}
+#hatch-stage.revealed #hatch-result{animation:hatchMaxReveal .95s cubic-bezier(.16,1,.3,1) both}
+#hatch-stage.revealed #hatch-shockwave{animation:hatchRevealWave .9s ease-out both}
+#hatch-stage.revealed #hatch-glow{opacity:.7;filter:blur(55px)}
+#hatch-title,#hatch-detail{z-index:2;color:#fff!important;text-shadow:0 2px 18px #b68aff66}
+#hatch-title{font-size:clamp(21px,3.8vw,36px);letter-spacing:.12em;font-weight:700}
+#hatch-detail{font-size:clamp(11px,1.5vw,14px);letter-spacing:.08em;color:#d7cde8!important}
+#hatch-actions{z-index:3}
+#hatch-actions button{border-color:#fff;background:#fff;color:#090610}
+#hatch-actions button:hover{background:#d9c5ff;color:#090610}
+#hatch-equip{background:#d9c5ff!important;color:#090610!important;border-color:#d9c5ff!important}
+#hatch-result{position:relative;z-index:3;filter:drop-shadow(0 0 30px #c68bff99) drop-shadow(0 0 80px #7b4dff66)}
+#hatch-result img{filter:drop-shadow(0 0 18px #fff7)}
+#egg-panel.hatch-cinematic #hatch-stars{animation:hatchStars 4.3s ease-in-out both}
+#egg-panel.hatch-cinematic #hatch-flash{animation:hatchFlash 4.3s ease-out both}
+#egg-panel.hatch-revealed #hatch-flash{animation:none;opacity:0}
+@keyframes hatchStars{0%{opacity:.12;transform:scale(.9)}45%{opacity:.7;transform:scale(1.06)}100%{opacity:.32;transform:scale(1)}}
+@keyframes hatchCorePulse{0%,100%{transform:scale(.72) rotate(0);opacity:.16}50%{transform:scale(1.08) rotate(180deg);opacity:.48}}
+@keyframes hatchCoreBuild{0%{transform:scale(.35) rotate(0);opacity:.08}35%{transform:scale(.65) rotate(120deg);opacity:.25}72%{transform:scale(1.08) rotate(260deg);opacity:.7}92%,100%{transform:scale(1.5) rotate(360deg);opacity:.95}}
+@keyframes eggCinematicShake{
+  0%{transform:translateY(18px) scale(.68) rotate(0);opacity:0;filter:brightness(.55) drop-shadow(0 0 10px #6d49a9)}
+  9%{transform:translateY(0) scale(.82) rotate(-3deg);opacity:1}
+  18%{transform:translateX(-5px) rotate(4deg) scale(.88)}25%{transform:translateX(6px) rotate(-6deg) scale(.92)}
+  32%{transform:translateX(-8px) rotate(8deg) scale(.96)}39%{transform:translateX(9px) rotate(-10deg) scale(1)}
+  46%{transform:translateX(-11px) rotate(12deg) scale(1.02)}53%{transform:translateX(12px) rotate(-14deg) scale(1.04)}
+  60%{transform:translateX(-14px) rotate(16deg) scale(1.07)}68%{transform:translateX(15px) rotate(-18deg) scale(1.1);filter:brightness(1.35) drop-shadow(0 0 40px #b68aff)}
+  77%{transform:translateX(-8px) rotate(10deg) scale(1.18);filter:brightness(1.8) drop-shadow(0 0 65px #fff)}
+  86%{transform:scale(1.28) rotate(-5deg);filter:brightness(2.4) drop-shadow(0 0 90px #fff)}
+  94%{transform:scale(1.65);opacity:.45}100%{transform:scale(2.1);opacity:0}
+}
+@keyframes hatchShockwave{0%,55%{opacity:0;transform:translate(-50%,-50%) scale(.2)}70%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(8)}}
+@keyframes crackAppear{0%,35%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+@keyframes drawCracks{0%,38%{stroke-dashoffset:180;opacity:0}58%{stroke-dashoffset:90;opacity:1}88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes hatchFlash{0%,84%{opacity:0}90%{opacity:.95}94%{opacity:.18}100%{opacity:0}}
+@keyframes hatchRevealWave{0%{opacity:.95;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(7)}}
+@keyframes hatchMaxReveal{0%{opacity:0;transform:scale(.18) rotate(-14deg);filter:brightness(3) drop-shadow(0 0 80px #fff)}55%{opacity:1;transform:scale(1.13) rotate(3deg)}78%{transform:scale(.96) rotate(-1deg)}100%{opacity:1;transform:scale(1) rotate(0);filter:brightness(1) drop-shadow(0 0 30px #c68bff99)}}
+@media(prefers-reduced-motion:reduce){
+  #hatch-stage.hatching #hatch-egg,#hatch-stage.hatching #hatch-fallback,#hatch-stage.hatching #hatch-glow,
+  #hatch-stage.hatching #hatch-cracks,#hatch-stage.hatching #hatch-cracks path,#hatch-stage.hatching #hatch-shockwave,
+  #egg-panel.hatch-cinematic #hatch-stars,#egg-panel.hatch-cinematic #hatch-flash{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -216,7 +283,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   <label id="music-volume-control" for="music-volume"><span>MUSIC</span><input id="music-volume" type="range" min="0" max="100" step="1" value="18" aria-label="Music volume"><span id="music-volume-value">18%</span></label>
 </div>
 <div id="stage"><div id="max-frame">
-  <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="max-rarity-outline" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
+  <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
 </div></div>
 <div id="max-hud"><span id="power-income">+1 MAX/click</span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
 <div id="combo">COMBO: x0</div>
@@ -259,9 +326,22 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   </div>
 </dialog>
 <dialog id="egg-panel" class="egg-dialog" aria-labelledby="hatch-title">
-  
-  <div id="hatch-stage"><div id="hatch-glow" aria-hidden="true"></div><img id="hatch-egg" src="rainbowmaxegg.png" alt="Rainbow Egg" draggable="false"><span id="hatch-fallback" hidden aria-hidden="true">🥚</span><div id="hatch-result" hidden></div></div>
-  <div id="hatch-title" role="status">HATCHING...</div><div id="hatch-detail">Something is inside!</div>
+  <div id="hatch-darken" aria-hidden="true"></div>
+  <div id="hatch-stars" aria-hidden="true"></div>
+  <div id="hatch-vignette" aria-hidden="true"></div>
+  <div id="hatch-flash" aria-hidden="true"></div>
+  <div id="hatch-stage">
+    <div id="hatch-glow" aria-hidden="true"></div>
+    <div id="hatch-shockwave" aria-hidden="true"></div>
+    <img id="hatch-egg" src="rainbowmaxegg.png" alt="Rainbow Egg" draggable="false">
+    <span id="hatch-fallback" hidden aria-hidden="true">🥚</span>
+    <svg id="hatch-cracks" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 3 L46 18 L54 27 L45 39 L53 48 L42 61 L49 72 L43 89 M46 18 L32 23 L37 35 L24 43 M54 27 L68 19 L64 34 L78 43 M53 48 L69 55 L63 68 L78 77 M42 61 L27 58 L20 72 L32 82"/>
+    </svg>
+    <div id="hatch-result" hidden></div>
+  </div>
+  <div id="hatch-title" role="status">THE EGG IS AWAKENING...</div>
+  <div id="hatch-detail">Something powerful is inside.</div>
   <div id="hatch-actions"><button id="hatch-close" type="button" hidden>CONTINUE</button><button id="hatch-equip" type="button" hidden>EQUIP</button></div>
 </dialog>
 <script>
@@ -281,16 +361,17 @@ const EGG_CHANCE=.04, EGG_LIFETIME=30000, EGG_PITY=80, EGG_MIN_CLICKS=30;
 const EGG_DELAY_MIN=45000, EGG_DELAY_MAX=90000;
 function eggPrice(balance=state.balance){return balance>0?Math.max(1,Number(BigInt(balance)*95n/100n)):0}
 function eggDelay(){return EGG_DELAY_MIN+Math.floor(Math.random()*(EGG_DELAY_MAX-EGG_DELAY_MIN+1))}
-// MAX1-MAX9 are Common (1.0x), MAX10 is Legendary (3.0x).
-// Rainbow MAX11-MAX13 are the rarest egg rewards with stronger multipliers.
+// MAX1-MAX9 are Common. MAX10 is Legendary.
+// MAX11-MAX13 come from the Rainbow Egg, but their rarities use only the
+// normal four-tier system: Common, Rare, Epic and Legendary.
 const MAX_META={
   10:{rarity:"LEGENDARY",multiplier:3,sellValue:300},
-  11:{rarity:"RAINBOW RARE",multiplier:5,sellValue:1500},
-  12:{rarity:"RAINBOW EPIC",multiplier:7,sellValue:5000},
-  13:{rarity:"RAINBOW LEGENDARY",multiplier:10,sellValue:15000}
+  11:{rarity:"RARE",multiplier:1.5,sellValue:1500},
+  12:{rarity:"EPIC",multiplier:2,sellValue:5000},
+  13:{rarity:"LEGENDARY",multiplier:3,sellValue:15000}
 };
 function getMaxMeta(id){return MAX_META[id]||{rarity:"COMMON",multiplier:1,sellValue:25}}
-const EGG_MAXES=[{id:11,weight:60,rarity:"RAINBOW RARE"},{id:12,weight:30,rarity:"RAINBOW EPIC"},{id:13,weight:10,rarity:"RAINBOW LEGENDARY"}];
+const EGG_MAXES=[{id:11,weight:60},{id:12,weight:30},{id:13,weight:10}];
 const LIMIT = Number.MAX_SAFE_INTEGER;
 // REBIRTH INTEGRATION: keep all auto-clicker code, levels and historical progress.
 // Future rebirth unlock can replace this gate. On unlock, reset autoTimestamp to
@@ -365,10 +446,6 @@ const RAINBOW_CHANCE=.01, GOLD_CHANCE=.05;
 const HIT_MULTIPLIER={normal:1,gold:2,rainbow:5};
 let lastVisualAt=-Infinity,lastVisualDuration=0;
 function rollHit(){const r=Math.random();return r<RAINBOW_CHANCE?"rainbow":r<RAINBOW_CHANCE+GOLD_CHANCE?"gold":"normal"}
-function updateMaxRarityOutline(){
-  frame.classList.toggle("legendary-equipped",currentImage===10);
-  frame.classList.toggle("rainbow-equipped",currentImage>=11&&currentImage<=13);
-}
 function paintHit(){
   const hit=state.nextHit;
   frame.classList.toggle("gold-hit",hit==="gold");
@@ -377,7 +454,6 @@ function paintHit(){
   tag.hidden=true;
   tag.textContent="";
   maxButton.setAttribute("aria-label",currentImage?`Click MAX ${currentImage}`:"Click MAX");
-  updateMaxRarityOutline();
 }
 function previewManualReward(){
   const reward=BigInt(getClickPower())*BigInt(HIT_MULTIPLIER[state.nextHit])*BigInt(getMaxMeta(currentImage).multiplier);
@@ -912,9 +988,13 @@ function openCollection(){if(eggPanel.open||panel.open)return;syncGame();renderC
 function rollCollectible(){const pool=EGG_MAXES;let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
 function showHatchResult(){
   const item=EGG_MAXES.find(item=>item.id===hatchId);if(!item||!eggPanel.open)return;
-  const stage=$("hatch-stage");stage.classList.remove("hatching");$("hatch-egg").hidden=true;$("hatch-fallback").hidden=true;
+  const stage=$("hatch-stage");stage.classList.remove("hatching");stage.classList.add("revealed");
+  $("egg-panel").classList.remove("hatch-cinematic");$("egg-panel").classList.add("hatch-revealed");
+  $("hatch-egg").hidden=true;$("hatch-fallback").hidden=true;
   const result=$("hatch-result");result.replaceChildren(collectibleImage(item.id));result.hidden=false;
-  $("hatch-title").textContent="UNLOCKED!";$("hatch-detail").textContent="ADDED TO INVENTORY";
+  const meta=getMaxMeta(item.id);
+  $("hatch-title").textContent=`MAX ${item.id} DISCOVERED!`;
+  $("hatch-detail").textContent=`${meta.rarity} · ${meta.multiplier.toFixed(1)}x MAX · ADDED TO INVENTORY`;
   $("hatch-close").hidden=false;$("hatch-equip").hidden=false;hatching=false;
 }
 function buyEgg(){
@@ -925,9 +1005,13 @@ function buyEgg(){
   state.balance-=cost;const inventoryItem=addInventoryItem(item.id);state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay();hatchId=item.id;hatchUid=inventoryItem.uid;hatching=true;
   saveGame();updateUI();playRareCue("rainbow");
   $("hatch-result").hidden=true;$("hatch-result").replaceChildren();$("hatch-egg").hidden=$("hatch-egg").complete&&!$("hatch-egg").naturalWidth;$("hatch-fallback").hidden=!$("hatch-egg").hidden;
-  $("hatch-title").textContent="HATCHING...";$("hatch-detail").textContent=`-${cost.toLocaleString("en-US")} MAX · SOMETHING IS INSIDE!`;
-  $("hatch-close").hidden=true;$("hatch-equip").hidden=true;eggPanel.showModal();restartAnimation($("hatch-stage"),"hatching");
-  clearTimeout(hatchTimer);hatchTimer=setTimeout(showHatchResult,reducedMotion.matches?100:1900);
+  $("hatch-title").textContent="THE EGG IS AWAKENING...";
+  $("hatch-detail").textContent=`-${cost.toLocaleString("en-US")} MAX · SOMETHING POWERFUL IS INSIDE`;
+  $("hatch-close").hidden=true;$("hatch-equip").hidden=true;
+  $("hatch-stage").classList.remove("revealed");
+  eggPanel.classList.remove("hatch-revealed");eggPanel.classList.add("hatch-cinematic");
+  eggPanel.showModal();restartAnimation($("hatch-stage"),"hatching");
+  clearTimeout(hatchTimer);hatchTimer=setTimeout(showHatchResult,reducedMotion.matches?150:4300);
 }
 $("inventory-context-equip").addEventListener("click",()=>{const uid=contextItemUid;closeInventoryMenu();if(uid!==null&&equipInventoryItem(uid,true)){renderCollection();updateUI()}});
 $("inventory-context-sell").addEventListener("click",()=>{const uid=contextItemUid;if(uid!==null)removeInventoryItem(uid,"sell")});
@@ -937,7 +1021,12 @@ document.addEventListener("pointerdown",e=>{if(!inventoryContextMenu.hidden&&!in
 collectionPanel.addEventListener("close",closeInventoryMenu);
 eggBuy.addEventListener("click",buyEgg);$("collection-button").addEventListener("click",openCollection);$("close-collection").addEventListener("click",()=>collectionPanel.close());
 $("hatch-close").addEventListener("click",()=>{if(!hatching)eggPanel.close()});$("hatch-equip").addEventListener("click",()=>{if(!hatching){syncGame();if(hatchUid!==null)equipInventoryItem(hatchUid,true);eggPanel.close()}});
-eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});eggPanel.addEventListener("close",()=>{clearTimeout(hatchTimer);hatching=false;hatchId=null;hatchUid=null;renderEggOffer()});
+eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});eggPanel.addEventListener("close",()=>{clearTimeout(hatchTimer);hatching=false;hatchId=null;hatchUid=null;
+  eggPanel.classList.remove("hatch-cinematic","hatch-revealed");
+  $("hatch-stage").classList.remove("hatching","revealed");
+  $("hatch-egg").hidden=false;$("hatch-result").hidden=true;$("hatch-result").replaceChildren();
+  renderEggOffer()
+});
 collectionPanel.addEventListener("click",e=>{if(e.target!==collectionPanel)return;const r=collectionPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)collectionPanel.close()});
 setInterval(renderEggOffer,250);
 
@@ -946,7 +1035,7 @@ restoreMaxImage();checkShopUnlocks();updateSound();updateUI();
 const offlineGain=collectAuto(Date.now(),true);
 checkAchievements(true);saveGame();startAuto();
 if(offlineGain>0)notify("WELCOME BACK",`+${offlineGain} OFFLINE MAX`);
-console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR V7.0 — DUPLICATE INVENTORY & RARITY");
+console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR V7.2 — CINEMATIC RAINBOW EGG");
 </script>
 </body>
 </html>
