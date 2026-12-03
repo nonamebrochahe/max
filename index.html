@@ -530,7 +530,8 @@ function paintHit(){
   maxButton.setAttribute("aria-label",currentImage?`Click MAX ${currentImage}`:"Click MAX");
 }
 function previewManualReward(){
-  const reward=BigInt(getClickPower())*BigInt(HIT_MULTIPLIER[state.nextHit])*BigInt(getMaxMeta(currentImage).multiplier);
+  let reward=BigInt(getClickPower())*BigInt(HIT_MULTIPLIER[state.nextHit])*BigInt(Math.round(getMaxMeta(currentImage).multiplier*100))/100n;
+  if(frenzyActive())reward*=2n;
   const room=BigInt(LIMIT-state.balance);
   return Number(reward>room?room:reward);
 
@@ -538,23 +539,14 @@ function previewManualReward(){
 function announceQueuedHit(){if(state.nextHit==="gold"||state.nextHit==="rainbow")playRareCue(state.nextHit)}
 let bounceAnimation=null;
 function animateHit(automatic=false){
-  if(document.hidden||panel.open||collectionPanel.open||eggPanel.open)return;
+  if(document.hidden)return;
   const now=performance.now();
   if(automatic&&now-lastVisualAt<lastVisualDuration)return;
   const duration=automatic?Math.max(180,Math.min(650,Math.round(900/Math.max(1,state.autoLevel)))):650;
   lastVisualAt=now;lastVisualDuration=duration;
-  // WAAPI is independent of CSS class timing and reliably restarts on every click.
-  if(bounceAnimation){try{bounceAnimation.cancel()}catch{}}
-  frame.style.transformOrigin="center bottom";
-  bounceAnimation=frame.animate([
-    {transform:"translateY(0) scale(1,1)",offset:0},
-    {transform:"translateY(-55px) scale(.94,1.08)",offset:.22},
-    {transform:"translateY(0) scale(1.12,.82)",offset:.42},
-    {transform:"translateY(-25px) scale(.98,1.04)",offset:.58},
-    {transform:"translateY(0) scale(1.04,.96)",offset:.75},
-    {transform:"translateY(-7px) scale(.99,1.02)",offset:.88},
-    {transform:"translateY(0) scale(1,1)",offset:1}
-  ],{duration,easing:"cubic-bezier(.28,1.35,.48,1)",fill:"none"});
+  frame.classList.remove("bounce");void frame.offsetWidth;
+  frame.style.setProperty("--bounce-ms",duration+"ms");
+  frame.classList.add("bounce");
 }
 // Efficient binomial sampling for huge offline/automatic click batches.
 // Beta splitting uses order statistics; small batches roll each click directly.
@@ -597,7 +589,7 @@ function autoRewards(clicks,room){
     reward+=BigInt(middle)+4n*BigInt(rainbow)+BigInt(gold)+BigInt(HIT_MULTIPLIER[state.lastHit]);
   }
   state.nextHit=rollHit();
-  const finalReward=reward*BigInt(getMaxMeta(currentImage).multiplier);
+  const finalReward=reward*BigInt(Math.round(getMaxMeta(currentImage).multiplier*100))/100n;
   return Number(finalReward>room?room:finalReward);
 }
 let currentImage=0;
@@ -737,7 +729,12 @@ const ACHIEVEMENTS=[
 ["power_v5","HEAVY CLICKER","Purchase Click Power V5.",s=>s.clickLevel>=5,50],
 ["power_v10","MAX FORCE","Purchase Click Power V10.",s=>s.clickLevel>=10,100],
 ["power_v50","UNLIMITED POWER","Purchase Click Power V50.",s=>s.clickLevel>=50,500],
-["power_v100","MAXIMUM IMPACT","Purchase Click Power V100.",s=>s.clickLevel>=100,1500]
+["power_v100","MAXIMUM IMPACT","Purchase Click Power V100.",s=>s.clickLevel>=100,1500],
+["egg_first","EGG HUNTER","Hatch your first Rainbow Egg.",s=>s.inventory.some(i=>i.id>=11),500],
+["collector_5","COLLECTOR","Own 5 MAX in your inventory.",s=>s.inventory.length>=5,250],
+["collector_10","MAX MUSEUM","Own 10 MAX in your inventory.",s=>s.inventory.length>=10,1000],
+["legend_found","LEGENDARY FIND","Own a Legendary MAX.",s=>s.inventory.some(i=>getMaxMeta(i.id).rarity==="LEGENDARY"),2000],
+["combo_100","COMBO GOD","Reach a combo of 100.",s=>s.bestCombo>=100,300]
 ];
 function visibleAchievements(){return ACHIEVEMENTS.filter(a=>isAutoEnabled()||!a[0].startsWith("auto_")||a[3](state))}
 function earned(){const claims=new Set(state.achievementClaims);return new Set(visibleAchievements().filter(a=>claims.has(a[0])).map(a=>a[0]))}
@@ -914,6 +911,7 @@ function buyUpgrade(){
   checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`AUTO CLICKER V${state.autoLevel}`);checkAchievements();
 }
 // Manual clicking retains V3 combo, sound sequence and original bounce.
+let frenzyUntil=0;const frenzyActive=()=>performance.now()<frenzyUntil;
 let lastClick=null,lastTrigger=-Infinity,combo=0,soundIndex=1,comboTimer=null;
 // Consume the visible rarity first, then queue and persist a new one.
 function creditManualHit(){
@@ -931,7 +929,8 @@ function clickMax(){
   combo=within?combo+1:1;
   soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);
   lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);
-  clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`;comboDisplay.classList.toggle("visible",combo>=3);
+  if(combo>=25&&!frenzyActive()){frenzyUntil=now+10000;notify("FRENZY!","10 SEC · x2 MAX");playRareCue("gold")}
+  clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`+(frenzyActive()?" · FRENZY x2":"");comboDisplay.classList.toggle("visible",combo>=3);
   comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);
   creditManualHit();
   if(maybeMutateMax())playRareCue("rainbow");
