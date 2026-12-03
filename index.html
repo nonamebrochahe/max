@@ -405,11 +405,10 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   <div id="hatch-vignette" aria-hidden="true"></div>
   <div id="hatch-flash" aria-hidden="true"></div>
   <div id="hatch-stage">
-    <div id="hatch-glow" aria-hidden="true"></div>
+    <div id="hatch-glow" aria-hidden="true"></div><div id="hatch-shell-pieces" aria-hidden="true"></div>
     <div id="hatch-shockwave" aria-hidden="true"></div>
     <img id="hatch-egg" src="rainbowmaxegg.png" alt="Rainbow Egg" draggable="false">
     <span id="hatch-fallback" hidden aria-hidden="true">🥚</span>
-    <div id="hatch-shell-pieces" aria-hidden="true"></div>
     <svg id="hatch-cracks" viewBox="0 0 100 100" aria-hidden="true">
       <path d="M50 3 L46 18 L54 27 L45 39 L53 48 L42 61 L49 72 L43 89 M46 18 L32 23 L37 35 L24 43 M54 27 L68 19 L64 34 L78 43 M53 48 L69 55 L63 68 L78 77 M42 61 L27 58 L20 72 L32 82"/>
     </svg>
@@ -537,15 +536,25 @@ function previewManualReward(){
 
 }
 function announceQueuedHit(){if(state.nextHit==="gold"||state.nextHit==="rainbow")playRareCue(state.nextHit)}
+let bounceAnimation=null;
 function animateHit(automatic=false){
   if(document.hidden||panel.open||collectionPanel.open||eggPanel.open)return;
   const now=performance.now();
-  // Limit bounce redraws at high CPS, never the rewards or color changes.
   if(automatic&&now-lastVisualAt<lastVisualDuration)return;
   const duration=automatic?Math.max(180,Math.min(650,Math.round(900/Math.max(1,state.autoLevel)))):650;
   lastVisualAt=now;lastVisualDuration=duration;
-  frame.style.setProperty("--bounce-ms",`${duration}ms`);
-  frame.style.animation="none";void frame.offsetWidth;frame.style.animation="";frame.classList.remove("bounce");void frame.offsetWidth;frame.classList.add("bounce");
+  // WAAPI is independent of CSS class timing and reliably restarts on every click.
+  if(bounceAnimation){try{bounceAnimation.cancel()}catch{}}
+  frame.style.transformOrigin="center bottom";
+  bounceAnimation=frame.animate([
+    {transform:"translateY(0) scale(1,1)",offset:0},
+    {transform:"translateY(-55px) scale(.94,1.08)",offset:.22},
+    {transform:"translateY(0) scale(1.12,.82)",offset:.42},
+    {transform:"translateY(-25px) scale(.98,1.04)",offset:.58},
+    {transform:"translateY(0) scale(1.04,.96)",offset:.75},
+    {transform:"translateY(-7px) scale(.99,1.02)",offset:.88},
+    {transform:"translateY(0) scale(1,1)",offset:1}
+  ],{duration,easing:"cubic-bezier(.28,1.35,.48,1)",fill:"none"});
 }
 // Efficient binomial sampling for huge offline/automatic click batches.
 // Beta splitting uses order statistics; small batches roll each click directly.
@@ -1062,7 +1071,7 @@ function renderCollection(){
     const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"");
     button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${equipped?", equipped":""}. Right-click for actions.`);
     const picture=document.createElement("span");picture.className="collection-picture";picture.append(collectibleImage(item.id));
-    const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=`${meta.rarity}`;picture.append(rarity);
+    const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=String(meta.rarity).replace(/\s*[·|]?\s*1(?:\.0)?x\b/gi,"").trim();picture.append(rarity);
     if(counts.get(item.id)>1){const duplicate=document.createElement("span");duplicate.className="inventory-duplicate";duplicate.textContent=`x${counts.get(item.id)}`;picture.append(duplicate)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
@@ -1075,6 +1084,11 @@ function renderCollection(){
     button.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;const x=e.clientX,y=e.clientY;longPressTimer=setTimeout(()=>{button.dataset.longPress="true";openInventoryMenu(item.uid,x,y)},550)});
     const cancelLongPress=()=>{clearTimeout(longPressTimer)};
     button.addEventListener("pointerup",cancelLongPress);button.addEventListener("pointerleave",cancelLongPress);button.addEventListener("pointercancel",cancelLongPress);
+    // Strip multiplier badges/text from inventory only; keep actual click-power mechanics unchanged.
+    button.querySelectorAll("*").forEach(node=>{
+      if(node.children.length===0 && node.textContent)node.textContent=node.textContent.replace(/\s*[·|]?\s*1(?:\.0)?x\b/gi,"").trim();
+      for(const attr of ["aria-label","title"]){const value=node.getAttribute(attr);if(value)node.setAttribute(attr,value.replace(/\s*[·|]?\s*1(?:\.0)?x\b/gi,"").trim())}
+    });
     grid.append(button);
   }
   $("collection-note").textContent=state.inventory.length?"Click to equip · Right-click or long-press to SELL / DELETE · Keep at least one MAX.":"Your inventory is empty.";
