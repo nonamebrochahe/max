@@ -353,6 +353,11 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #music-menu{position:fixed;z-index:1001;padding:6px;background:#fff;border:3px solid #111;box-shadow:4px 4px 0 #111}
 #music-menu button{font:inherit;font-size:13px;padding:8px 14px;border:2px solid #111;background:#fff;color:#111}
 #music-menu button:hover{background:#111;color:#fff}
+
+#rain-layer{position:fixed;inset:0;pointer-events:none;z-index:18;overflow:hidden}
+.rain-max{position:absolute;top:-90px;width:64px;height:64px;object-fit:cover;border:3px solid #000;background:#fff;pointer-events:auto;cursor:pointer;box-shadow:0 0 14px #ffd338;animation:rainFall linear forwards;touch-action:manipulation}
+@keyframes rainFall{to{transform:translateY(calc(100vh + 140px)) rotate(25deg)}}
+.rain-max.popped{animation:none;transform:scale(1.6);opacity:0;transition:transform .2s,opacity .2s}
 </style>
 </head>
 <body>
@@ -739,7 +744,12 @@ function updateSound(){soundButton.textContent=soundEnabled?"SOUND: ON":"SOUND: 
 function toggleSound(){soundEnabled=!soundEnabled;write(SOUND_STORAGE_KEY,soundEnabled?"on":"off");updateSound();if(soundEnabled)unlockAudio();else stopSounds()}
 // Notifications use a queue so simultaneous achievements are not lost.
 let noticeTimer=null;const notices=[];
-function notify(title,message){notices.push([title,message]);if(noticeTimer===null)nextNotice()}
+function notify(title,message){
+  const last=notices[notices.length-1];
+  if(last&&last[0]===title&&last[1]===message)return;
+  if(notices.length>=3){notices.length=0;notices.push(["MANY UPDATES","CHECK ACHIEVEMENTS"]);if(noticeTimer===null)nextNotice();return}
+  notices.push([title,message]);if(noticeTimer===null)nextNotice();
+}
 function nextNotice(){const n=notices.shift();if(!n){$("notification").classList.remove("visible");noticeTimer=null;return}$("notification-title").textContent=n[0];$("notification-text").textContent=n[1];$("notification").classList.add("visible");noticeTimer=setTimeout(()=>{$("notification").classList.remove("visible");noticeTimer=setTimeout(nextNotice,200)},2400)}
 // Retain all V3 achievements, plus higher upgrade targets.
 const ACHIEVEMENTS=[
@@ -1252,6 +1262,33 @@ restoreMaxImage();checkShopUnlocks();updateSound();updateUI();
 const offlineGain=collectAuto(Date.now(),true);
 checkAchievements(true);saveGame();startAuto();
 if(offlineGain>0)notify("WELCOME BACK",`+${offlineGain} OFFLINE MAX`);
+// ===== BIG UPDATE: MAX RAIN + SECRET =====
+function creditBonus(g){const gain=Math.min(g,LIMIT-state.balance);if(gain<=0)return 0;state.balance+=gain;state.total=plus(state.total,gain);checkShopUnlocks();saveGame();updateUI();checkAchievements();return gain}
+const rainLayer=document.createElement("div");rainLayer.id="rain-layer";document.body.append(rainLayer);
+let rainActive=false;
+function rainReward(){return Math.max(25,getClickPower()*10,Math.floor(state.balance*0.01))}
+function startRain(){
+  if(rainActive||document.hidden||panel.open||collectionPanel.open||eggPanel.open)return;
+  rainActive=true;notify("MAX RAIN!","CLICK THE FALLING MAX!");playRareCue("gold");
+  let spawned=0;
+  const iv=setInterval(()=>{
+    if(spawned++>=14){clearInterval(iv);setTimeout(()=>{rainActive=false},6000);return}
+    const el=new Image();el.src=`max${currentImage||1}.png`;el.className="rain-max";el.draggable=false;
+    el.style.left=Math.random()*Math.max(10,innerWidth-70)+"px";
+    el.style.animationDuration=(3.5+Math.random()*2)+"s";
+    el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(el.dataset.hit)return;el.dataset.hit="1";creditBonus(rainReward());playSound(1+Math.floor(Math.random()*TOTAL_SOUNDS));el.classList.add("popped");setTimeout(()=>el.remove(),220)});
+    el.addEventListener("animationend",ev=>{if(ev.animationName==="rainFall")el.remove()});
+    rainLayer.append(el);
+  },500);
+}
+(function scheduleRain(){setTimeout(()=>{startRain();scheduleRain()},60000+Math.random()*60000)})();
+// Secret code: ↑↑↓↓←→←→ B A  (one-time +1000 MAX)
+const KONAMI=["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];let kPos=0;
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea"))return;
+  const k=e.key.toLowerCase();kPos=k===KONAMI[kPos]?kPos+1:(k===KONAMI[0]?1:0);
+  if(kPos===KONAMI.length){kPos=0;if(read("max_secret")!=="1"){write("max_secret","1");creditBonus(1000);notify("SECRET FOUND","+1000 MAX")}}
+});
 console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 </script>
 </body>
