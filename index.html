@@ -1168,6 +1168,18 @@ eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});eggPanel
 collectionPanel.addEventListener("click",e=>{if(e.target!==collectionPanel)return;const r=collectionPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)collectionPanel.close()});
 setInterval(renderEggOffer,250);
 
+
+// Global UI click sound: play clickbutton.mp3 for every click except the main MAX button.
+const uiClickSoundTemplate = new Audio("clickbutton.mp3");
+uiClickSoundTemplate.preload = "auto";
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  if (target instanceof Element && target.closest("#max-button")) return;
+  const clickSound = uiClickSoundTemplate.cloneNode();
+  clickSound.volume = 0.7;
+  clickSound.play().catch(() => {});
+}, true);
+
 restoreMaxImage();checkShopUnlocks();updateSound();updateUI();
 // Old saves have no timestamp, so only time after this update earns offline MAX.
 const offlineGain=collectAuto(Date.now(),true);
