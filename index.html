@@ -10,6 +10,9 @@
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#fff;color:#111;font-family:"VCR OSD Mono",monospace;overscroll-behavior:none}
 body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px dashed #111;outline-offset:4px}[hidden]{display:none!important}
 #top-controls{position:fixed;top:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:20}
+#music-volume-control{display:flex;flex:0 0 180px;align-items:center;justify-content:space-between;gap:8px;width:180px;height:44px;min-width:0;padding:0 9px;border:3px solid #000;background:#fff;color:#111;font-size:13px;white-space:nowrap}
+#music-volume{flex:1 1 auto;width:70px;min-width:25px;margin:0;accent-color:#111;cursor:pointer}
+#music-volume-value{width:32px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
 .control-button{padding:10px 16px;min-width:120px;background:#fff;color:#111;border:3px solid #000;font-size:18px;line-height:1;white-space:nowrap}
 .control-button:hover,#close-achievements:hover,.buy-button:not(:disabled):hover{background:#111;color:#fff}
 .control-button:active,.buy-button:not(:disabled):active{transform:translateY(2px)}
@@ -38,6 +41,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #notification{position:fixed;top:85px;left:50%;transform:translate(-50%,-15px);width:max-content;max-width:calc(100vw - 30px);padding:12px 20px;background:#fff;border:3px solid #000;text-align:center;opacity:0;pointer-events:none;transition:opacity 180ms,transform 180ms;z-index:30}#notification.visible{opacity:1;transform:translate(-50%,0)}#notification-title{font-size:14px;margin-bottom:5px}#notification-text{font-size:20px}
 #achievements-panel{width:min(480px,calc(100vw - 30px));max-height:80vh;padding:20px;background:#fff;color:#111;border:4px solid #000;font-family:inherit;overflow-y:auto}#achievements-panel[open]{animation:panelOpen 220ms ease}#achievements-panel::backdrop{background:rgba(0,0,0,.25)}@keyframes panelOpen{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 .panel-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:3px solid #111}.panel-header h2{font-weight:normal;font-size:22px;margin:0}#close-achievements{background:#fff;color:#111;border:2px solid #111;padding:5px 10px;font-size:18px}#achievement-summary{margin:15px 0 8px;font-size:15px}#progress-bar{height:10px;border:2px solid #111;margin-bottom:20px}#progress-fill{height:100%;width:0;background:#111;transition:width 250ms}#statistics{display:grid;gap:7px;border:2px solid #111;padding:12px;margin-bottom:20px;font-size:13px}.stat-row{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}#achievement-list{display:flex;flex-direction:column;gap:9px}.achievement{border:2px solid #111;padding:12px}.achievement.locked{opacity:.38;border-style:dashed}.achievement-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.achievement-status{font-size:10px;white-space:nowrap}.achievement-description{font-size:12px;margin-top:7px;line-height:1.3;color:#555}
+@media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control{flex:1.4 1 0;width:0}}
 @media (min-width:761px) and (max-width:1000px){body.shop-visible #max-frame{width:min(420px,calc(100vw - 470px),68vh)}}
 @media (max-width:760px){#top-controls{top:12px;left:12px;right:12px}.control-button{min-width:0;padding:10px 9px;font-size:clamp(11px,2.5vw,15px)}body.shop-visible #stage{top:40%}body.shop-visible #max-frame{width:min(420px,78vw,44vh)}#max-hud{right:14px;bottom:14px;padding:8px 0}#shop{top:auto;bottom:92px;right:14px;width:min(190px,48vw);transform:none}.shop-card{padding:8px;border-width:2px}.shop-title{font-size:13px;margin-bottom:4px}.shop-description{font-size:11px;margin-bottom:6px}.buy-button{font-size:12px;padding:6px}#combo{left:14px;bottom:14px;padding:8px 0}#notification{top:65px}#notification-text{font-size:16px}}
 @media (max-width:350px){.control-button{padding:9px 6px}#max-hud{padding:5px 0}#combo{bottom:64px}}
@@ -71,7 +75,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .buy-button span{display:block;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .buy-button .buy-price{font-size:.86em}
 .save-tools button{flex:1 1 0;min-width:0;height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px}
-@media(max-width:760px){#top-controls .control-button{flex:1 1 0;width:0;height:36px;padding:0 4px}#top-controls #achievements-button{flex:1.6 1 0;width:0}.buy-amount-row,.buy-amount{height:25px}.buy-button{height:36px;min-height:36px;max-height:36px}}
+@media(max-width:760px){#top-controls .control-button{flex:1 1 0;width:0;height:36px;padding:0 4px}#top-controls #achievements-button{flex:1.6 1 0;width:0}#top-controls #collection-button{flex:1.3 1 0;width:0}#music-volume-control{flex:1.5 1 0;width:0;min-width:0;height:36px;padding:0 4px;gap:3px;font-size:clamp(8px,2vw,11px)}#music-volume{min-width:14px;width:0}#music-volume-value{width:20px;font-size:8px}.buy-amount-row,.buy-amount{height:25px}.buy-button{height:36px;min-height:36px;max-height:36px}}
 @media(max-height:480px){.buy-amount-row,.buy-amount{height:24px}.buy-button{height:36px;min-height:36px;max-height:36px}}
 /* V5.4: effects persist until the next click; original black/white layout stays intact. */
 #max-visual.bounce{animation-duration:var(--bounce-ms,650ms)}
@@ -173,6 +177,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #hatch-actions{position:relative;width:min(340px,85vw);min-height:38px}#hatch-actions button{font-size:13px}
 @media(max-width:600px){#collection-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#collection-panel{padding:13px}#hatch-stage{height:min(64vh,85vw)}#hatch-egg,#hatch-result{width:min(80vw,54vh)}}
 @media(prefers-reduced-motion:reduce){#hatch-stage.hatching #hatch-egg{animation:none!important}}
+@media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control{flex:1.4 1 0;width:0}}
 
 
 /* V6.4 — square inventory thumbnails, edge to edge. */
@@ -184,29 +189,23 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #collection-grid .inventory-check{z-index:2}
 #collection-grid .collection-card.equipped{outline:2px solid #111;outline-offset:2px}
 
+#max.mutation-pop{animation:mutationPop 720ms cubic-bezier(.2,.9,.25,1.2)}
+@keyframes mutationPop{0%{transform:scale(1) rotate(0);filter:brightness(1)}35%{transform:scale(.72) rotate(-9deg);filter:brightness(1.7) saturate(1.5)}70%{transform:scale(1.12) rotate(6deg);filter:brightness(1.3)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){#max.mutation-pop{animation:none!important}}
 
-/* V6.6 — rarity outlines, music volume and duplicate inventory actions. */
-#music-volume-control{position:fixed;top:78px;right:22px;z-index:25;display:flex;align-items:center;gap:9px;width:230px;padding:8px 10px;border:2px solid #111;background:#fff;color:#111;font-size:12px}
-#music-volume-control label{white-space:nowrap}
-#music-volume{flex:1;min-width:35px;accent-color:#111;cursor:pointer}
-#music-volume-value{width:34px;text-align:right;font-variant-numeric:tabular-nums}
-#inventory-context-menu{position:fixed;z-index:10000;min-width:145px;padding:5px;border:2px solid #111;background:#fff;box-shadow:4px 4px 0 #111}
-#inventory-context-menu button{display:block;width:100%;padding:9px 10px;border:0;background:#fff;color:#111;text-align:left;font:inherit;font-size:12px}
+/* Additive MAX rarity ring. The existing outline/visual engine above is unchanged. */
+#max-rarity-outline{position:absolute;inset:-10px;z-index:4;pointer-events:none;opacity:0;border:4px solid transparent;transition:opacity 180ms ease}
+#max-visual.legendary-equipped #max-rarity-outline,
+#max-visual.rainbow-equipped #max-rarity-outline{opacity:1;border:4px solid #000;background:none;box-shadow:0 0 0 3px #fff,0 0 22px #0006;animation:none}
+@keyframes maxRarityOutlineSpin{to{filter:hue-rotate(360deg)}}
+#collection-grid .collection-rarity-chip{position:absolute;left:4px;top:4px;z-index:3;max-width:calc(100% - 8px);padding:3px 4px;background:#fff;color:#111;border:1px solid #111;font-size:8px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#collection-grid .inventory-duplicate{position:absolute;right:4px;top:4px;z-index:3;padding:3px 5px;background:#111;color:#fff;font-size:10px;line-height:1.1;pointer-events:none}
+#inventory-context-menu{position:fixed;z-index:1000;min-width:170px;padding:7px;background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;display:flex;flex-direction:column;gap:5px}
+#inventory-context-title{padding:3px 4px 7px;border-bottom:2px solid #111;font-size:11px;line-height:1.25}
+#inventory-context-menu button{width:100%;padding:8px 9px;text-align:left;background:#fff;color:#111;border:2px solid #111;font:inherit;font-size:11px}
 #inventory-context-menu button:hover{background:#111;color:#fff}
-#inventory-context-menu button+button{border-top:1px solid #ddd}
-#collection-grid .collection-card.rarity-common{border:3px solid #aeb4bd}
-#collection-grid .collection-card.rarity-legendary{border:3px solid #e6b52f;box-shadow:0 0 0 2px #ffe6a1 inset}
-#collection-grid .collection-card.rarity-rainbow-rare{border:3px solid #36a6e8;box-shadow:0 0 0 2px #b9e8ff inset}
-#collection-grid .collection-card.rarity-rainbow-epic{border:3px solid #9561e8;box-shadow:0 0 0 2px #e1ccff inset}
-#collection-grid .collection-card.rarity-rainbow-legendary{border:3px solid transparent;border-image:conic-gradient(#ff4d6d,#ffca3a,#8ac926,#1982c4,#6a4c93,#ff4d6d) 1}
-#collection-grid .collection-card:focus-visible{outline:3px dashed #111;outline-offset:2px}
-#max-visual[data-skin-rarity="common"]{border-color:#aeb4bd;box-shadow:0 0 0 2px #e5e7eb}
-#max-visual[data-skin-rarity="legendary"]{border-color:#e6b52f;box-shadow:0 0 0 2px #ffe6a1,0 0 18px #e6b52f66}
-#max-visual[data-skin-rarity="rainbow-rare"]{border-color:#36a6e8;box-shadow:0 0 0 2px #b9e8ff,0 0 18px #36a6e866}
-#max-visual[data-skin-rarity="rainbow-epic"]{border-color:#9561e8;box-shadow:0 0 0 2px #e1ccff,0 0 18px #9561e866}
-#max-visual[data-skin-rarity="rainbow-legendary"]{border:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(#ff4d6d,#ffca3a,#8ac926,#1982c4,#6a4c93,#ff4d6d) border-box;box-shadow:0 0 0 2px #f4d8ff,0 0 22px #b36cff88}
-@media(max-width:760px){#music-volume-control{top:57px;right:12px;width:min(205px,58vw);padding:6px 8px;font-size:10px;gap:6px}#inventory-context-menu{min-width:130px}}
-
+#inventory-context-menu #inventory-context-sell{border-color:#286b3b}
+@media(max-width:600px){#inventory-context-menu{min-width:155px}#inventory-context-menu button{padding:10px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -214,14 +213,10 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   <button id="sound-button" class="control-button" type="button" aria-pressed="true">SOUND: ON</button>
   <button id="achievements-button" class="control-button" type="button">ACHIEVEMENTS</button>
   <button id="collection-button" class="control-button" type="button">INVENTORY</button>
-</div>
-<div id="music-volume-control" aria-label="Music volume control">
-  <label for="music-volume">MUSIC</label>
-  <input id="music-volume" type="range" min="0" max="100" step="1" value="18">
-  <span id="music-volume-value">18%</span>
+  <label id="music-volume-control" for="music-volume"><span>MUSIC</span><input id="music-volume" type="range" min="0" max="100" step="1" value="18" aria-label="Music volume"><span id="music-volume-value">18%</span></label>
 </div>
 <div id="stage"><div id="max-frame">
-  <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
+  <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="max-rarity-outline" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
 </div></div>
 <div id="max-hud"><span id="power-income">+1 MAX/click</span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
 <div id="combo">COMBO: x0</div>
@@ -254,11 +249,14 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 <dialog id="collection-panel" class="egg-dialog" aria-labelledby="collection-title">
   <div class="panel-header"><h2 id="collection-title">INVENTORY</h2><button id="close-collection" type="button" aria-label="Close inventory">X</button></div>
   <div id="collection-grid"></div>
-  <div id="inventory-context-menu" hidden role="menu" aria-label="Inventory item actions">
-    <button id="inventory-sell" type="button" role="menuitem">SELL</button>
-    <button id="inventory-delete" type="button" role="menuitem">DELETE</button>
+  <p class="collection-note" id="collection-note">Click to equip. Right-click or long-press for SELL / DELETE.</p>
+  <div id="inventory-context-menu" hidden role="menu" aria-label="MAX item actions">
+    <div id="inventory-context-title">MAX ITEM</div>
+    <button id="inventory-context-equip" type="button" role="menuitem">EQUIP</button>
+    <button id="inventory-context-sell" type="button" role="menuitem">SELL</button>
+    <button id="inventory-context-delete" type="button" role="menuitem">DELETE</button>
+    <button id="inventory-context-cancel" type="button" role="menuitem">CANCEL</button>
   </div>
-  <p class="collection-note" id="collection-note">LEFT CLICK: EQUIP · RIGHT CLICK: SELL OR DELETE</p>
 </dialog>
 <dialog id="egg-panel" class="egg-dialog" aria-labelledby="hatch-title">
   
@@ -273,23 +271,26 @@ const STORAGE_KEY = "max_click_simulator_v3"; // Keep the original save key.
 const BACKUP_KEY = "max_click_simulator_v3_backup";
 const OLD_STORAGE_KEY = "max_click_simulator_count";
 const SOUND_STORAGE_KEY = "max_click_simulator_sound";
-const MUSIC_VOLUME_KEY = "max_click_simulator_music_volume";
+const MUSIC_VOLUME_STORAGE_KEY = "max_click_simulator_music_volume";
 const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
-const MAX_MUTATION_CHANCE = 0.001; // 0.1% per manual click; mutations can create duplicates.
-const MAX_INVENTORY_IDS = Array.from({length:13},(_,i)=>i+1);
-function validMaxId(value){const n=Number(value);return Number.isInteger(n)&&n>=1&&n<=13?n:null}
-function getSkinInfo(id){
-  if(id===9)return {rarity:"LEGENDARY",multiplier:3,className:"legendary",sellValue:15};
-  if(id===11)return {rarity:"RAINBOW RARE",multiplier:4,className:"rainbow-rare",sellValue:20};
-  if(id===12)return {rarity:"RAINBOW EPIC",multiplier:6,className:"rainbow-epic",sellValue:30};
-  if(id===13)return {rarity:"RAINBOW LEGENDARY",multiplier:10,className:"rainbow-legendary",sellValue:50};
-  return {rarity:"COMMON",multiplier:1,className:"common",sellValue:5};
-}
+const COMMON_IMAGES = [1,2,3];
+const MAX_IDS = Array.from({length:13},(_,i)=>i+1);
+const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks.
+const LEGENDARY_MUTATION_CHANCE = 0.01; // 1% of mutation drops are MAX10.
 const EGG_CHANCE=.04, EGG_LIFETIME=30000, EGG_PITY=80, EGG_MIN_CLICKS=30;
 const EGG_DELAY_MIN=45000, EGG_DELAY_MAX=90000;
 function eggPrice(balance=state.balance){return balance>0?Math.max(1,Number(BigInt(balance)*95n/100n)):0}
 function eggDelay(){return EGG_DELAY_MIN+Math.floor(Math.random()*(EGG_DELAY_MAX-EGG_DELAY_MIN+1))}
-const EGG_MAXES=[{id:11,weight:60,rarity:"RARE"},{id:12,weight:30,rarity:"EPIC"},{id:13,weight:10,rarity:"LEGENDARY"}];
+// MAX1-MAX9 are Common (1.0x), MAX10 is Legendary (3.0x).
+// Rainbow MAX11-MAX13 are the rarest egg rewards with stronger multipliers.
+const MAX_META={
+  10:{rarity:"LEGENDARY",multiplier:3,sellValue:300},
+  11:{rarity:"RAINBOW RARE",multiplier:5,sellValue:1500},
+  12:{rarity:"RAINBOW EPIC",multiplier:7,sellValue:5000},
+  13:{rarity:"RAINBOW LEGENDARY",multiplier:10,sellValue:15000}
+};
+function getMaxMeta(id){return MAX_META[id]||{rarity:"COMMON",multiplier:1,sellValue:25}}
+const EGG_MAXES=[{id:11,weight:60,rarity:"RAINBOW RARE"},{id:12,weight:30,rarity:"RAINBOW EPIC"},{id:13,weight:10,rarity:"RAINBOW LEGENDARY"}];
 const LIMIT = Number.MAX_SAFE_INTEGER;
 // REBIRTH INTEGRATION: keep all auto-clicker code, levels and historical progress.
 // Future rebirth unlock can replace this gate. On unlock, reset autoTimestamp to
@@ -303,27 +304,37 @@ function write(key,value){try{localStorage.setItem(key,String(value));return loc
 function parseSave(raw){
   try{const s=JSON.parse(raw);return s && typeof s==="object" && !Array.isArray(s) && asInt(s.balance,-1)>=0 ? s:null}catch{return null}
 }
+function sanitizeInventory(rawInventory,legacyEggs,equippedImage){
+  const items=[],used=new Set();let nextUid=1;
+  const add=(rawId,rawUid)=>{
+    const id=Number(rawId);if(!MAX_IDS.includes(id))return;
+    let uid=asInt(rawUid,0);
+    if(uid<1||used.has(uid)){while(used.has(nextUid))nextUid++;uid=nextUid}
+    used.add(uid);nextUid=Math.max(nextUid,uid+1);items.push({uid,id});
+  };
+  if(Array.isArray(rawInventory)){
+    for(const item of rawInventory){
+      if(typeof item==="number")add(item,0);
+      else if(item&&typeof item==="object")add(item.id,item.uid);
+    }
+  }else{
+    if(Array.isArray(legacyEggs))for(const id of legacyEggs)add(id,0);
+    const oldEquipped=asInt(equippedImage);
+    if(MAX_IDS.includes(oldEquipped)&&!items.some(item=>item.id===oldEquipped))add(oldEquipped,0);
+  }
+  return items;
+}
 function loadGame(raw){
   const old=asInt(read(OLD_STORAGE_KEY));
   const s=parseSave(raw)||{balance:old,total:old,manual:old};
   const balance=asInt(s.balance,old),level=asInt(s.autoLevel);
+  // V4.4 used clickLevel. Also accept older numeric-string and power-only saves.
   const storedPower=asInt(s.clickPower,1);
   const clickLevel=asInt(s.clickLevel,asInt(s.mousePowerLevel,Math.max(0,storedPower-1)));
-  const legacyEggs=Array.isArray(s.eggCollection)?s.eggCollection.map(validMaxId).filter(id=>id!==null&&id>=11):[];
-  let inventory;
-  if(Array.isArray(s.inventory)){
-    inventory=s.inventory.map(validMaxId).filter(id=>id!==null);
-  }else{
-    inventory=[];
-    const legacyEquipped=validMaxId(s.equippedImage);
-    if(legacyEquipped)inventory.push(legacyEquipped);
-    for(const id of legacyEggs)if(!inventory.includes(id))inventory.push(id);
-  }
-  if(!inventory.length)inventory=[1+Math.floor(Math.random()*3)];
-  const equippedCandidate=validMaxId(s.equippedImage);
-  const equippedImage=equippedCandidate&&inventory.includes(equippedCandidate)?equippedCandidate:inventory[0];
-  const eggCollection=[...new Set(inventory.filter(id=>id>=11))];
-  return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[],inventory,eggCollection,eggOfferUntil:Math.min(Date.now()+EGG_LIFETIME,asInt(s.eggOfferUntil)),eggMisses:Math.min(EGG_PITY,asInt(s.eggMisses)),equippedImage};
+  const inventory=sanitizeInventory(s.inventory,s.eggCollection,s.equippedImage);
+  const eggCollection=Array.isArray(s.eggCollection)?s.eggCollection.map(Number).filter(id=>EGG_MAXES.some(item=>item.id===id)):inventory.filter(item=>item.id>=11).map(item=>item.id);
+  const nextInventoryUid=Math.max(asInt(s.nextInventoryUid,1),inventory.reduce((max,item)=>Math.max(max,item.uid+1),1));
+  return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[],eggCollection,inventory,nextInventoryUid,equippedUid:asInt(s.equippedUid),eggOfferUntil:Math.min(Date.now()+EGG_LIFETIME,asInt(s.eggOfferUntil)),eggMisses:Math.min(EGG_PITY,asInt(s.eggMisses)),starterChosen:s.starterChosen===true,equippedImage:asInt(s.equippedImage)};
 }
 function getSavedRaw(){
   const main=read(STORAGE_KEY),backup=read(BACKUP_KEY),m=parseSave(main),b=parseSave(backup);
@@ -333,7 +344,6 @@ function getSavedRaw(){
 }
 let lastSavedRaw=getSavedRaw();
 let state=loadGame(lastSavedRaw),soundEnabled=read(SOUND_STORAGE_KEY)!=="off";
-let musicVolume=(()=>{const n=Number(read(MUSIC_VOLUME_KEY));return Number.isFinite(n)&&read(MUSIC_VOLUME_KEY)!==null?Math.max(0,Math.min(100,n)):18})();
 function snapshot(){return {...state,clickPower:plus(state.clickLevel,1),schemaVersion:13}}
 let saveWarning=false;
 function saveGame(){
@@ -355,6 +365,10 @@ const RAINBOW_CHANCE=.01, GOLD_CHANCE=.05;
 const HIT_MULTIPLIER={normal:1,gold:2,rainbow:5};
 let lastVisualAt=-Infinity,lastVisualDuration=0;
 function rollHit(){const r=Math.random();return r<RAINBOW_CHANCE?"rainbow":r<RAINBOW_CHANCE+GOLD_CHANCE?"gold":"normal"}
+function updateMaxRarityOutline(){
+  frame.classList.toggle("legendary-equipped",currentImage===10);
+  frame.classList.toggle("rainbow-equipped",currentImage>=11&&currentImage<=13);
+}
 function paintHit(){
   const hit=state.nextHit;
   frame.classList.toggle("gold-hit",hit==="gold");
@@ -362,14 +376,14 @@ function paintHit(){
   const tag=$("rarity-tag");
   tag.hidden=true;
   tag.textContent="";
-  const id=currentImage||state.equippedImage||1,info=getSkinInfo(id);
-  maxButton.setAttribute("aria-label",`Click MAX${id} · ${info.rarity} · ${info.multiplier.toFixed(1)}x`);
+  maxButton.setAttribute("aria-label",currentImage?`Click MAX ${currentImage}`:"Click MAX");
+  updateMaxRarityOutline();
 }
 function previewManualReward(){
-  const skinMultiplier=getSkinInfo(currentImage||state.equippedImage||1).multiplier;
-  const reward=BigInt(getClickPower())*BigInt(HIT_MULTIPLIER[state.nextHit])*BigInt(skinMultiplier);
+  const reward=BigInt(getClickPower())*BigInt(HIT_MULTIPLIER[state.nextHit])*BigInt(getMaxMeta(currentImage).multiplier);
   const room=BigInt(LIMIT-state.balance);
   return Number(reward>room?room:reward);
+
 }
 function announceQueuedHit(){if(state.nextHit==="gold"||state.nextHit==="rainbow")playRareCue(state.nextHit)}
 function animateHit(automatic=false){
@@ -423,13 +437,58 @@ function autoRewards(clicks,room){
     reward+=BigInt(middle)+4n*BigInt(rainbow)+BigInt(gold)+BigInt(HIT_MULTIPLIER[state.lastHit]);
   }
   state.nextHit=rollHit();
-  return Number(reward>room?room:reward);
+  const finalReward=reward*BigInt(getMaxMeta(currentImage).multiplier);
+  return Number(finalReward>room?room:finalReward);
 }
 let currentImage=0;
-const preloadedImages=Array.from({length:MAX_INVENTORY_IDS.length},(_,i)=>{const img=new Image();img.src=`max${i+1}.png`;return img});
-function availableImages(){return [...new Set(state.inventory)]}
-function setMaxImage(id,persist=false){if(!state.inventory.includes(id))return false;currentImage=id;state.equippedImage=id;maxImage.src=`max${id}.png`;frame.dataset.skinRarity=getSkinInfo(id).className;frame.classList.remove("bounce");paintHit();if(persist)saveGame();return true}
-function restoreMaxImage(){if(!state.inventory.length)state.inventory=[1+Math.floor(Math.random()*3)];if(!state.inventory.includes(state.equippedImage))state.equippedImage=state.inventory[0];setMaxImage(state.equippedImage,false)}
+const preloadedImages=Array.from({length:TOTAL_IMAGES+EGG_MAXES.length},(_,i)=>{const img=new Image();img.src=`max${i+1}.png`;return img});
+function availableImages(){return [...new Set(state.inventory.map(item=>item.id))]}
+function addInventoryItem(id){
+  if(!MAX_IDS.includes(id))return null;
+  let uid=Math.max(1,asInt(state.nextInventoryUid,1));
+  while(state.inventory.some(item=>item.uid===uid))uid++;
+  state.nextInventoryUid=uid+1;
+  const item={uid,id};state.inventory.push(item);
+  if(id>=11)state.eggCollection.push(id);
+  return item;
+}
+function equipInventoryItem(uid,persist=false){
+  const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return false;
+  state.equippedUid=item.uid;state.equippedImage=item.id;currentImage=item.id;
+  maxImage.src=`max${item.id}.png`;frame.classList.remove("bounce");paintHit();
+  if(persist)saveGame();
+  return true;
+}
+function setMaxImage(id,persist=false){
+  const item=state.inventory.find(entry=>entry.id===id);
+  return item?equipInventoryItem(item.uid,persist):false;
+}
+function restoreMaxImage(){
+  if(!state.starterChosen||!state.inventory.length){
+    const starter=COMMON_IMAGES[Math.floor(Math.random()*COMMON_IMAGES.length)];
+    const item=addInventoryItem(starter);
+    state.starterChosen=true;state.equippedUid=item.uid;state.equippedImage=item.id;
+  }
+  let equipped=state.inventory.find(item=>item.uid===state.equippedUid);
+  if(!equipped&&MAX_IDS.includes(state.equippedImage))equipped=state.inventory.find(item=>item.id===state.equippedImage);
+  if(!equipped)equipped=state.inventory[0];
+  if(equipped){state.equippedUid=equipped.uid;state.equippedImage=equipped.id;equipInventoryItem(equipped.uid,false)}
+}
+function rollMutationMax(){
+  if(Math.random()<LEGENDARY_MUTATION_CHANCE)return 10;
+  return 1+Math.floor(Math.random()*9);
+}
+function maybeMutateMax(){
+  if(Math.random()>=MUTATION_CHANCE)return false;
+  const next=rollMutationMax();
+  const item=addInventoryItem(next);if(!item)return false;
+  equipInventoryItem(item.uid,false);saveGame();
+  restartAnimation(maxImage,"mutation-pop");
+  const meta=getMaxMeta(next);
+  notify(meta.rarity==="LEGENDARY"?"LEGENDARY MAX!":"COMMON MAX FOUND!",`MAX ${next} · ${meta.multiplier.toFixed(1)}x · ADDED TO INVENTORY`);
+  if(collectionPanel.open)renderCollection();
+  return true;
+}
 function restartAnimation(element,name){element.classList.remove(name);void element.offsetWidth;element.classList.add(name)}
 frame.addEventListener("animationend",e=>{if(e.animationName==="maxBounce")frame.classList.remove("bounce")});
 counter.addEventListener("animationend",e=>{if(e.animationName==="counterTick")counter.classList.remove("tick")});
@@ -440,12 +499,31 @@ const buffers={},templates={},sources=new Set(),fallbacks=new Set();
 const rareTemplates={gold:new Audio("gold.mp3"),rainbow:new Audio("rainbow.mp3")};
 for(const key of Object.keys(rareTemplates))rareTemplates[key].preload="auto";
 const bgMusic=new Audio("music.mp3");
-bgMusic.loop=true;bgMusic.preload="auto";bgMusic.volume=musicVolume/100;
+bgMusic.loop=true;bgMusic.preload="auto";
+const musicVolumeSlider=$("music-volume"),musicVolumeValue=$("music-volume-value");
+function readMusicVolume(){
+  const raw=read(MUSIC_VOLUME_STORAGE_KEY);
+  if(raw===null)return .18;
+  const value=Number(raw);
+  return Number.isFinite(value)?Math.max(0,Math.min(1,value)):.18;
+}
+let musicVolume=readMusicVolume();
+function setMusicVolume(value,persist=true){
+  const numeric=Number(value);
+  if(!Number.isFinite(numeric))return;
+  musicVolume=Math.max(0,Math.min(1,numeric/100));
+  bgMusic.volume=musicVolume;
+  const percent=Math.round(musicVolume*100);
+  musicVolumeSlider.value=String(percent);
+  musicVolumeValue.textContent=`${percent}%`;
+  if(persist)write(MUSIC_VOLUME_STORAGE_KEY,String(musicVolume));
+}
+setMusicVolume(musicVolume*100,false);
 let bgMusicStarted=false;
 for(let i=1;i<=TOTAL_SOUNDS;i++){const a=new Audio(`click${i}.mp3`);a.preload="auto";templates[i]=a;if(audioCtx){fetch(`click${i}.mp3`).then(r=>{if(!r.ok)throw Error("Audio unavailable");return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).then(b=>{buffers[i]=b}).catch(()=>{})}}
 function startBackgroundMusic(){
   if(!soundEnabled)return;
-  bgMusic.volume=musicVolume/100;
+  bgMusic.volume=musicVolume;
   if(bgMusicStarted && !bgMusic.paused)return;
   const start=bgMusic.play();
   if(start && typeof start.catch==="function")start.then(()=>{bgMusicStarted=true}).catch(()=>{});
@@ -469,9 +547,6 @@ function playRareCue(hit){
 }
 function stopSounds(){for(const s of sources){try{s.stop()}catch{}}sources.clear();for(const a of fallbacks){a.pause();try{a.currentTime=0}catch{}}fallbacks.clear();bgMusic.pause();bgMusicStarted=false}
 function updateSound(){soundButton.textContent=soundEnabled?"SOUND: ON":"SOUND: OFF";soundButton.setAttribute("aria-pressed",String(soundEnabled))}
-function updateMusicVolumeUI(){const input=$("music-volume"),label=$("music-volume-value");input.value=String(musicVolume);label.textContent=`${musicVolume}%`;bgMusic.volume=musicVolume/100}
-function setMusicVolume(value){const n=Number(value);musicVolume=Math.max(0,Math.min(100,Number.isFinite(n)?Math.round(n):18));write(MUSIC_VOLUME_KEY,musicVolume);updateMusicVolumeUI()}
-$("music-volume").addEventListener("input",e=>setMusicVolume(e.target.value));
 function toggleSound(){soundEnabled=!soundEnabled;write(SOUND_STORAGE_KEY,soundEnabled?"on":"off");updateSound();if(soundEnabled)unlockAudio();else stopSounds()}
 // Notifications use a queue so simultaneous achievements are not lost.
 let noticeTimer=null;const notices=[];
@@ -508,7 +583,7 @@ function visibleAchievements(){return ACHIEVEMENTS.filter(a=>isAutoEnabled()||!a
 function earned(){const claims=new Set(state.achievementClaims);return new Set(visibleAchievements().filter(a=>claims.has(a[0])).map(a=>a[0]))}
 let unlocked=earned();
 function updateAchievementButton(){achButton.textContent=`ACHIEVEMENTS (${unlocked.size})`;achButton.title=achButton.textContent}
-function updateStatistics(){$("stat-auto").parentElement.hidden=!isAutoEnabled();$("stat-level").parentElement.hidden=!isAutoEnabled();for(const k of ["total","manual","auto"])$("stat-"+k).textContent=state[k];$("stat-combo").textContent=`x${state.bestCombo}`;$("stat-level").textContent=state.autoLevel?`V${state.autoLevel}`:"NONE";const mult=getSkinInfo(currentImage||state.equippedImage||1).multiplier;$("stat-power").textContent=`${getClickPower()*mult} MAX/click (${mult.toFixed(1)}x)`}
+function updateStatistics(){$("stat-auto").parentElement.hidden=!isAutoEnabled();$("stat-level").parentElement.hidden=!isAutoEnabled();for(const k of ["total","manual","auto"])$("stat-"+k).textContent=state[k];$("stat-combo").textContent=`x${state.bestCombo}`;$("stat-level").textContent=state.autoLevel?`V${state.autoLevel}`:"NONE";$("stat-power").textContent=`${getClickPower()*getMaxMeta(currentImage).multiplier} MAX/click (${getMaxMeta(currentImage).multiplier.toFixed(1)}x MAX)`}
 function renderAchievements(){
   const list=$("achievement-list");list.replaceChildren();
   for(const [id,name,desc,,reward] of visibleAchievements()){const yes=unlocked.has(id),item=document.createElement("div"),head=document.createElement("div"),n=document.createElement("span"),status=document.createElement("span"),d=document.createElement("div");item.className="achievement"+(yes?"":" locked");head.className="achievement-heading";n.textContent=name;status.className="achievement-status";status.textContent=yes?"[ UNLOCKED ]":"[ LOCKED ]";d.className="achievement-description";d.textContent=desc;const r=document.createElement("div");r.className="achievement-reward";r.textContent=yes?`REWARD: +${reward} MAX · RECEIVED`:`REWARD: +${reward} MAX`;head.append(n,status);item.append(head,d,r);list.append(item)}
@@ -627,8 +702,7 @@ function buyPower(){
   checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`CLICK POWER V${state.clickLevel}`);checkAchievements();
 }
 function updateUI(){paintHit();renderEggOffer();updateCollectionButton();counter.textContent=`MAX: ${state.balance}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
-  const skinMultiplier=getSkinInfo(currentImage||state.equippedImage||1).multiplier;
-  $("power-income").textContent=`+${getClickPower()*skinMultiplier} MAX/click · ${skinMultiplier.toFixed(1)}x`;
+  const equippedMeta=getMaxMeta(currentImage);$("power-income").textContent=`+${getClickPower()*equippedMeta.multiplier} MAX/click · ${equippedMeta.multiplier.toFixed(1)}x`;
   updateShop();updatePowerShop();updateAchievementButton();if(panel.open)updateStatistics()}
 function addMax(amount,automatic=false){if(automatic&&!isAutoEnabled())return;const gain=Math.min(amount,LIMIT-state.balance);if(gain<=0)return;state.balance+=gain;state.total=plus(state.total,gain);if(automatic)state.auto=plus(state.auto,gain);else {state.manual=plus(state.manual,1);maybeRollEgg()}checkShopUnlocks();saveGame();updateUI();checkAchievements();}
 // Wall-clock automatic earnings: active, background and closed game time.
@@ -689,19 +763,20 @@ function creditManualHit(){
   announceQueuedHit();
   addMax(state.lastReward);
 }
-function maybeMutateMax(){
-  if(Math.random()>=MAX_MUTATION_CHANCE)return false;
-  const id=1+Math.floor(Math.random()*TOTAL_IMAGES);
-  const info=getSkinInfo(id);
-  state.inventory.push(id); // Duplicates are intentional and can be sold/deleted in inventory.
-  setMaxImage(id,false);
-  saveGame();updateUI();
-  if(collectionPanel.open)renderCollection();
-  playRareCue("rainbow");
-  notify("MAX MUTATION!",`MAX${id} · ${info.rarity} · ${info.multiplier.toFixed(1)}x · ADDED TO INVENTORY`);
-  return true;
+function clickMax(){
+  const now=performance.now();
+  if(panel.open||collectionPanel.open||eggPanel.open||now-lastTrigger<15||state.balance>=LIMIT)return;
+  lastTrigger=now;collectAuto();
+  const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;
+  combo=within?combo+1:1;
+  soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);
+  lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);
+  clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`;comboDisplay.classList.toggle("visible",combo>=3);
+  comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);
+  creditManualHit();
+  if(maybeMutateMax())playRareCue("rainbow");
+  animateHit();
 }
-function clickMax(){const now=performance.now();if(panel.open||collectionPanel.open||eggPanel.open||now-lastTrigger<15||state.balance>=LIMIT)return;lastTrigger=now;collectAuto();const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;combo=within?combo+1:1;soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`;comboDisplay.classList.toggle("visible",combo>=3);comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);creditManualHit();maybeMutateMax();animateHit()}
 maxButton.addEventListener("pointerdown",e=>{if(e.button===0||e.pointerType!=="mouse"){if(e.pointerType==="mouse"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur()}clickMax()}});maxButton.addEventListener("click",e=>{if(e.detail===0)clickMax()});maxImage.addEventListener("dragstart",e=>e.preventDefault());
 // Pointer tilt reads the stable button bounds, never the moving image.
 const tilt=$("max-tilt");
@@ -738,22 +813,26 @@ $("save-now").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGam
 $("export-save").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="max-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("import-save").addEventListener("click",()=>$("save-file").click());
 $("save-file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{const raw=await file.text();if(!parseSave(raw))throw Error("Invalid save");if(!confirm("Replace your current progress with this save?"))return;syncGame();const revision=state.revision;state=loadGame(raw);restoreMaxImage();state.revision=Math.max(state.revision,revision);unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);updateUI();renderAchievements();notify("SAVE IMPORTED",saveWarning?"CHECK SAVE STATUS":"PROGRESS RESTORED")}catch{notify("IMPORT FAILED","INVALID SAVE FILE")}});
-soundButton.addEventListener("click",toggleSound);buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
+soundButton.addEventListener("click",toggleSound);musicVolumeSlider.addEventListener("input",()=>setMusicVolume(musicVolumeSlider.value));buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
 panel.addEventListener("click",e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()});
-document.addEventListener("keydown",e=>{if(["F1","F2","F3"].includes(e.key)){e.preventDefault();return}if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(eggPanel.open)return;if(k==="c"&&!panel.open){e.preventDefault();collectionPanel.open?collectionPanel.close():openCollection();return}if(collectionPanel.open)return;if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){if(e.target instanceof HTMLButtonElement && e.target!==maxButton)return;e.preventDefault();clickMax()}if(k==="m"){e.preventDefault();toggleSound()}});
-window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY||e.key===BACKUP_KEY)syncGame();if(e.key===SOUND_STORAGE_KEY){soundEnabled=read(SOUND_STORAGE_KEY)!=="off";updateSound();if(soundEnabled)startBackgroundMusic();else stopSounds()}});
-// Rainbow Egg: one-time unlocks, no duplicates, save the result before animation.
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(eggPanel.open)return;if(k==="c"&&!panel.open){e.preventDefault();collectionPanel.open?collectionPanel.close():openCollection();return}if(collectionPanel.open)return;if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){if(e.target instanceof HTMLButtonElement && e.target!==maxButton)return;e.preventDefault();clickMax()}if(k==="m"){e.preventDefault();toggleSound()}});
+window.addEventListener("storage",e=>{
+  if(e.key===STORAGE_KEY||e.key===BACKUP_KEY)syncGame();
+  if(e.key===SOUND_STORAGE_KEY){soundEnabled=read(SOUND_STORAGE_KEY)!=="off";updateSound();if(soundEnabled)startBackgroundMusic();else stopSounds()}
+  if(e.key===MUSIC_VOLUME_STORAGE_KEY)setMusicVolume(readMusicVolume()*100,false);
+});
+// Rainbow Egg: repeatable rainbow MAX drops; save each copy before animation.
 const collectionPanel=$("collection-panel"),eggPanel=$("egg-panel"),eggOffer=$("egg-offer"),eggBuy=$("egg-buy");
-let hatching=false,hatchId=null,hatchTimer=null,hatchWasDuplicate=false;
+let hatching=false,hatchId=null,hatchUid=null,hatchTimer=null;
 let nextEggAt=Date.now()+eggDelay();
-// Never pop an old offer immediately when opening or refreshing the game.
+// Never pop an old offer immediately when opening the game.
 state.eggOfferUntil=0;state.eggMisses=0;
 const missingImageFallback=(img,fallback)=>{const show=()=>{img.hidden=true;fallback.hidden=false};img.addEventListener("error",show);if(img.complete&&!img.naturalWidth)show()};
 missingImageFallback($("egg-ad"),$("egg-ad-fallback"));missingImageFallback($("hatch-egg"),$("hatch-fallback"));
 function eggAvailable(){return EGG_MAXES}
 function maybeRollEgg(){
   const now=Date.now();
-  if(!EGG_MAXES.length||state.balance<1||state.eggOfferUntil>now||hatching)return;
+  if(state.balance<1||state.eggOfferUntil>now||hatching)return;
   state.eggMisses=Math.min(EGG_PITY,state.eggMisses+1);
   if(now<nextEggAt||state.eggMisses<EGG_MIN_CLICKS)return;
   if(Math.random()<EGG_CHANCE||state.eggMisses>=EGG_PITY){
@@ -763,7 +842,7 @@ function maybeRollEgg(){
 }
 function renderEggOffer(){
   const remaining=Math.max(0,state.eggOfferUntil-Date.now());
-  const visible=remaining>0&&EGG_MAXES.length>0&&!hatching;
+  const visible=remaining>0&&!hatching;
   eggOffer.hidden=!visible;document.body.classList.toggle("egg-visible",visible);
   if(!visible)return;
   const cost=eggPrice();
@@ -771,98 +850,103 @@ function renderEggOffer(){
   $("egg-expiry").textContent=eggBuy.disabled?`NEED MAX · ${Math.ceil(remaining/1000)}s`:`LIMITED OFFER · ${Math.ceil(remaining/1000)}s`;
   $("egg-time-fill").style.width=`${100*remaining/EGG_LIFETIME}%`;
 }
-function updateCollectionButton(){const b=$("collection-button");b.textContent="INVENTORY";b.title=b.textContent}
-function collectibleImage(id){const img=new Image();img.alt="";img.draggable=false;img.addEventListener("error",()=>{const label=document.createElement("span");label.textContent="IMAGE UNAVAILABLE";img.replaceWith(label)},{once:true});img.src=`max${id}.png`;return img}
-let contextInventoryIndex=null;
-function hideInventoryContextMenu(){const menu=$("inventory-context-menu");menu.hidden=true;contextInventoryIndex=null}
-function showInventoryContextMenu(event,index,id){
-  event.preventDefault();
-  contextInventoryIndex=index;
-  const info=getSkinInfo(id),menu=$("inventory-context-menu");
-  $("inventory-sell").textContent=`SELL · +${info.sellValue} MAX`;
-  menu.hidden=false;
-  const rect=menu.getBoundingClientRect();
-  const left=Math.max(8,Math.min(event.clientX,window.innerWidth-rect.width-8));
-  const top=Math.max(8,Math.min(event.clientY,window.innerHeight-rect.height-8));
-  menu.style.left=`${left}px`;menu.style.top=`${top}px`;
+function updateCollectionButton(){const b=$("collection-button");b.textContent=`INVENTORY (${state.inventory.length})`;b.title=b.textContent}
+function collectibleImage(id){const img=new Image();img.alt=`MAX ${id}`;img.draggable=false;img.addEventListener("error",()=>{const label=document.createElement("span");label.textContent="IMAGE UNAVAILABLE";img.replaceWith(label)},{once:true});img.src=`max${id}.png`;return img}
+const inventoryContextMenu=$("inventory-context-menu");
+let contextItemUid=null;
+function closeInventoryMenu(){inventoryContextMenu.hidden=true;contextItemUid=null}
+function openInventoryMenu(uid,x,y){
+  const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;
+  contextItemUid=uid;const meta=getMaxMeta(item.id);
+  $("inventory-context-title").textContent=`MAX ${item.id} · ${meta.rarity} · ${meta.multiplier.toFixed(1)}x`;
+  $("inventory-context-sell").textContent=`SELL · +${meta.sellValue.toLocaleString("en-US")} MAX`;
+  inventoryContextMenu.hidden=false;
+  const rect=inventoryContextMenu.getBoundingClientRect();
+  inventoryContextMenu.style.left=`${Math.max(8,Math.min(x,window.innerWidth-rect.width-8))}px`;
+  inventoryContextMenu.style.top=`${Math.max(8,Math.min(y,window.innerHeight-rect.height-8))}px`;
 }
-function removeInventoryCopy(index,sell){
-  syncGame();
-  if(!Number.isInteger(index)||index<0||index>=state.inventory.length)return;
-  if(state.inventory.length<=1){notify("KEEP ONE MAX","You must keep at least one MAX in your inventory.");return}
-  const [id]=state.inventory.splice(index,1);
-  const info=getSkinInfo(id);
-  if(sell)state.balance=plus(state.balance,info.sellValue);
-  state.eggCollection=[...new Set(state.inventory.filter(itemId=>itemId>=11))];
-  if(!state.inventory.includes(currentImage))setMaxImage(state.inventory[0],false);
-  saveGame();updateUI();
-  if(collectionPanel.open)renderCollection();
-  notify(sell?"MAX SOLD":"MAX DELETED",sell?`MAX${id} · +${info.sellValue} MAX`:`MAX${id} removed from inventory`);
+function removeInventoryItem(uid,mode){
+  const index=state.inventory.findIndex(entry=>entry.uid===uid);if(index<0)return false;
+  if(state.inventory.length<=1){notify("KEEP ONE MAX","Your inventory must contain at least one MAX.");return false}
+  const [item]=state.inventory.splice(index,1);const wasEquipped=state.equippedUid===uid;
+  if(item.id>=11){const eggIndex=state.eggCollection.indexOf(item.id);if(eggIndex>=0)state.eggCollection.splice(eggIndex,1)}
+  let sale=0;
+  if(mode==="sell"){
+    sale=Math.min(getMaxMeta(item.id).sellValue,LIMIT-state.balance);
+    state.balance+=sale;state.total=plus(state.total,sale);
+  }
+  if(wasEquipped){const next=state.inventory[0];equipInventoryItem(next.uid,false)}
+  closeInventoryMenu();saveGame();updateUI();if(collectionPanel.open)renderCollection();
+  if(mode==="sell")notify("MAX SOLD",`MAX ${item.id} · +${sale} MAX`);
+  else notify("MAX DELETED",`MAX ${item.id} REMOVED`);
+  if(mode==="sell")checkAchievements();
+  return true;
 }
-$("inventory-sell").addEventListener("click",()=>{const index=contextInventoryIndex;hideInventoryContextMenu();if(index!==null)removeInventoryCopy(index,true)});
-$("inventory-delete").addEventListener("click",()=>{const index=contextInventoryIndex;hideInventoryContextMenu();if(index!==null)removeInventoryCopy(index,false)});
-document.addEventListener("pointerdown",e=>{const menu=$("inventory-context-menu");if(!menu.hidden&&!menu.contains(e.target))hideInventoryContextMenu()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")hideInventoryContextMenu()});
 function renderCollection(){
-  const grid=$("collection-grid");grid.replaceChildren();
-  const ownedIds=new Set(state.inventory);
-  const entries=state.inventory.map((id,index)=>({id,index,owned:true}));
-  for(const id of MAX_INVENTORY_IDS)if(!ownedIds.has(id))entries.push({id,index:-1,owned:false});
-  for(const entry of entries){
-    const {id,index,owned}=entry,equipped=owned&&currentImage===id,info=getSkinInfo(id);
-    const button=document.createElement("button");button.type="button";
-    button.className=`collection-card rarity-${info.className}${equipped?" equipped":""}`;
-    button.disabled=!owned;
-    button.title=owned?`MAX${id} · ${info.rarity} · ${info.multiplier.toFixed(1)}x${state.inventory.filter(x=>x===id).length>1?" · DUPLICATE":""}`:`MAX${id} · LOCKED`;
-    button.setAttribute("aria-label",owned?`MAX ${id}, ${info.rarity}, ${info.multiplier.toFixed(1)}x`:`MAX ${id}, locked`);
-    const picture=document.createElement("span");picture.className="collection-picture";
-    if(owned)picture.append(collectibleImage(id));
-    else{const lock=document.createElement("span");lock.className="collection-lock";lock.textContent="🔒";picture.append(lock)}
-    button.append(picture);
+  closeInventoryMenu();const grid=$("collection-grid");grid.replaceChildren();
+  const counts=new Map();for(const item of state.inventory)counts.set(item.id,(counts.get(item.id)||0)+1);
+  for(const item of state.inventory){
+    const meta=getMaxMeta(item.id),equipped=item.uid===state.equippedUid;
+    const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"");
+    button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}, ${meta.multiplier.toFixed(1)}x${equipped?", equipped":""}. Right-click for actions.`);
+    const picture=document.createElement("span");picture.className="collection-picture";picture.append(collectibleImage(item.id));
+    const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=`${meta.rarity} · ${meta.multiplier.toFixed(1)}x`;picture.append(rarity);
+    if(counts.get(item.id)>1){const duplicate=document.createElement("span");duplicate.className="inventory-duplicate";duplicate.textContent=`x${counts.get(item.id)}`;picture.append(duplicate)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
-    if(owned){
-      button.addEventListener("click",()=>{syncGame();if(setMaxImage(id,true)){renderCollection();hideInventoryContextMenu()}});
-      button.addEventListener("contextmenu",e=>showInventoryContextMenu(e,index,id));
-    }
+    button.append(picture);button.setAttribute("aria-pressed",String(equipped));
+    button.addEventListener("click",()=>{
+      if(button.dataset.longPress==="true"){button.dataset.longPress="false";return}
+      syncGame();if(equipInventoryItem(item.uid,true)){renderCollection();notify("EQUIPPED",`MAX ${item.id} · ${meta.multiplier.toFixed(1)}x`)}
+    });
+    button.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();openInventoryMenu(item.uid,e.clientX,e.clientY)});
+    let longPressTimer=null;
+    button.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;const x=e.clientX,y=e.clientY;longPressTimer=setTimeout(()=>{button.dataset.longPress="true";openInventoryMenu(item.uid,x,y)},550)});
+    const cancelLongPress=()=>{clearTimeout(longPressTimer)};
+    button.addEventListener("pointerup",cancelLongPress);button.addEventListener("pointerleave",cancelLongPress);button.addEventListener("pointercancel",cancelLongPress);
     grid.append(button);
   }
-  $("collection-note").textContent=`${state.inventory.length} COPIES · LEFT CLICK: EQUIP · RIGHT CLICK: SELL (+MAX) OR DELETE · KEEP AT LEAST ONE`;
+  $("collection-note").textContent=state.inventory.length?"Click to equip · Right-click or long-press to SELL / DELETE · Keep at least one MAX.":"Your inventory is empty.";
   updateCollectionButton();
 }
 function openCollection(){if(eggPanel.open||panel.open)return;syncGame();renderCollection();if(!collectionPanel.open)collectionPanel.showModal()}
-function rollCollectible(){const pool=eggAvailable();let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
+function rollCollectible(){const pool=EGG_MAXES;let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
 function showHatchResult(){
   const item=EGG_MAXES.find(item=>item.id===hatchId);if(!item||!eggPanel.open)return;
   const stage=$("hatch-stage");stage.classList.remove("hatching");$("hatch-egg").hidden=true;$("hatch-fallback").hidden=true;
   const result=$("hatch-result");result.replaceChildren(collectibleImage(item.id));result.hidden=false;
-  $("hatch-title").textContent=hatchWasDuplicate?"DUPLICATE!":"UNLOCKED!";$("hatch-detail").textContent=hatchWasDuplicate?"DUPLICATE COPY · RIGHT-CLICK IT IN INVENTORY TO SELL OR DELETE":"NEW RAINBOW MAX · ADDED TO INVENTORY";
+  $("hatch-title").textContent="UNLOCKED!";$("hatch-detail").textContent="ADDED TO INVENTORY";
   $("hatch-close").hidden=false;$("hatch-equip").hidden=false;hatching=false;
 }
 function buyEgg(){
   if(hatching||eggPanel.open||collectionPanel.open||panel.open)return;
   syncGame();const cost=eggPrice();if(state.eggOfferUntil<=Date.now()||cost===0||!eggAvailable().length){renderEggOffer();return}
   const item=rollCollectible();if(!item)return;
-  // Rainbow eggs can award duplicate copies; every copy is stored independently.
-  hatchWasDuplicate=state.inventory.includes(item.id);
-  state.balance-=cost;state.inventory.push(item.id);state.eggCollection=[...new Set(state.inventory.filter(id=>id>=11))];state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay();hatchId=item.id;hatching=true;
+  // Commit currency and collectible in a single snapshot; a reload cannot lose a purchased MAX.
+  state.balance-=cost;const inventoryItem=addInventoryItem(item.id);state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay();hatchId=item.id;hatchUid=inventoryItem.uid;hatching=true;
   saveGame();updateUI();playRareCue("rainbow");
   $("hatch-result").hidden=true;$("hatch-result").replaceChildren();$("hatch-egg").hidden=$("hatch-egg").complete&&!$("hatch-egg").naturalWidth;$("hatch-fallback").hidden=!$("hatch-egg").hidden;
   $("hatch-title").textContent="HATCHING...";$("hatch-detail").textContent=`-${cost.toLocaleString("en-US")} MAX · SOMETHING IS INSIDE!`;
   $("hatch-close").hidden=true;$("hatch-equip").hidden=true;eggPanel.showModal();restartAnimation($("hatch-stage"),"hatching");
   clearTimeout(hatchTimer);hatchTimer=setTimeout(showHatchResult,reducedMotion.matches?100:1900);
 }
+$("inventory-context-equip").addEventListener("click",()=>{const uid=contextItemUid;closeInventoryMenu();if(uid!==null&&equipInventoryItem(uid,true)){renderCollection();updateUI()}});
+$("inventory-context-sell").addEventListener("click",()=>{const uid=contextItemUid;if(uid!==null)removeInventoryItem(uid,"sell")});
+$("inventory-context-delete").addEventListener("click",()=>{const uid=contextItemUid;if(uid===null)return;const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;if(confirm(`Delete MAX ${item.id} permanently?`))removeInventoryItem(uid,"delete");else closeInventoryMenu()});
+$("inventory-context-cancel").addEventListener("click",closeInventoryMenu);
+document.addEventListener("pointerdown",e=>{if(!inventoryContextMenu.hidden&&!inventoryContextMenu.contains(e.target))closeInventoryMenu()});
+collectionPanel.addEventListener("close",closeInventoryMenu);
 eggBuy.addEventListener("click",buyEgg);$("collection-button").addEventListener("click",openCollection);$("close-collection").addEventListener("click",()=>collectionPanel.close());
-$("hatch-close").addEventListener("click",()=>{if(!hatching)eggPanel.close()});$("hatch-equip").addEventListener("click",()=>{if(!hatching){syncGame();if(hatchId)setMaxImage(hatchId,true);eggPanel.close()}});
-eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});eggPanel.addEventListener("close",()=>{clearTimeout(hatchTimer);hatching=false;hatchId=null;renderEggOffer()});
-collectionPanel.addEventListener("click",e=>{if(e.target!==collectionPanel)return;hideInventoryContextMenu();const r=collectionPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)collectionPanel.close()});
+$("hatch-close").addEventListener("click",()=>{if(!hatching)eggPanel.close()});$("hatch-equip").addEventListener("click",()=>{if(!hatching){syncGame();if(hatchUid!==null)equipInventoryItem(hatchUid,true);eggPanel.close()}});
+eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});eggPanel.addEventListener("close",()=>{clearTimeout(hatchTimer);hatching=false;hatchId=null;hatchUid=null;renderEggOffer()});
+collectionPanel.addEventListener("click",e=>{if(e.target!==collectionPanel)return;const r=collectionPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)collectionPanel.close()});
 setInterval(renderEggOffer,250);
 
-restoreMaxImage();checkShopUnlocks();updateSound();updateMusicVolumeUI();updateUI();
+restoreMaxImage();checkShopUnlocks();updateSound();updateUI();
 // Old saves have no timestamp, so only time after this update earns offline MAX.
 const offlineGain=collectAuto(Date.now(),true);
 checkAchievements(true);saveGame();startAuto();
 if(offlineGain>0)notify("WELCOME BACK",`+${offlineGain} OFFLINE MAX`);
-console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR V6.6 — MUTATIONS, DUPLICATE INVENTORY & RAINBOW MAXES");
+console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR V7.0 — DUPLICATE INVENTORY & RARITY");
 </script>
 </body>
 </html>
