@@ -358,6 +358,20 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .rain-max{position:absolute;top:-90px;width:64px;height:64px;object-fit:cover;border:3px solid #000;background:#fff;pointer-events:auto;cursor:pointer;box-shadow:0 0 14px #ffd338;animation:rainFall linear forwards;touch-action:manipulation}
 @keyframes rainFall{to{transform:translateY(calc(100vh + 140px)) rotate(25deg)}}
 .rain-max.popped{animation:none;transform:scale(1.6);opacity:0;transition:transform .2s,opacity .2s}
+
+.float-gain{position:fixed;z-index:19;pointer-events:none;font-size:18px;color:#111;background:#fff;padding:1px 6px;border:2px solid #111;animation:floatUp .8s ease-out forwards;white-space:nowrap}
+@keyframes floatUp{to{transform:translateY(-70px);opacity:0}}
+#quest-box{position:fixed;left:22px;top:82px;width:210px;padding:9px 11px;background:#fff;border:3px solid #111;font-size:12px;line-height:1.35;z-index:9;pointer-events:none}
+#quest-box b{font-weight:normal;font-size:13px;display:block;margin-bottom:4px}
+#quest-bar{height:8px;border:2px solid #111;margin:5px 0 3px}#quest-fill{height:100%;width:0;background:#111;transition:width .25s}
+#quest-meta{font-size:10px;color:#555}
+#boss{position:fixed;z-index:17;width:140px;text-align:center;cursor:pointer;touch-action:manipulation;animation:bossIn .35s cubic-bezier(.2,1.4,.4,1) both}
+#boss img{display:block;width:140px;height:140px;object-fit:cover;border:4px solid #111;background:#fff;box-shadow:0 0 18px #ff4d6d;pointer-events:none}
+#boss.hit img{transform:scale(.92) rotate(-4deg)}
+.boss-bar{height:12px;border:3px solid #111;background:#fff;margin-top:6px}.boss-fill{height:100%;background:#d4143b;width:100%}
+.boss-time{font-size:12px;margin-top:3px;background:#fff;display:inline-block;padding:0 4px}
+@keyframes bossIn{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@media(max-width:760px){#quest-box{display:none}}
 </style>
 </head>
 <body>
@@ -1289,6 +1303,79 @@ document.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();kPos=k===KONAMI[kPos]?kPos+1:(k===KONAMI[0]?1:0);
   if(kPos===KONAMI.length){kPos=0;if(read("max_secret")!=="1"){write("max_secret","1");creditBonus(1000);notify("SECRET FOUND","+1000 MAX")}}
 });
+// ===== BIG UPDATE 3: QUESTS + BOSS + DAILY + LUCKY + FLOATING GAINS =====
+const BU_KEY="max_click_simulator_bigupdate3";
+let bu={q:-1,base:0,done:0,daily:"",streak:0,boss:0,lucky:0};
+try{Object.assign(bu,JSON.parse(read(BU_KEY)||"{}"))}catch{}
+const saveBU=()=>write(BU_KEY,JSON.stringify(bu));
+// Floating +N on every manual click
+maxButton.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  if(state.lastReward==null||panel.open||collectionPanel.open||eggPanel.open)return;
+  const f=document.createElement("div");f.className="float-gain";f.textContent=`+${state.lastReward}`;
+  f.style.left=(e.clientX-18+Math.random()*24-12)+"px";f.style.top=(e.clientY-30)+"px";
+  document.body.append(f);setTimeout(()=>f.remove(),820);
+});
+// Lucky click: 0.5% chance for x10 bonus
+const _creditManualHit=creditManualHit;
+creditManualHit=function(){
+  _creditManualHit();
+  if(Math.random()<.005){const g=creditBonus(Math.max(50,(state.lastReward||1)*10));bu.lucky++;saveBU();notify("LUCKY CLICK!",`+${g} MAX`);playRareCue("gold")}
+};
+// Daily reward with streak (max 7 days)
+{
+  const day=d=>new Date(d).toISOString().slice(0,10),today=day(Date.now());
+  if(bu.daily!==today){
+    bu.streak=bu.daily===day(Date.now()-864e5)?Math.min(7,bu.streak+1):1;bu.daily=today;saveBU();
+    const g=250*bu.streak;setTimeout(()=>{creditBonus(g);notify("DAILY REWARD",`DAY ${bu.streak} · +${g} MAX`)},1800);
+  }
+}
+// Rotating quests
+const QUESTS=[
+{t:"CLICK 100 TIMES",k:"manual",n:100,r:150},{t:"CLICK 300 TIMES",k:"manual",n:300,r:500},
+{t:"EARN 1000 MAX",k:"total",n:1000,r:200},{t:"EARN 5000 MAX",k:"total",n:5000,r:800},
+{t:"REACH COMBO 20",k:"combo",n:20,r:200},{t:"REACH COMBO 40",k:"combo",n:40,r:600}
+];
+const qBox=document.createElement("div");qBox.id="quest-box";
+qBox.innerHTML='<b id="quest-title"></b><div id="quest-bar"><div id="quest-fill"></div></div><div id="quest-meta"></div>';
+document.body.append(qBox);
+function questValue(q){return q.k==="combo"?combo:Math.max(0,state[q.k]-bu.base)}
+function newQuest(){
+  let i;do{i=Math.floor(Math.random()*QUESTS.length)}while(QUESTS.length>1&&i===bu.q);
+  bu.q=i;bu.base=state[QUESTS[i].k]||0;saveBU();
+}
+if(!QUESTS[bu.q])newQuest();
+function tickQuest(){
+  const q=QUESTS[bu.q];if(!q)return newQuest();
+  const v=Math.min(q.n,questValue(q));
+  $("quest-title").textContent="QUEST: "+q.t;
+  $("quest-fill").style.width=(100*v/q.n)+"%";
+  $("quest-meta").textContent=`${v} / ${q.n} · REWARD +${q.r} · DONE ${bu.done} · BOSSES ${bu.boss}`;
+  if(v>=q.n){bu.done++;creditBonus(q.r);notify("QUEST COMPLETE",`${q.t} · +${q.r} MAX`);newQuest()}
+}
+setInterval(tickQuest,500);tickQuest();
+// Boss MAX: click it 30 times in 15 seconds
+let boss=null;
+function spawnBoss(){
+  if(boss||document.hidden||panel.open||collectionPanel.open||eggPanel.open)return;
+  let hp=30,t=15;const MAXHP=30;
+  const el=document.createElement("div");el.id="boss";
+  el.innerHTML=`<img src="max${currentImage||1}.png" alt="BOSS" draggable="false"><div class="boss-bar"><div class="boss-fill"></div></div><div class="boss-time"></div>`;
+  el.style.left=(20+Math.random()*Math.max(10,innerWidth-200))+"px";
+  el.style.top=(100+Math.random()*Math.max(10,innerHeight-330))+"px";
+  const fill=el.querySelector(".boss-fill"),time=el.querySelector(".boss-time");
+  const end=()=>{clearInterval(iv);el.remove();boss=null};
+  const iv=setInterval(()=>{t-=.1;time.textContent=`${Math.max(0,t).toFixed(1)}s`;if(t<=0){end();notify("BOSS ESCAPED","TOO SLOW!")}},100);
+  el.addEventListener("pointerdown",e=>{
+    e.preventDefault();e.stopPropagation();if(hp<=0)return;hp--;
+    fill.style.width=(100*hp/MAXHP)+"%";el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),70);
+    playSound(1+Math.floor(Math.random()*TOTAL_SOUNDS));
+    if(hp<=0){const g=Math.max(500,Math.floor(state.balance*.05));end();creditBonus(g);bu.boss++;saveBU();notify("BOSS DEFEATED!",`+${g} MAX`);playRareCue("rainbow")}
+  });
+  boss=el;document.body.append(el);time.textContent="15.0s";
+  notify("BOSS MAX!","CLICK IT 30 TIMES!");playRareCue("gold");
+}
+(function scheduleBoss(){setTimeout(()=>{spawnBoss();scheduleBoss()},150000+Math.random()*120000)})();
 console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 </script>
 </body>
