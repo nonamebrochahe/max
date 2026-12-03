@@ -199,8 +199,8 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @keyframes mutationPop{0%{transform:scale(1) rotate(0);filter:brightness(1)}35%{transform:scale(.72) rotate(-9deg);filter:brightness(1.7) saturate(1.5)}70%{transform:scale(1.12) rotate(6deg);filter:brightness(1.3)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){#max.mutation-pop{animation:none!important}}
 
-#collection-grid .collection-rarity-chip{position:absolute;left:4px;top:4px;z-index:3;max-width:calc(100% - 8px);padding:3px 4px;background:#fff;color:#111;border:1px solid #111;font-size:8px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-#collection-grid .inventory-duplicate{position:absolute;right:4px;top:4px;z-index:3;padding:3px 5px;background:#111;color:#fff;font-size:10px;line-height:1.1;pointer-events:none}
+#collection-grid .inventory-duplicate{display:none!important} #collection-grid .collection-rarity-chip{position:absolute;left:4px;top:4px;z-index:3;max-width:calc(100% - 8px);padding:3px 4px;background:#fff;color:#111;border:1px solid #111;font-size:8px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#collection-grid .inventory-duplicate{display:none!important}
 #inventory-context-menu{position:fixed;z-index:1000;min-width:170px;padding:7px;background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;display:flex;flex-direction:column;gap:5px}
 #inventory-context-title{padding:3px 4px 7px;border-bottom:2px solid #111;font-size:11px;line-height:1.25}
 #inventory-context-menu button{width:100%;padding:8px 9px;text-align:left;background:#fff;color:#111;border:2px solid #111;font:inherit;font-size:11px}
@@ -1071,8 +1071,7 @@ function renderCollection(){
     const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"");
     button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${equipped?", equipped":""}. Right-click for actions.`);
     const picture=document.createElement("span");picture.className="collection-picture";picture.append(collectibleImage(item.id));
-    const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=String(meta.rarity).replace(/\s*[·|]?\s*1(?:\.0)?x\b/gi,"").trim();picture.append(rarity);
-    if(counts.get(item.id)>1){const duplicate=document.createElement("span");duplicate.className="inventory-duplicate";duplicate.textContent=`x${counts.get(item.id)}`;picture.append(duplicate)}
+    const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=String(meta.rarity);picture.append(rarity);
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
     button.addEventListener("click",()=>{
