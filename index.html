@@ -347,6 +347,12 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   #egg-offer,#egg-ad{animation:none!important;opacity:1}
   #max-visual.bounce{animation:maxBounce 420ms ease-out both!important}
 }
+
+#music-cover{display:block;width:clamp(70px,9vw,110px);aspect-ratio:1;object-fit:cover;border:3px solid #000;background:#fff;pointer-events:auto;cursor:context-menu;margin-bottom:2px;-webkit-touch-callout:none}
+#music-title{display:block;max-width:230px;font-size:11px;line-height:1.2;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+#music-menu{position:fixed;z-index:1001;padding:6px;background:#fff;border:3px solid #111;box-shadow:4px 4px 0 #111}
+#music-menu button{font:inherit;font-size:13px;padding:8px 14px;border:2px solid #111;background:#fff;color:#111}
+#music-menu button:hover{background:#111;color:#fff}
 </style>
 </head>
 <body>
@@ -359,7 +365,8 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 <div id="stage"><div id="max-frame">
   <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
 </div></div>
-<div id="max-hud"><span id="power-income">+1 MAX/click</span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
+<div id="max-hud"><img id="music-cover" src="music1.jpg" alt="Now playing" draggable="false" title="Right-click / long-press: SKIP"><span id="music-title"></span><span id="power-income">+1 MAX/click</span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
+<div id="music-menu" hidden><button id="music-skip" type="button">SKIP ▶▶</button></div>
 <div id="combo">COMBO: x0</div>
 <aside id="egg-offer" hidden aria-label="Limited Rainbow Egg offer">
   <button id="egg-buy" type="button" aria-label="Buy Rainbow Max Egg">
@@ -650,8 +657,38 @@ let audioCtx=null;try{if(AudioCtx)audioCtx=new AudioCtx({latencyHint:"interactiv
 const buffers={},templates={},sources=new Set(),fallbacks=new Set();
 const rareTemplates={gold:new Audio("gold.mp3"),rainbow:new Audio("rainbow.mp3")};
 for(const key of Object.keys(rareTemplates))rareTemplates[key].preload="auto";
-const bgMusic=new Audio("music.mp3");
-bgMusic.loop=true;bgMusic.preload="auto";
+const PLAYLIST=[
+{src:"music1.mp3",cover:"music1.jpg",title:"Let it Happen - Tame Impala"},
+{src:"music2.mp3",cover:"music2.png",title:"Endors Toi - Tame Impala"},
+{src:"music3.mp3",cover:"music3.jpeg",title:"Tous les mêmes - Stromae"},
+{src:"music4.mp3",cover:"music4.jpeg",title:"Dernière Danse - Indila"},
+{src:"music5.mp3",cover:"music5.png",title:"Feel Good Inc. - Gorillaz"}
+];
+let trackIndex=Math.floor(Math.random()*PLAYLIST.length);
+const bgMusic=new Audio();
+bgMusic.loop=false;bgMusic.preload="auto";
+function loadTrack(i,autoplay=false){
+  trackIndex=i;const t=PLAYLIST[i];
+  bgMusic.src=t.src;
+  $("music-cover").src=t.cover;$("music-title").textContent=t.title;
+  if(autoplay&&soundEnabled){const r=bgMusic.play();if(r&&r.catch)r.catch(()=>{})}
+}
+function skipTrack(){
+  let n;do{n=Math.floor(Math.random()*PLAYLIST.length)}while(PLAYLIST.length>1&&n===trackIndex);
+  loadTrack(n,true);
+}
+bgMusic.addEventListener("ended",skipTrack);
+bgMusic.addEventListener("error",()=>{if(PLAYLIST.length>1)setTimeout(skipTrack,500)});
+loadTrack(trackIndex);
+{
+  const cover=$("music-cover"),menu=$("music-menu");let lp=null;
+  const open=(x,y)=>{menu.hidden=false;const r=menu.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";menu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px"};
+  cover.addEventListener("contextmenu",e=>{e.preventDefault();open(e.clientX,e.clientY)});
+  cover.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;const x=e.clientX,y=e.clientY;lp=setTimeout(()=>open(x,y),500)});
+  for(const ev of ["pointerup","pointerleave","pointercancel"])cover.addEventListener(ev,()=>clearTimeout(lp));
+  $("music-skip").addEventListener("click",()=>{menu.hidden=true;skipTrack()});
+  document.addEventListener("pointerdown",e=>{if(!menu.hidden&&!menu.contains(e.target))menu.hidden=true},true);
+}
 const musicVolumeSlider=$("music-volume"),musicVolumeValue=$("music-volume-value");
 function readMusicVolume(){
   const raw=read(MUSIC_VOLUME_STORAGE_KEY);
