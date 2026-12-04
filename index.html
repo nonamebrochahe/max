@@ -384,6 +384,9 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .perk-row button{font:inherit;font-size:12px;padding:8px;border:2px solid #111;background:#fff;color:#111;min-width:92px}
 .perk-row button:not(:disabled):hover{background:#111;color:#fff}.perk-row button:disabled{opacity:.5;cursor:default}
 @media(max-width:760px){#perk-btn{left:14px;top:auto;bottom:124px;width:160px;font-size:10px;padding:6px}}
+#perk-btn{display:flex;align-items:center;justify-content:center;gap:8px}
+#perk-btn img{height:26px;width:auto;max-width:34px;object-fit:contain;display:block;pointer-events:none}
+.rp-icon{height:26px;width:auto;vertical-align:middle;margin-right:6px}
 </style>
 </head>
 <body>
@@ -1417,7 +1420,7 @@ function popFx(el,gain){
 // Reset MAX + Click Power. Keep inventory, achievements, stats. Gain a permanent +50% per rebirth and a starting bonus.
 const REBIRTH_MAX=25;
 if(!Number.isFinite(bu.rebirths))bu.rebirths=0;
-function rebirthMult(){return 1+0.5*(bu&&bu.rebirths||0)}
+function rebirthMult(){try{return 1+0.5*(bu.rebirths||0)}catch{return 1}}
 function rebirthCost(){return 50000*Math.pow(2,bu.rebirths)}
 const fmt=n=>Number(n).toLocaleString("en-US");
 const rbBtn=document.createElement("button");rbBtn.id="rebirth-btn";rbBtn.type="button";document.body.append(rbBtn);
@@ -1457,7 +1460,7 @@ setInterval(updateRebirth,400);updateUI();
 // ===== BIG UPDATE 5: REBIRTH PERKS (spend 1 RP per rebirth) =====
 if(!bu.perks||typeof bu.perks!=="object")bu.perks={};
 if(!Number.isFinite(bu.rp))bu.rp=0;
-function perk(id){return (bu&&bu.perks&&bu.perks[id])|0}
+function perk(id){try{return (bu.perks[id])|0}catch{return 0}}
 const PERKS=[
  {id:"lucky",name:"LUCKY CHARM",max:10,desc:"+0.25% Lucky Click chance per level"},
  {id:"rain",name:"RAIN MAKER",max:5,desc:"MAX RAIN comes 10% more often per level"},
@@ -1466,10 +1469,12 @@ const PERKS=[
  {id:"start",name:"HEAD START",max:5,desc:"+100 starting MAX per rebirth level, per level"}
 ];
 const perkPanel=document.createElement("dialog");perkPanel.id="perk-panel";perkPanel.className="egg-dialog";
-perkPanel.innerHTML='<div class="panel-header"><h2>REBIRTH PERKS</h2><button id="close-perks" type="button" aria-label="Close perks">X</button></div><p id="perk-rp" style="font-size:13px;margin:14px 0"></p><div id="perk-list"></div><p class="collection-note">You earn 1 RP for every rebirth. Perks are permanent.</p>';
+perkPanel.innerHTML='<div class="panel-header"><h2><img class="rp-icon" src="rp.png" alt="" draggable="false" onerror="this.remove()"> REBIRTH PERKS</h2><button id="close-perks" type="button" aria-label="Close perks">X</button></div><p id="perk-rp" style="font-size:13px;margin:14px 0"></p><div id="perk-list"></div><p class="collection-note">You earn 1 RP for every rebirth. Perks are permanent.</p>';
 document.body.append(perkPanel);
 const perkBtn=document.createElement("button");perkBtn.id="perk-btn";perkBtn.type="button";document.body.append(perkBtn);
-function updatePerkBtn(){perkBtn.textContent=`PERKS · ${bu.rp} RP`}
+perkBtn.innerHTML='<img src="rp.png" alt="" draggable="false"><span></span>';
+perkBtn.querySelector("img").addEventListener("error",e=>e.target.remove());
+function updatePerkBtn(){perkBtn.querySelector("span").textContent=`PERKS · ${bu.rp} RP`}
 function renderPerks(){
   $("perk-rp").textContent=`REBIRTH POINTS: ${bu.rp}`;
   const list=$("perk-list");list.replaceChildren();
