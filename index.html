@@ -466,6 +466,27 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #perk-btn{display:flex;align-items:center;justify-content:center;gap:8px}
 #perk-btn img{height:26px;width:auto;max-width:34px;object-fit:contain;display:block;pointer-events:none}
 .rp-icon{height:26px;width:auto;vertical-align:middle;margin-right:6px}
+
+/* V7.5 — asset-safe inventory, cleaner rain motion, and reliable egg reveal */
+.max-image-fallback{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:1;background:linear-gradient(145deg,#071a35,#087dbb 52%,#030817);color:#fff;text-align:center;font:900 clamp(13px,2vw,25px)/1.1 Arial,sans-serif;letter-spacing:.06em;text-shadow:0 0 16px #8deaff;padding:8px}
+.max-image-fallback small{display:block;margin-top:8px;font-size:.42em;letter-spacing:.16em}
+#collection-grid .collection-picture img{object-fit:contain!important;background:transparent}
+#collection-grid .collection-picture .max-image-fallback{position:absolute;inset:0}
+.rain-max{width:clamp(52px,6vw,76px);height:clamp(52px,6vw,76px);object-fit:contain;border:2px solid #fff;outline:2px solid #111;border-radius:10px;background:#071a35;box-shadow:0 0 0 4px #9cecff55,0 8px 24px #0004;will-change:transform;animation:rainFall var(--rain-duration,4.2s) cubic-bezier(.2,.65,.35,1) forwards!important}
+@keyframes rainFall{0%{transform:translate3d(0,-5vh,0) rotate(var(--rain-rotation,-12deg)) scale(.72);opacity:0}8%{opacity:1}45%{transform:translate3d(var(--rain-drift,24px),48vh,0) rotate(calc(var(--rain-rotation,-12deg) + 150deg)) scale(1)}100%{transform:translate3d(calc(var(--rain-drift,24px) * -0.5),115vh,0) rotate(calc(var(--rain-rotation,-12deg) + 330deg)) scale(.88);opacity:.92}}
+.rain-max:active{filter:brightness(1.5)}
+.rain-max.popped{outline-color:#ffe58c;box-shadow:0 0 0 8px #ffe58c88,0 0 35px #ffd338}
+#hatch-shell-pieces{z-index:6}
+.hatch-shell-piece{background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 8px 12px #0002);backface-visibility:hidden}
+#hatch-stage.hatching #hatch-shell-pieces.breaking .hatch-shell-piece{animation:shellTearAway 1.25s cubic-bezier(.12,.72,.18,1) forwards}
+#hatch-stage.hatching #hatch-egg,#hatch-stage.hatching #hatch-fallback{will-change:transform,opacity,filter}
+#hatch-stage.revealed #hatch-result{transform-origin:50% 55%}
+#hatch-result img{object-fit:contain;max-width:100%;max-height:100%}
+#hatch-stage.revealed #hatch-glow{animation:hatchCorePulse 2.4s ease-in-out infinite}
+#hatch-title{animation:hatchTitleIn .65s cubic-bezier(.2,.8,.2,1) both}
+#hatch-detail{animation:hatchTitleIn .7s .12s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hatchTitleIn{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.rain-max{animation:none!important;top:10px!important}#hatch-title,#hatch-detail{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1261,7 +1282,16 @@ function renderEggOffer(){
   $("egg-time-fill").style.width=`${100*remaining/EGG_LIFETIME}%`;
 }
 function updateCollectionButton(){const b=$("collection-button");b.textContent=`INVENTORY (${state.inventory.length})`;b.title=b.textContent}
-function collectibleImage(id){const img=new Image();img.alt=`MAX ${id}`;img.draggable=false;img.addEventListener("error",()=>{const label=document.createElement("span");label.textContent="IMAGE UNAVAILABLE";img.replaceWith(label)},{once:true});img.src=`max${id}.png`;return img}
+function maxFallbackData(id){
+  const special=id===14,title=special?"MOON BLUE":`MAX ${id}`,sub=special?"1 IN 134,000":"COLLECTIBLE";
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${special?"#071a35":"#f4f4f4"}"/><stop offset=".52" stop-color="${special?"#087dbb":"#777"}"/><stop offset="1" stop-color="${special?"#030817":"#222"}"/></linearGradient><radialGradient id="gl"><stop stop-color="${special?"#baf5ff":"#fff"}" stop-opacity=".9"/><stop offset="1" stop-color="${special?"#168cff":"#888"}" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" fill="url(#g)"/><circle cx="256" cy="230" r="210" fill="url(#gl)"/><path d="M20 80L492 430M-20 330L350 -20M130 540L540 130" stroke="#fff" stroke-opacity=".28" stroke-width="5"/><rect x="24" y="24" width="464" height="464" rx="18" fill="none" stroke="${special?"#9cecff":"#fff"}" stroke-width="8"/><text x="256" y="245" fill="#fff" font-family="Arial,sans-serif" font-size="${special?52:100}" font-weight="900" text-anchor="middle">${title}</text><text x="256" y="310" fill="#fff" font-family="Arial,sans-serif" font-size="25" letter-spacing="5" text-anchor="middle">${sub}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function setMaxImageSource(img,id){
+  img.addEventListener("error",()=>{if(img.dataset.fallbackApplied==="1")return;img.dataset.fallbackApplied="1";img.src=maxFallbackData(id)},{once:true});
+  img.src=maxAsset(id);return img;
+}
+function collectibleImage(id){const img=new Image();img.alt=`MAX ${id}`;img.draggable=false;img.loading="eager";img.decoding="async";return setMaxImageSource(img,id)}
 const inventoryContextMenu=$("inventory-context-menu");
 let contextItemUid=null;
 function closeInventoryMenu(){inventoryContextMenu.hidden=true;contextItemUid=null}
@@ -1349,6 +1379,8 @@ function buildEggShellPieces(){
   const layer=$("hatch-shell-pieces");
   layer.classList.remove("breaking");
   layer.replaceChildren();
+  const egg=$("hatch-egg");
+  const shellImage=egg.complete&&egg.naturalWidth?`url("${egg.currentSrc||egg.src}")`:"none";
   const pieces=[
     {clip:"polygon(50% 50%, 50% 0%, 18% 8%, 4% 35%)",x:"-105px",y:"-125px",r:"-32deg"},
     {clip:"polygon(50% 50%, 50% 0%, 82% 8%, 96% 35%)",x:"105px",y:"-125px",r:"32deg"},
@@ -1364,6 +1396,8 @@ function buildEggShellPieces(){
     piece.style.setProperty("--piece-x",p.x);
     piece.style.setProperty("--piece-y",p.y);
     piece.style.setProperty("--piece-r",p.r);
+    if(shellImage!=="none"){piece.style.backgroundImage=shellImage;piece.style.backgroundSize="100% 100%"}
+    else{piece.style.backgroundImage="linear-gradient(135deg,#ff8bb8,#ffe58c 35%,#8debd2 65%,#9bbcff)"}
     layer.append(piece);
   }
 }
@@ -1417,6 +1451,8 @@ $("inventory-context-delete").addEventListener("click",()=>{const uid=contextIte
 $("inventory-context-cancel").addEventListener("click",closeInventoryMenu);
 document.addEventListener("pointerdown",e=>{if(!inventoryContextMenu.hidden&&!inventoryContextMenu.contains(e.target))closeInventoryMenu()});
 collectionPanel.addEventListener("close",closeInventoryMenu);
+$("hatch-egg").addEventListener("error",()=>{$("hatch-egg").hidden=true;$("hatch-fallback").hidden=false},{once:true});
+$("egg-ad").addEventListener("error",()=>{$("egg-ad").hidden=true;$("egg-ad-fallback").hidden=false},{once:true});
 eggBuy.addEventListener("click",buyEgg);$("collection-button").addEventListener("click",openCollection);$("close-collection").addEventListener("click",()=>collectionPanel.close());
 let hatchRewardEquipped=false;
 $("hatch-close").addEventListener("click",()=>{if(!hatching)eggPanel.close()});
@@ -1483,9 +1519,11 @@ function startRain(){
   let spawned=0;
   const iv=setInterval(()=>{
     if(spawned++>=14){clearInterval(iv);setTimeout(()=>{rainActive=false},6000);return}
-    const el=new Image();el.src=`max${currentImage||1}.png`;el.className="rain-max";el.draggable=false;
+    const rainImageId=MAX_IDS.includes(currentImage)?currentImage:1;const el=new Image();el.className="rain-max";el.alt=`MAX ${rainImageId}`;el.draggable=false;setMaxImageSource(el,rainImageId);
     el.style.left=Math.random()*Math.max(10,innerWidth-70)+"px";
-    el.style.animationDuration=(3.5+Math.random()*2)+"s";
+    el.style.setProperty("--rain-duration",(3.8+Math.random()*2.2)+"s");
+    el.style.setProperty("--rain-drift",(Math.random()*100-50)+"px");
+    el.style.setProperty("--rain-rotation",(Math.random()*34-17)+"deg");
     el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(el.dataset.hit)return;el.dataset.hit="1";const g=creditBonus(rainReward());SFX.pop();popFx(el,g);el.remove()});
     el.addEventListener("animationend",ev=>{if(ev.animationName==="rainFall")el.remove()});
     rainLayer.append(el);
