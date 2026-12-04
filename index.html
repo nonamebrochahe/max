@@ -392,39 +392,130 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #perk-btn img{height:26px;width:auto;max-width:34px;object-fit:contain;display:block;pointer-events:none}
 .rp-icon{height:26px;width:auto;vertical-align:middle;margin-right:6px}
 
-/* ===== V8 — MOON BLUE SPECIAL CARD (1 / 134,000) =====
-   maxspecialcard1.png has no colour of its own: the moon-blue look is built
-   entirely from blend layers (colour blend + sweep + aura), on the big card
-   and in the inventory. Nothing else in the game is touched. */
-#max-visual.moon-card{background:radial-gradient(circle at 50% 30%,#f2f8ff 0%,#c4dcff 52%,#86abf2 100%)}
-#max-visual.moon-card,#max-visual.moon-card.gold-hit,#max-visual.moon-card.rainbow-hit{border-color:#a9c9ff;box-shadow:0 0 0 2px #eaf3ff,0 0 0 5px #5f8ff0,0 14px 36px #4a7be86e,inset 0 0 24px #dcebff}
-#max-visual.moon-card #max-effect,#max-visual.moon-card.gold-hit #max-effect,#max-visual.moon-card.rainbow-hit #max-effect{
-  background:linear-gradient(135deg,#2a4cb4 0%,#6f9cff 22%,#d3e5ff 45%,#8db5ff 62%,#3b60c8 82%,#7aa6ff 100%);
-  background-size:260% 260%;mix-blend-mode:color;opacity:1;animation:moonDrift 8s ease-in-out infinite}
-@keyframes moonDrift{0%,100%{background-position:0% 30%}50%{background-position:100% 70%}}
-#max-visual.moon-card::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);
-  background-size:250% 100%;background-position:160% 0;mix-blend-mode:overlay;animation:moonSweep 3.8s ease-in-out infinite}
-@keyframes moonSweep{0%{background-position:160% 0}65%,100%{background-position:-60% 0}}
-#max-tilt.moon{animation:moonAura 3.4s ease-in-out infinite}
-@keyframes moonAura{
-  0%,100%{filter:drop-shadow(0 0 10px rgba(120,170,255,.5)) drop-shadow(0 0 26px rgba(70,110,240,.3))}
-  50%{filter:drop-shadow(0 0 18px rgba(175,208,255,.9)) drop-shadow(0 0 48px rgba(90,130,255,.55))}}
+/* ===== V8 — MOON BLUE SPECIAL CARD: seamless smooth loop =====
+   Only the MOON BLUE visual treatment is changed.
+   All game logic, inventory, save data and other effects remain intact. */
+#max-visual.moon-card{
+  background:radial-gradient(circle at 50% 30%,#f5f9ff 0%,#c9ddff 48%,#82a9f5 100%);
+  overflow:hidden;
+}
+#max-visual.moon-card,
+#max-visual.moon-card.gold-hit,
+#max-visual.moon-card.rainbow-hit{
+  border-color:#a9c9ff;
+  box-shadow:0 0 0 2px #eaf3ff,0 0 0 5px #5f8ff0,
+    0 14px 36px #4a7be86e,inset 0 0 30px #dcebff;
+}
+#max-visual.moon-card #max-effect,
+#max-visual.moon-card.gold-hit #max-effect,
+#max-visual.moon-card.rainbow-hit #max-effect{
+  background:linear-gradient(135deg,
+    #294bb5 0%,#5686ed 18%,#a9caff 34%,#edf6ff 50%,
+    #9abfff 66%,#426bd0 82%,#294bb5 100%);
+  background-size:220% 220%;
+  background-position:0% 30%;
+  mix-blend-mode:color;
+  opacity:1;
+  animation:moonColourLoop 14s ease-in-out infinite;
+  will-change:background-position;
+}
+/* Identical first and last frames prevent a visible reset at the loop seam. */
+@keyframes moonColourLoop{
+  0%,100%{background-position:0% 30%}
+  50%{background-position:100% 70%}
+}
+#max-visual.moon-card::after{
+  content:"";
+  position:absolute;
+  inset:-35% -60%;
+  z-index:2;
+  pointer-events:none;
+  background:linear-gradient(110deg,
+    transparent 38%,
+    rgba(255,255,255,0) 43%,
+    rgba(255,255,255,.16) 47%,
+    rgba(255,255,255,.78) 50%,
+    rgba(220,238,255,.25) 53%,
+    rgba(255,255,255,0) 58%,
+    transparent 63%);
+  background-size:100% 100%;
+  background-position:0 0;
+  mix-blend-mode:screen;
+  opacity:.72;
+  transform:translateX(-28%);
+  animation:moonShineLoop 7.5s cubic-bezier(.45,0,.55,1) infinite;
+  will-change:transform,opacity;
+}
+@keyframes moonShineLoop{
+  0%,100%{transform:translateX(-28%);opacity:.32}
+  50%{transform:translateX(28%);opacity:.88}
+}
+#max-tilt.moon{
+  animation:moonAuraLoop 5.8s ease-in-out infinite;
+  will-change:filter;
+}
+@keyframes moonAuraLoop{
+  0%,100%{
+    filter:drop-shadow(0 0 11px rgba(120,170,255,.48))
+      drop-shadow(0 0 25px rgba(70,110,240,.26));
+  }
+  50%{
+    filter:drop-shadow(0 0 20px rgba(190,220,255,.9))
+      drop-shadow(0 0 46px rgba(90,130,255,.52));
+  }
+}
 #max.moon-arrive{animation:moonArrive 1.1s cubic-bezier(.2,.9,.25,1.15) both}
 @keyframes moonArrive{
   0%{transform:scale(.25) rotate(-14deg);opacity:0;filter:brightness(3) blur(10px)}
   35%{transform:scale(1.2) rotate(5deg);opacity:1;filter:brightness(1.9) blur(0)}
   60%{transform:scale(.93) rotate(-2deg);filter:brightness(1.25)}
   80%{transform:scale(1.04) rotate(.6deg);filter:brightness(1.05)}
-  100%{transform:scale(1) rotate(0);opacity:1;filter:brightness(1)}}
-/* Inventory: full-size (fill, not cover/contain) and fully moon-blue. */
-#collection-grid .collection-picture.moon{background:radial-gradient(circle at 50% 30%,#f2f8ff 0%,#c4dcff 52%,#86abf2 100%);isolation:isolate}
-#collection-grid .collection-picture.moon img{object-fit:fill;background:transparent}
-#collection-grid .moon-fx{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:color;
-  background:linear-gradient(135deg,#2a4cb4 0%,#6f9cff 22%,#d3e5ff 45%,#8db5ff 62%,#3b60c8 82%,#7aa6ff 100%);
-  background-size:260% 260%;animation:moonDrift 8s ease-in-out infinite}
+  100%{transform:scale(1) rotate(0);opacity:1;filter:brightness(1)}
+}
+/* Inventory: same blue colour cycle and a subtle independent shimmer. */
+#collection-grid .collection-picture.moon{
+  background:radial-gradient(circle at 50% 30%,#f5f9ff 0%,#c9ddff 48%,#82a9f5 100%);
+  isolation:isolate;
+  overflow:hidden;
+}
+#collection-grid .collection-picture.moon img{
+  object-fit:fill;
+  background:transparent;
+}
+#collection-grid .moon-fx{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  mix-blend-mode:color;
+  background:linear-gradient(135deg,
+    #294bb5 0%,#5686ed 18%,#a9caff 34%,#edf6ff 50%,
+    #9abfff 66%,#426bd0 82%,#294bb5 100%);
+  background-size:220% 220%;
+  animation:moonColourLoop 14s ease-in-out infinite;
+  will-change:background-position;
+}
+#collection-grid .moon-fx::after{
+  content:"";
+  position:absolute;
+  inset:-35% -60%;
+  background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.12) 45%,
+    rgba(255,255,255,.72) 50%,rgba(220,238,255,.16) 55%,transparent 63%);
+  opacity:.7;
+  transform:translateX(-28%);
+  animation:moonShineLoop 7.5s cubic-bezier(.45,0,.55,1) infinite;
+  will-change:transform,opacity;
+}
 #collection-grid .collection-card.moon-item{border-color:#6f9cff}
-@media(prefers-reduced-motion:reduce){#max-tilt.moon,#max.moon-arrive,#max-visual.moon-card::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){
+  #max-tilt.moon,#max.moon-arrive,
+  #max-visual.moon-card::after,
+  #max-visual.moon-card #max-effect,
+  #collection-grid .moon-fx,
+  #collection-grid .moon-fx::after{
+    animation:none!important;
+  }
+}
 </style>
 </head>
 <body>
