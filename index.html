@@ -90,6 +90,81 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #max-visual.gold-hit{border-color:#e2ac20;box-shadow:0 0 14px #ffd33888}
 #max-visual.rainbow-hit{border-color:#af65ff;box-shadow:0 0 15px #a05aff80}
 @keyframes rainbowHit{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+/* MAX SPECIAL CARD 1 — MOON BLUE: ultra-rare dark holographic finish. */
+#max-visual.moon-hit{
+  border-color:#70dfff;
+  background:#020914;
+  box-shadow:
+    0 0 0 2px #b9f4ff,
+    0 0 0 5px #176caa,
+    0 0 22px #36cfff,
+    0 0 58px #167debbb,
+    0 0 105px #0a4d9a88,
+    inset 0 0 24px #62dfff55;
+}
+#max-visual.moon-hit #max{
+  filter:brightness(.43) contrast(1.28) saturate(.82) sepia(.12) hue-rotate(158deg);
+  transition:filter .35s ease;
+}
+#max-visual.moon-hit #max-effect{
+  opacity:1;
+  mix-blend-mode:screen;
+  background:
+    radial-gradient(ellipse at 18% 18%,#d9fbffbb 0%,transparent 22%),
+    radial-gradient(ellipse at 82% 78%,#168dff99 0%,transparent 34%),
+    linear-gradient(128deg,transparent 8%,#43d9ff22 22%,#c7f7ff9c 32%,#1269c966 42%,transparent 57%,#79eaff55 72%,transparent 88%),
+    repeating-linear-gradient(118deg,transparent 0 17px,#8beaff20 18px 19px,transparent 20px 37px),
+    linear-gradient(145deg,#03101f33,#0c5a9b77 48%,#02081755);
+  background-size:180% 180%,160% 160%,240% 240%,100% 100%,100% 100%;
+  animation:moonBlueFlow 4.8s ease-in-out infinite,moonBlueSweep 3.2s linear infinite;
+}
+#max-visual.moon-hit #card-shine{
+  opacity:.72;
+  mix-blend-mode:screen;
+  background:
+    radial-gradient(ellipse at var(--mx,50%) var(--my,50%),#efffff 0%,#72dcff77 14%,transparent 58%),
+    linear-gradient(115deg,transparent 25%,#c7f7ff66 48%,transparent 65%);
+  animation:moonBlueShine 3.6s ease-in-out infinite;
+}
+#max-tilt.tracking #max-visual.moon-hit #card-shine{opacity:1}
+#max-visual.moon-hit::after{
+  content:"";position:absolute;inset:-3px;z-index:3;pointer-events:none;
+  background:linear-gradient(112deg,transparent 15%,#b8f4ff00 35%,#c8f8ff99 48%,#3bbdff00 62%,transparent 82%);
+  background-size:220% 100%;mix-blend-mode:screen;
+  animation:moonBlueEdge 3.8s linear infinite;
+}
+#max-visual.moon-hit{isolation:isolate}
+#max-visual.moon-hit #max-effect::before,
+#max-visual.moon-hit #max-effect::after{
+  content:"";position:absolute;inset:-20%;pointer-events:none;
+  background-image:
+    radial-gradient(2px 2px at 12% 24%,#fff 98%,transparent),
+    radial-gradient(1px 1px at 28% 72%,#9deeff 98%,transparent),
+    radial-gradient(2px 2px at 46% 16%,#fff 98%,transparent),
+    radial-gradient(1px 1px at 68% 58%,#d7faff 98%,transparent),
+    radial-gradient(2px 2px at 84% 31%,#8be4ff 98%,transparent),
+    radial-gradient(1px 1px at 92% 82%,#fff 98%,transparent);
+  background-size:100% 100%;opacity:.9;
+  animation:moonBlueStars 7s ease-in-out infinite alternate;
+}
+#max-visual.moon-hit #max-effect::after{
+  opacity:.45;filter:blur(2px);transform:scale(1.15);
+  animation-duration:4.2s;animation-direction:alternate-reverse;
+}
+@keyframes moonBlueFlow{
+  0%,100%{background-position:0% 20%,100% 80%,0% 50%,0 0,0 0;filter:hue-rotate(-8deg) brightness(.9)}
+  50%{background-position:100% 80%,0% 20%,100% 50%,0 0,0 0;filter:hue-rotate(10deg) brightness(1.3)}
+}
+@keyframes moonBlueSweep{from{background-position:0 0,0 0,180% 0,0 0,0 0}to{background-position:0 0,0 0,-60% 0,0 0,0 0}}
+@keyframes moonBlueShine{0%,100%{filter:brightness(.85);transform:translateX(-3%)}50%{filter:brightness(1.5);transform:translateX(3%)}}
+@keyframes moonBlueEdge{from{background-position:180% 0}to{background-position:-80% 0}}
+@keyframes moonBlueStars{0%{opacity:.25;transform:translateY(2%) scale(.96)}100%{opacity:.95;transform:translateY(-2%) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){
+  #max-visual.moon-hit #max-effect,#max-visual.moon-hit #card-shine,
+  #max-visual.moon-hit::after,#max-visual.moon-hit #max-effect::before,
+  #max-visual.moon-hit #max-effect::after{animation:none!important}
+}
+
 /* V5.6: independent 3D hover layer, bounce remains on the inner card. */
 #max-button{perspective:900px;touch-action:manipulation}
 #max-tilt{position:relative;display:block;width:100%;height:100%;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform 420ms cubic-bezier(.2,.8,.2,1);will-change:transform;pointer-events:none}
@@ -474,10 +549,11 @@ const OLD_STORAGE_KEY = "max_click_simulator_count";
 const SOUND_STORAGE_KEY = "max_click_simulator_sound";
 const MUSIC_VOLUME_STORAGE_KEY = "max_click_simulator_music_volume";
 const SFX_VOLUME_STORAGE_KEY = "max_click_simulator_sfx_volume";
-const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
+const TOTAL_IMAGES = 14, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
 const COMMON_IMAGES = [1,2,3];
-const MAX_IDS = Array.from({length:13},(_,i)=>i+1);
+const MAX_IDS = Array.from({length:14},(_,i)=>i+1);
 const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks.
+const MOON_SPECIAL_CHANCE = 1 / 134000; // MAX SPECIAL CARD 1: exactly 1 in 134,000 manual clicks.
 const LEGENDARY_MUTATION_CHANCE = 0.01; // 1% of mutation drops are MAX10.
 const EGG_CHANCE=.008, EGG_LIFETIME=30000, EGG_PITY=400, EGG_MIN_CLICKS=150, EGG_PRICE=100000;
 const EGG_DELAY_MIN=300000, EGG_DELAY_MAX=600000;
@@ -496,9 +572,11 @@ const MAX_META={
   10:{rarity:"LEGENDARY",multiplier:3,sellValue:300},
   11:{rarity:"RARE",multiplier:1.5,sellValue:1500},
   12:{rarity:"EPIC",multiplier:2,sellValue:5000},
-  13:{rarity:"LEGENDARY",multiplier:3,sellValue:15000}
+  13:{rarity:"LEGENDARY",multiplier:3,sellValue:15000},
+  14:{rarity:"MYTHIC · 1 IN 134K",multiplier:5,sellValue:134000}
 };
 function getMaxMeta(id){return MAX_META[id]||{rarity:"COMMON",multiplier:1,sellValue:25}}
+function isEggMax(id){return EGG_MAXES.some(item=>item.id===id)}
 const EGG_MAXES=[{id:11,weight:60},{id:12,weight:30},{id:13,weight:10}];
 const LIMIT = Number.MAX_SAFE_INTEGER;
 // REBIRTH INTEGRATION: keep all auto-clicker code, levels and historical progress.
@@ -541,7 +619,7 @@ function loadGame(raw){
   const storedPower=asInt(s.clickPower,1);
   const clickLevel=asInt(s.clickLevel,asInt(s.mousePowerLevel,Math.max(0,storedPower-1)));
   const inventory=sanitizeInventory(s.inventory,s.eggCollection,s.equippedImage);
-  const eggCollection=Array.isArray(s.eggCollection)?s.eggCollection.map(Number).filter(id=>EGG_MAXES.some(item=>item.id===id)):inventory.filter(item=>item.id>=11).map(item=>item.id);
+  const eggCollection=Array.isArray(s.eggCollection)?s.eggCollection.map(Number).filter(id=>EGG_MAXES.some(item=>item.id===id)):inventory.filter(item=>EGG_MAXES.some(egg=>egg.id===item.id)).map(item=>item.id);
   const nextInventoryUid=Math.max(asInt(s.nextInventoryUid,1),inventory.reduce((max,item)=>Math.max(max,item.uid+1),1));
   return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[],eggCollection,inventory,nextInventoryUid,equippedUid:asInt(s.equippedUid),eggOfferUntil:Math.min(Date.now()+EGG_LIFETIME,asInt(s.eggOfferUntil)),eggMisses:Math.min(EGG_PITY,asInt(s.eggMisses)),starterChosen:s.starterChosen===true,equippedImage:asInt(s.equippedImage),autoBuy:s.autoBuy===true};
 }
@@ -583,6 +661,7 @@ function paintHit(){
   const hit=state.nextHit;
   frame.classList.toggle("gold-hit",hit==="gold");
   frame.classList.toggle("rainbow-hit",hit==="rainbow");
+  frame.classList.toggle("moon-hit",currentImage===14);
   const tag=$("rarity-tag");
   tag.hidden=true;
   tag.textContent="";
@@ -653,7 +732,8 @@ function autoRewards(clicks,room){
   return Number(finalReward>room?room:finalReward);
 }
 let currentImage=0;
-const preloadedImages=Array.from({length:TOTAL_IMAGES+EGG_MAXES.length},(_,i)=>{const img=new Image();img.src=`max${i+1}.png`;return img});
+function maxAsset(id){return id===14?"maxspecialcard1.png":`max${id}.png`}
+const preloadedImages=Array.from({length:TOTAL_IMAGES+EGG_MAXES.length},(_,i)=>{const img=new Image();img.src=maxAsset(i+1);return img});
 function availableImages(){return [...new Set(state.inventory.map(item=>item.id))]}
 function addInventoryItem(id){
   if(!MAX_IDS.includes(id))return null;
@@ -661,13 +741,13 @@ function addInventoryItem(id){
   while(state.inventory.some(item=>item.uid===uid))uid++;
   state.nextInventoryUid=uid+1;
   const item={uid,id};state.inventory.push(item);
-  if(id>=11)state.eggCollection.push(id);
+  if(isEggMax(id))state.eggCollection.push(id);
   return item;
 }
 function equipInventoryItem(uid,persist=false){
   const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return false;
   state.equippedUid=item.uid;state.equippedImage=item.id;currentImage=item.id;
-  maxImage.src=`max${item.id}.png`;frame.classList.remove("bounce");paintHit();
+  maxImage.src=maxAsset(item.id);frame.classList.remove("bounce");paintHit();
   if(persist)saveGame();
   return true;
 }
@@ -693,6 +773,16 @@ function rollMutationMax(){
   let r=Math.random()*entries.reduce((sum,[,w])=>sum+w,0);
   for(const [id,w] of entries){r-=w;if(r<0)return Number(id)}
   return 1;
+}
+function maybeFindMoonSpecial(){
+  if(Math.random()>=MOON_SPECIAL_CHANCE)return false;
+  const item=addInventoryItem(14);if(!item)return false;
+  equipInventoryItem(item.uid,false);saveGame();
+  restartAnimation(maxImage,"mutation-pop");
+  playRareCue("rainbow");
+  notify("IMPOSSIBLE FIND · 1 IN 134,000","MOON BLUE MAX SPECIAL CARD 1 DISCOVERED!");
+  if(collectionPanel.open)renderCollection();
+  return true;
 }
 function maybeMutateMax(){
   if(Math.random()>=MUTATION_CHANCE)return false;
@@ -854,7 +944,7 @@ const ACHIEVEMENTS=[
 ["power_v10","MAX FORCE","Purchase Click Power V10.",s=>s.clickLevel>=10,100],
 ["power_v50","UNLIMITED POWER","Purchase Click Power V50.",s=>s.clickLevel>=50,500],
 ["power_v100","MAXIMUM IMPACT","Purchase Click Power V100.",s=>s.clickLevel>=100,1500],
-["egg_first","EGG HUNTER","Hatch your first Rainbow Egg.",s=>s.inventory.some(i=>i.id>=11),500],
+["egg_first","EGG HUNTER","Hatch your first Rainbow Egg.",s=>s.inventory.some(i=>isEggMax(i.id)),500],
 ["collector_5","COLLECTOR","Own 5 MAX in your inventory.",s=>s.inventory.length>=5,250],
 ["collector_10","MAX MUSEUM","Own 10 MAX in your inventory.",s=>s.inventory.length>=10,1000],
 ["legend_found","LEGENDARY FIND","Own a Legendary MAX.",s=>s.inventory.some(i=>getMaxMeta(i.id).rarity==="LEGENDARY"),2000],
@@ -1084,7 +1174,7 @@ function clickMax(){
   clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`+(frenzyActive()?" · FRENZY x2":"");comboDisplay.classList.toggle("visible",combo>=3);
   comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);
   creditManualHit();
-  if(maybeMutateMax())playRareCue("rainbow");
+  if(!maybeFindMoonSpecial()&&maybeMutateMax())playRareCue("rainbow");
   animateHit();
 }
 maxButton.addEventListener("pointerdown",e=>{if(e.button===0||e.pointerType!=="mouse"){if(e.pointerType==="mouse"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur()}clickMax()}});maxButton.addEventListener("click",e=>{if(e.detail===0)clickMax()});maxImage.addEventListener("dragstart",e=>e.preventDefault());
@@ -1169,7 +1259,7 @@ function closeInventoryMenu(){inventoryContextMenu.hidden=true;contextItemUid=nu
 function openInventoryMenu(uid,x,y){
   const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;
   contextItemUid=uid;const meta=getMaxMeta(item.id);
-  $("inventory-context-title").textContent=`MAX ${item.id} · ${meta.rarity}`;
+  $("inventory-context-title").textContent=`${item.id===14?"MOON BLUE SPECIAL CARD 1":`MAX ${item.id}`} · ${meta.rarity}`;
   $("inventory-context-sell").textContent=`SELL ONE · +${meta.sellValue.toLocaleString("en-US")} MAX`;
   inventoryContextMenu.hidden=false;
   const rect=inventoryContextMenu.getBoundingClientRect();
@@ -1190,7 +1280,7 @@ function removeInventoryItem(uid,mode){
   const item=state.inventory[index];
   const wasEquipped=state.equippedUid===uid;
   state.inventory.splice(index,1); // Remove only the selected UID.
-  if(item.id>=11){
+  if(isEggMax(item.id)){
     const eggIndex=state.eggCollection.indexOf(item.id);
     if(eggIndex>=0)state.eggCollection.splice(eggIndex,1); // Remove one matching copy only.
   }
@@ -1222,7 +1312,7 @@ function renderCollection(){
     const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"");
     button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${equipped?", equipped":""}. Right-click for actions.`);
     const picture=document.createElement("span");picture.className="collection-picture";picture.append(collectibleImage(item.id));
-    const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=String(meta.rarity);picture.append(rarity);
+    const rarity=document.createElement("span");rarity.className="collection-rarity-chip"+(item.id===14?" moon-special-chip":"");rarity.textContent=String(meta.rarity);picture.append(rarity);
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
     button.addEventListener("click",()=>{
