@@ -377,6 +377,13 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #rebirth-flash{position:fixed;inset:0;background:#fff;z-index:2000;pointer-events:none;opacity:0}
 @media(max-width:760px){#rebirth-btn{left:14px;top:auto;bottom:76px;width:160px;font-size:10px;padding:6px}}
 @media(prefers-reduced-motion:reduce){#rebirth-btn:not(:disabled){animation:none}}
+#perk-btn{position:fixed;left:22px;top:240px;width:210px;padding:8px;border:3px solid #000;background:#fff;color:#111;font:inherit;font-size:12px;z-index:9}
+#perk-btn:hover{background:#111;color:#fff}
+.perk-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid #111;padding:10px;margin-bottom:8px}
+.perk-info{min-width:0;font-size:12px;line-height:1.4}.perk-info b{display:block;font-weight:normal;font-size:14px}.perk-info small{color:#555}
+.perk-row button{font:inherit;font-size:12px;padding:8px;border:2px solid #111;background:#fff;color:#111;min-width:92px}
+.perk-row button:not(:disabled):hover{background:#111;color:#fff}.perk-row button:disabled{opacity:.5;cursor:default}
+@media(max-width:760px){#perk-btn{left:14px;top:auto;bottom:124px;width:160px;font-size:10px;padding:6px}}
 </style>
 </head>
 <body>
@@ -464,7 +471,7 @@ const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks
 const LEGENDARY_MUTATION_CHANCE = 0.01; // 1% of mutation drops are MAX10.
 const EGG_CHANCE=.008, EGG_LIFETIME=30000, EGG_PITY=400, EGG_MIN_CLICKS=150, EGG_PRICE=100000;
 const EGG_DELAY_MIN=300000, EGG_DELAY_MAX=600000;
-function eggPrice(){return EGG_PRICE}
+function eggPrice(){return Math.round(EGG_PRICE*(1-.1*perk("egg")))}
 function eggDelay(){return EGG_DELAY_MIN+Math.floor(Math.random()*(EGG_DELAY_MAX-EGG_DELAY_MIN+1))}
 // MAX1-MAX9 are Common. MAX10 is Legendary.
 // MAX11-MAX13 come from the Rainbow Egg, but their rarities use only the
@@ -991,13 +998,13 @@ function creditManualHit(){
 }
 function clickMax(){
   const now=performance.now();
-  if(panel.open||collectionPanel.open||eggPanel.open||now-lastTrigger<15||state.balance>=LIMIT)return;
+  if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open||now-lastTrigger<15||state.balance>=LIMIT)return;
   lastTrigger=now;collectAuto();
   const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;
   combo=within?combo+1:1;
   soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);
   lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);
-  if(combo>=25&&!frenzyActive()){frenzyUntil=now+10000;notify("FRENZY!","10 SEC · x2 MAX");playRareCue("gold")}
+  if(combo>=25&&!frenzyActive()){frenzyUntil=now+10000+2000*perk("frenzy");notify("FRENZY!","10 SEC · x2 MAX");playRareCue("gold")}
   clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`+(frenzyActive()?" · FRENZY x2":"");comboDisplay.classList.toggle("visible",combo>=3);
   comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);
   creditManualHit();
@@ -1302,7 +1309,7 @@ function startRain(){
     rainLayer.append(el);
   },500);
 }
-(function scheduleRain(){setTimeout(()=>{startRain();scheduleRain()},60000+Math.random()*60000)})();
+(function scheduleRain(){setTimeout(()=>{startRain();scheduleRain()},(60000+Math.random()*60000)*Math.pow(.9,perk("rain")))})();
 // Secret code: ↑↑↓↓←→←→ B A  (one-time +1000 MAX)
 const KONAMI=["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];let kPos=0;
 document.addEventListener("keydown",e=>{
@@ -1327,7 +1334,7 @@ maxButton.addEventListener("pointerdown",e=>{
 const _creditManualHit=creditManualHit;
 creditManualHit=function(){
   _creditManualHit();
-  if(Math.random()<.005){const g=creditBonus(Math.max(50,(state.lastReward||1)*10));bu.lucky++;saveBU();notify("LUCKY CLICK!",`+${g} MAX`);playRareCue("gold")}
+  if(Math.random()<.005+.0025*perk("lucky")){const g=creditBonus(Math.max(50,(state.lastReward||1)*10));bu.lucky++;saveBU();notify("LUCKY CLICK!",`+${g} MAX`);playRareCue("gold")}
 };
 // Daily reward with streak (max 7 days)
 {
@@ -1425,9 +1432,9 @@ function doRebirth(){
   collectAuto(Date.now(),true);
   const cost=rebirthCost();
   if(bu.rebirths>=REBIRTH_MAX||state.balance<cost)return;
-  const next=bu.rebirths+1,start=100*next;
+  const next=bu.rebirths+1,start=(100+100*perk("start"))*next;
   if(!confirm(`REBIRTH ${next}?\n\nYou LOSE: all MAX and Click Power upgrades.\nYou KEEP: inventory, achievements, stats.\nYou GET: permanent x${(1+.5*next).toFixed(1)} MAX per click + ${fmt(start)} starting MAX.`))return;
-  bu.rebirths=next;saveBU();
+  bu.rebirths=next;bu.rp=(bu.rp|0)+1;saveBU();
   state.balance=start;state.total=plus(state.total,start);
   state.clickLevel=0;state.clickOffer=0;state.eggOfferUntil=0;state.eggMisses=0;
   combo=0;comboDisplay.classList.remove("visible");frenzyUntil=0;
@@ -1447,6 +1454,47 @@ updateUI=function(){
   updateRebirth();
 };
 setInterval(updateRebirth,400);updateUI();
+// ===== BIG UPDATE 5: REBIRTH PERKS (spend 1 RP per rebirth) =====
+if(!bu.perks||typeof bu.perks!=="object")bu.perks={};
+if(!Number.isFinite(bu.rp))bu.rp=0;
+function perk(id){return (bu&&bu.perks&&bu.perks[id])|0}
+const PERKS=[
+ {id:"lucky",name:"LUCKY CHARM",max:10,desc:"+0.25% Lucky Click chance per level"},
+ {id:"rain",name:"RAIN MAKER",max:5,desc:"MAX RAIN comes 10% more often per level"},
+ {id:"frenzy",name:"FRENZY EXTENDER",max:5,desc:"+2 seconds of FRENZY per level"},
+ {id:"egg",name:"EGG DISCOUNT",max:5,desc:"Rainbow Egg costs 10% less per level"},
+ {id:"start",name:"HEAD START",max:5,desc:"+100 starting MAX per rebirth level, per level"}
+];
+const perkPanel=document.createElement("dialog");perkPanel.id="perk-panel";perkPanel.className="egg-dialog";
+perkPanel.innerHTML='<div class="panel-header"><h2>REBIRTH PERKS</h2><button id="close-perks" type="button" aria-label="Close perks">X</button></div><p id="perk-rp" style="font-size:13px;margin:14px 0"></p><div id="perk-list"></div><p class="collection-note">You earn 1 RP for every rebirth. Perks are permanent.</p>';
+document.body.append(perkPanel);
+const perkBtn=document.createElement("button");perkBtn.id="perk-btn";perkBtn.type="button";document.body.append(perkBtn);
+function updatePerkBtn(){perkBtn.textContent=`PERKS · ${bu.rp} RP`}
+function renderPerks(){
+  $("perk-rp").textContent=`REBIRTH POINTS: ${bu.rp}`;
+  const list=$("perk-list");list.replaceChildren();
+  for(const k of PERKS){
+    const lvl=perk(k.id),cost=lvl+1,done=lvl>=k.max;
+    const row=document.createElement("div");row.className="perk-row";
+    row.innerHTML=`<div class="perk-info"><b></b><small></small><div></div></div><button type="button"></button>`;
+    row.querySelector("b").textContent=k.name;row.querySelector("small").textContent=k.desc;
+    row.querySelector(".perk-info div").textContent=`LEVEL ${lvl} / ${k.max}`;
+    const btn=row.querySelector("button");btn.textContent=done?"MAXED":`BUY · ${cost} RP`;btn.disabled=done||bu.rp<cost;
+    btn.addEventListener("click",()=>{
+      if(perk(k.id)>=k.max||bu.rp<perk(k.id)+1)return;
+      bu.rp-=perk(k.id)+1;bu.perks[k.id]=perk(k.id)+1;saveBU();
+      notify("PERK UPGRADED",`${k.name} LV ${bu.perks[k.id]}`);renderPerks();updatePerkBtn();updateUI();
+    });
+    list.append(row);
+  }
+}
+perkBtn.addEventListener("click",()=>{if(panel.open||collectionPanel.open||eggPanel.open)return;renderPerks();perkPanel.showModal()});
+$("close-perks").addEventListener("click",()=>perkPanel.close());
+perkPanel.addEventListener("click",e=>{if(e.target!==perkPanel)return;const r=perkPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)perkPanel.close()});
+// Keep game hotkeys from opening other panels on top of the perks window
+document.addEventListener("keydown",e=>{if(perkPanel.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
+NOTIFY_SFX["PERK UPGRADED"]="buy";
+setInterval(updatePerkBtn,500);updatePerkBtn();
 console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 </script>
 </body>
