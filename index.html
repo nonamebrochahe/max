@@ -1561,15 +1561,54 @@ let sbSession = null;
 try { sbSession = JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null'); } catch {}
 let leaderboardMode = 'total_max';
 let leaderboardBusy = false;
-const sbHeaders = (extra={}) => ({ apikey: SB_KEY, 'Content-Type':'application/json', ...(sbSession?.access_token ? {Authorization:`Bearer ${sbSession.access_token}`} : {}), ...extra });
-async function sbRequest(path, options={}) {
-  const response = await fetch(`${SB_URL}${path}`, { ...options, headers: sbHeaders(options.headers || {}) });
+// Always identify the project and provide an Authorization bearer token.
+// Authenticated requests use the user's access token; public reads use the publishable key.
+const sbHeaders = (extra={}) => ({
+  apikey: SB_KEY,
+  Authorization: `Bearer ${sbSession?.access_token || SB_KEY}`,
+  'Content-Type':'application/json',
+  ...extra
+});
+async function sbReadResponse(response) {
   const raw = await response.text(); let data = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
   if (!response.ok) throw new Error(data?.msg || data?.message || data?.error_description || data?.error || `Supabase HTTP ${response.status}`);
   return data;
 }
-function sbSaveSession(session) { sbSession = session; try { if(session) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(session)); else localStorage.removeItem(SB_SESSION_KEY); } catch {} updateOnlineAccountUI(); }
+async function sbRefreshSession() {
+  if (!sbSession?.refresh_token) return false;
+  const response = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, {
+    method:'POST',
+    headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,'Content-Type':'application/json'},
+    body:JSON.stringify({refresh_token:sbSession.refresh_token})
+  });
+  if (!response.ok) { sbSaveSession(null); return false; }
+  const fresh = await sbReadResponse(response);
+  sbSaveSession(fresh);
+  return true;
+}
+async function sbRequest(path, options={}) {
+  const send = () => fetch(`${SB_URL}${path}`, { ...options, headers: sbHeaders(options.headers || {}) });
+  let response = await send();
+  if (response.status === 401 && sbSession?.refresh_token && !path.startsWith('/auth/v1/')) {
+    const refreshed = await sbRefreshSession();
+    if (refreshed) response = await send();
+  }
+  return sbReadResponse(response);
+}
+function sbSaveSession(session) {
+  sbSession = session;
+  try { if(session) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(session)); else localStorage.removeItem(SB_SESSION_KEY); } catch {}
+  updateOnlineAccountUI();
+}
+async function sbRestoreSession() {
+  if (!sbSession) return;
+  const expiry = Number(sbSession.expires_at || 0);
+  if (expiry && expiry * 1000 < Date.now() + 60000) {
+    const ok = await sbRefreshSession();
+    if (!ok) onlineMessage('Your session expired. Please sign in again.', true);
+  }
+}
 function sbCurrentUser() { return sbSession?.user || null; }
 function onlineUsername() { return sbCurrentUser()?.user_metadata?.username || sbCurrentUser()?.email?.split('@')[0] || 'PLAYER'; }
 function onlineMessage(message, error=false) { const el=document.getElementById('ol-message'); if(el){el.textContent=message;el.style.color=error?'#b00020':'#333';} }
@@ -1590,7 +1629,10 @@ function createLeaderboardUI() {
   #ol-tabs button[aria-pressed=true],#ol-login-form button[type=submit],#ol-submit-score{background:#111;color:#fff}
   #ol-login-form{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0;padding:10px;border:2px solid #111}
   #ol-login-form input{min-width:0;width:100%;padding:9px;border:2px solid #111;font:inherit;font-size:12px}
-  #ol-login-form button{grid-column:1/-1}
+  .ol-auth-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .ol-auth-actions button{font:inherit;font-size:11px;padding:9px 7px;border:2px solid #111;background:#fff;color:#111}
+  #ol-signup{background:#111;color:#fff}
+  #ol-login-form button{grid-column:auto}
   #ol-account-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px}
   #ol-table{width:100%;border-collapse:collapse;font-size:11px}
   #ol-table th,#ol-table td{padding:9px 6px;border-bottom:1px solid #ddd;text-align:left;overflow-wrap:anywhere}
@@ -1598,7 +1640,7 @@ function createLeaderboardUI() {
   #ol-table tr.ol-me{background:#f0f0f0;font-weight:bold}
   #ol-message{font-size:11px;min-height:18px;margin:8px 0;overflow-wrap:anywhere}
   #ol-note{font-size:10px;color:#666;line-height:1.4;margin-top:12px}
-  @media(max-width:760px){#ol-login-form{grid-template-columns:1fr}#ol-login-form button{grid-column:auto}#ol-table{font-size:9px}#ol-table th,#ol-table td{padding:7px 3px}}
+  @media(max-width:760px){#ol-login-form{grid-template-columns:1fr}.ol-auth-actions{grid-template-columns:1fr 1fr}#ol-table{font-size:9px}#ol-table th,#ol-table td{padding:7px 3px}}
   `; document.head.append(css);
   const button=document.createElement('button');button.id='leaderboard-button';button.className='control-button';button.type='button';button.textContent='LEADERBOARD';
   // Keep the leaderboard inside the existing top navigation so it never covers SOUND: ON/OFF.
@@ -1607,8 +1649,9 @@ function createLeaderboardUI() {
   const dialog=document.createElement('dialog');dialog.id='online-leaderboard';
   dialog.innerHTML=`<div class="panel-header"><h2 style="font-weight:normal;font-size:20px;margin:0">GLOBAL LEADERBOARD</h2><button id="ol-close" type="button" style="font:inherit;border:2px solid #111;background:#fff;padding:5px 10px">X</button></div>
   <div id="ol-account-row"><span id="ol-account-status">NOT SIGNED IN</span><button id="ol-logout" type="button" hidden>SIGN OUT</button></div>
-  <form id="ol-login-form"><input id="ol-username" maxlength="20" placeholder="USERNAME (SIGN UP)" autocomplete="nickname"><input id="ol-email" type="email" placeholder="EMAIL" autocomplete="email" required><input id="ol-password" type="password" placeholder="PASSWORD (min 6 chars)" minlength="6" autocomplete="current-password" required><button type="submit">SIGN UP / SIGN IN</button></form>
+  <form id="ol-login-form"><input id="ol-username" maxlength="20" placeholder="USERNAME (ONLY FOR NEW ACCOUNT)" autocomplete="nickname"><input id="ol-email" type="email" placeholder="EMAIL" autocomplete="email" required><input id="ol-password" type="password" placeholder="PASSWORD (min 6 chars)" minlength="6" autocomplete="current-password" required><div class="ol-auth-actions"><button id="ol-signup" type="button">CREATE ACCOUNT</button><button id="ol-signin" type="button">SIGN IN</button></div></form>
   <div id="ol-message" role="status">Create an account or sign in to submit your score.</div>
+  <div id="ol-my-score" style="display:none;border:2px solid #111;padding:9px;margin:8px 0;font-size:11px;line-height:1.7"></div>
   <div id="ol-tabs"><button type="button" data-mode="total_max" aria-pressed="true">ALL TIME MAX</button><button type="button" data-mode="weekly_max" aria-pressed="false">WEEKLY</button><button type="button" data-mode="rebirths" aria-pressed="false">REBIRTHS</button><button type="button" data-mode="collection_count" aria-pressed="false">COLLECTION</button></div>
   <div style="display:flex;gap:7px;margin-bottom:10px"><button id="ol-refresh" type="button">REFRESH</button><button id="ol-submit-score" type="button" disabled>SYNC MY SCORE</button></div>
   <table id="ol-table"><thead><tr><th>#</th><th>PLAYER</th><th>SCORE</th><th>REBIRTH</th></tr></thead><tbody id="ol-rows"><tr><td colspan="4">Loading…</td></tr></tbody></table>
@@ -1616,6 +1659,7 @@ function createLeaderboardUI() {
   document.body.append(dialog);
   button.addEventListener('click',async()=>{
     dialog.showModal();
+    try { await sbRestoreSession(); } catch {}
     updateOnlineAccountUI();
     // A player may sign in after already earning progress. Always publish the
     // current local snapshot when opening the board, then render fresh rows.
@@ -1628,39 +1672,98 @@ function createLeaderboardUI() {
   document.getElementById('ol-refresh').addEventListener('click',loadOnlineLeaderboard);
   document.getElementById('ol-submit-score').addEventListener('click',syncOnlineScore);
   document.getElementById('ol-logout').addEventListener('click',()=>{sbSaveSession(null);onlineMessage('Signed out.')});
-  document.getElementById('ol-login-form').addEventListener('submit',async e=>{
-    e.preventDefault(); if(leaderboardBusy)return; leaderboardBusy=true;
-    const email=document.getElementById('ol-email').value.trim(),password=document.getElementById('ol-password').value,username=document.getElementById('ol-username').value.trim();
+  const authEmail=()=>document.getElementById('ol-email').value.trim();
+  const authPassword=()=>document.getElementById('ol-password').value;
+  async function runAuth(action){
+    if(leaderboardBusy)return;
+    leaderboardBusy=true;
+    const email=authEmail(), password=authPassword();
+    const username=document.getElementById('ol-username').value.trim();
     try{
+      if(!email || !password) throw new Error('Enter your email and password.');
       let data;
-      if(username){
-        if(!/^[A-Za-z0-9_]{3,20}$/.test(username))throw new Error('Username must be 3–20 characters: letters, numbers or underscore.');
-        data=await sbRequest('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password,data:{username}})});
-        if(data?.access_token){sbSaveSession(data);onlineMessage('Account created and signed in.');}
-        else onlineMessage('Account created. Check your email to confirm, then sign in.');
+      if(action==='signup'){
+        if(!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+          throw new Error('For a new account, enter a username of 3–20 letters, numbers or underscores.');
+        }
+        data=await sbRequest('/auth/v1/signup',{
+          method:'POST',
+          headers:{Authorization:`Bearer ${SB_KEY}`},
+          body:JSON.stringify({email,password,data:{username}})
+        });
+        if(data?.access_token && data?.user){
+          sbSaveSession(data);
+          document.getElementById('ol-username').value='';
+          onlineMessage('ACCOUNT CREATED. You are signed in.');
+          try { await syncOnlineScore(); } catch {}
+        } else {
+          onlineMessage('ACCOUNT CREATED. Check your email for the confirmation link, then use SIGN IN. If confirmation is disabled, try SIGN IN now.');
+        }
       } else {
-        data=await sbRequest('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
-        sbSaveSession(data);onlineMessage('Signed in successfully.');
+        // Sign-in never attempts signup, even if the username field still contains text.
+        data=await sbRequest('/auth/v1/token?grant_type=password',{
+          method:'POST',
+          headers:{Authorization:`Bearer ${SB_KEY}`},
+          body:JSON.stringify({email,password})
+        });
+        if(!data?.access_token || !data?.user) throw new Error('Sign-in response did not include a valid session.');
+        sbSaveSession(data);
+        document.getElementById('ol-username').value='';
+        onlineMessage('SIGNED IN SUCCESSFULLY.');
+        try { await syncOnlineScore(); } catch {}
       }
-      // Immediately sync existing local progress after authentication.
-      // Without this, players who earned MAX/Rebirth before signing in would
-      // see empty or stale leaderboard values until their next save action.
-      if(sbCurrentUser()) await syncOnlineScore();
-      else await loadOnlineLeaderboard();
-    }catch(err){onlineMessage(err.message||'Authentication failed.',true)}finally{leaderboardBusy=false}
-  });
+    }catch(err){
+      onlineMessage(err.message||'Authentication failed.',true);
+    }finally{
+      leaderboardBusy=false;
+      updateOnlineAccountUI();
+    }
+  }
+  document.getElementById('ol-signup').addEventListener('click',()=>runAuth('signup'));
+  document.getElementById('ol-signin').addEventListener('click',()=>runAuth('signin'));
   updateOnlineAccountUI();
 }
 function leaderboardNumber(v){const n=Number(v||0);return Number.isFinite(n)?Math.floor(n).toLocaleString('en-US'):'0'}
 async function loadOnlineLeaderboard(){
-  const body=document.getElementById('ol-rows');if(!body)return;body.innerHTML='<tr><td colspan="4">Loading…</td></tr>';
+  const body=document.getElementById('ol-rows');
+  const mine=document.getElementById('ol-my-score');
+  if(!body)return;
+  body.innerHTML='<tr><td colspan="4">Loading…</td></tr>';
+  if(mine){mine.style.display='none';mine.textContent='';}
   try{
-    const allowed=['total_max','weekly_max','rebirths','collection_count'];if(!allowed.includes(leaderboardMode))leaderboardMode='total_max';
+    const allowed=['total_max','weekly_max','rebirths','collection_count'];
+    if(!allowed.includes(leaderboardMode))leaderboardMode='total_max';
     const rows=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count,profiles(username)&order=${leaderboardMode}.desc&limit=50`);
+    const user=sbCurrentUser();
+    let own=(rows||[]).find(r=>r.user_id===user?.id)||null;
+    // A player outside the top 50 must still see their own saved score.
+    if(user&&!own){
+      const personal=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count,profiles(username)&user_id=eq.${encodeURIComponent(user.id)}&limit=1`);
+      own=personal?.[0]||null;
+    }
     body.replaceChildren();
-    if(!rows?.length){body.innerHTML='<tr><td colspan="4">No players yet. Be the first!</td></tr>';return}
-    rows.forEach((r,i)=>{const tr=document.createElement('tr');if(sbCurrentUser()?.id===r.user_id)tr.className='ol-me';const username=r.profiles?.username||'PLAYER';const score=r[leaderboardMode];tr.innerHTML=`<td>${i+1}</td><td></td><td>${leaderboardNumber(score)}</td><td>${leaderboardNumber(r.rebirths)}</td>`;tr.children[1].textContent=username;body.append(tr)});
-  }catch(err){body.innerHTML='<tr><td colspan="4">Could not load leaderboard. Run the SQL setup first.</td></tr>';onlineMessage(err.message||'Leaderboard load failed.',true)}
+    if(!rows?.length){body.innerHTML='<tr><td colspan="4">No players yet. Be the first!</td></tr>';}
+    else{
+      rows.forEach((r,i)=>{
+        const tr=document.createElement('tr');
+        if(user?.id===r.user_id)tr.className='ol-me';
+        const username=r.profiles?.username||'PLAYER';
+        tr.innerHTML=`<td>${i+1}</td><td></td><td>${leaderboardNumber(r[leaderboardMode])}</td><td>${leaderboardNumber(r.rebirths)}</td>`;
+        tr.children[1].textContent=username;
+        body.append(tr);
+      });
+    }
+    if(mine&&user&&own){
+      mine.style.display='block';
+      mine.textContent=`YOUR SCORE | ALL-TIME MAX: ${leaderboardNumber(own.total_max)} | REBIRTH: ${leaderboardNumber(own.rebirths)} | WEEKLY: ${leaderboardNumber(own.weekly_max)}`;
+    }else if(mine&&user){
+      mine.style.display='block';
+      mine.textContent='YOUR ONLINE SCORE HAS NOT BEEN CREATED YET. Press SYNC MY SCORE.';
+    }
+  }catch(err){
+    body.innerHTML='<tr><td colspan="4">Could not load leaderboard.</td></tr>';
+    onlineMessage(err.message||'Leaderboard load failed. Check Supabase SQL and API settings.',true);
+  }
 }
 let onlineSyncTimer=null;
 function scheduleOnlineScoreSync(){if(!sbCurrentUser())return;clearTimeout(onlineSyncTimer);onlineSyncTimer=setTimeout(()=>syncOnlineScore().catch(()=>{}),1800)}
@@ -1679,7 +1782,7 @@ async function syncOnlineScore(){
         p_collection_count:Math.floor(collection)
       })
     });
-    onlineMessage(`Synced: ${leaderboardNumber(total)} MAX · ${leaderboardNumber(rebirths)} Rebirth.`);
+    onlineMessage(`SYNC SUCCESS — ${leaderboardNumber(total)} MAX · ${leaderboardNumber(rebirths)} REBIRTH.`);
     await loadOnlineLeaderboard();
   }catch(err){onlineMessage(err.message||'Score sync failed. Run the SQL setup first.',true)}
 }
@@ -1687,7 +1790,8 @@ async function syncOnlineScore(){
 const _saveGameWithOnline = saveGame;
 saveGame = function(){const result=_saveGameWithOnline();scheduleOnlineScoreSync();return result};
 createLeaderboardUI();
-console.log('ONLINE LEADERBOARD UI READY — configure Supabase SQL to enable accounts and rankings.');
+sbRestoreSession().then(()=>updateOnlineAccountUI()).catch(()=>{});
+console.log('ONLINE LEADERBOARD UI READY — separate SIGN UP / SIGN IN with refreshable Supabase sessions.');
 
 </script>
 </body>
