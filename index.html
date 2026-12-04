@@ -1581,8 +1581,7 @@ function updateOnlineAccountUI() {
 }
 function createLeaderboardUI() {
   const css=document.createElement('style'); css.textContent=`
-  #leaderboard-button{position:fixed;left:22px;top:22px;z-index:21;padding:10px 14px;border:3px solid #111;background:#fff;color:#111;font:inherit;font-size:13px;cursor:pointer}
-  #leaderboard-button:hover{background:#111;color:#fff}
+  #leaderboard-button{z-index:21}
   #online-leaderboard{width:min(650px,calc(100vw - 24px));max-height:88vh;padding:18px;border:4px solid #111;background:#fff;color:#111;font-family:inherit;overflow:auto}
   #online-leaderboard::backdrop{background:#0008}
   #ol-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
@@ -1598,9 +1597,12 @@ function createLeaderboardUI() {
   #ol-table tr.ol-me{background:#f0f0f0;font-weight:bold}
   #ol-message{font-size:11px;min-height:18px;margin:8px 0;overflow-wrap:anywhere}
   #ol-note{font-size:10px;color:#666;line-height:1.4;margin-top:12px}
-  @media(max-width:760px){#leaderboard-button{left:12px;top:58px;padding:6px 8px;font-size:9px;border-width:2px}#ol-login-form{grid-template-columns:1fr}#ol-login-form button{grid-column:auto}#ol-table{font-size:9px}#ol-table th,#ol-table td{padding:7px 3px}}
+  @media(max-width:760px){#ol-login-form{grid-template-columns:1fr}#ol-login-form button{grid-column:auto}#ol-table{font-size:9px}#ol-table th,#ol-table td{padding:7px 3px}}
   `; document.head.append(css);
-  const button=document.createElement('button');button.id='leaderboard-button';button.type='button';button.textContent='🌐 LEADERBOARD';document.body.append(button);
+  const button=document.createElement('button');button.id='leaderboard-button';button.className='control-button';button.type='button';button.textContent='LEADERBOARD';
+  // Keep the leaderboard inside the existing top navigation so it never covers SOUND: ON/OFF.
+  const topControls=document.getElementById('top-controls');
+  if(topControls)topControls.prepend(button);else document.body.append(button);
   const dialog=document.createElement('dialog');dialog.id='online-leaderboard';
   dialog.innerHTML=`<div class="panel-header"><h2 style="font-weight:normal;font-size:20px;margin:0">GLOBAL LEADERBOARD</h2><button id="ol-close" type="button" style="font:inherit;border:2px solid #111;background:#fff;padding:5px 10px">X</button></div>
   <div id="ol-account-row"><span id="ol-account-status">NOT SIGNED IN</span><button id="ol-logout" type="button" hidden>SIGN OUT</button></div>
