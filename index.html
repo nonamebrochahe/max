@@ -1491,6 +1491,7 @@ function doRebirth(){
   state.clickLevel=0;state.clickOffer=0;state.eggOfferUntil=0;state.eggMisses=0;
   combo=0;comboDisplay.classList.remove("visible");frenzyUntil=0;
   checkShopUnlocks();saveGame();updateUI();
+  if(sbCurrentUser()) syncOnlineScore();
   rbFlash.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:1100,easing:"ease-out"});
   notify("REBIRTH!",`LEVEL ${next} · x${rebirthMult().toFixed(1)} PERMANENT`);
   if([1,3,5,10].includes(next)){const g=1000*next;setTimeout(()=>{creditBonus(g);notify("REBIRTH MILESTONE",`+${fmt(g)} MAX`)},3000)}
@@ -1613,7 +1614,14 @@ function createLeaderboardUI() {
   <table id="ol-table"><thead><tr><th>#</th><th>PLAYER</th><th>SCORE</th><th>REBIRTH</th></tr></thead><tbody id="ol-rows"><tr><td colspan="4">Loading…</td></tr></tbody></table>
   <p id="ol-note">Scores are submitted from this game client. This first version is suitable for testing, but client-submitted scores are not cheat-proof. A server-verified scoring service is needed before treating rankings as competitive or prize-based.</p>`;
   document.body.append(dialog);
-  button.addEventListener('click',()=>{dialog.showModal();updateOnlineAccountUI();loadOnlineLeaderboard();});
+  button.addEventListener('click',async()=>{
+    dialog.showModal();
+    updateOnlineAccountUI();
+    // A player may sign in after already earning progress. Always publish the
+    // current local snapshot when opening the board, then render fresh rows.
+    if(sbCurrentUser()) await syncOnlineScore();
+    else await loadOnlineLeaderboard();
+  });
   document.getElementById('ol-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   document.getElementById('ol-tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b)return;leaderboardMode=b.dataset.mode;document.querySelectorAll('#ol-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));loadOnlineLeaderboard()});
@@ -1634,7 +1642,11 @@ function createLeaderboardUI() {
         data=await sbRequest('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
         sbSaveSession(data);onlineMessage('Signed in successfully.');
       }
-      await loadOnlineLeaderboard();
+      // Immediately sync existing local progress after authentication.
+      // Without this, players who earned MAX/Rebirth before signing in would
+      // see empty or stale leaderboard values until their next save action.
+      if(sbCurrentUser()) await syncOnlineScore();
+      else await loadOnlineLeaderboard();
     }catch(err){onlineMessage(err.message||'Authentication failed.',true)}finally{leaderboardBusy=false}
   });
   updateOnlineAccountUI();
@@ -1655,9 +1667,20 @@ function scheduleOnlineScoreSync(){if(!sbCurrentUser())return;clearTimeout(onlin
 async function syncOnlineScore(){
   if(!sbCurrentUser()){onlineMessage('Sign in first to submit your score.',true);return}
   try{
-    const total=Math.max(0,Number(state.total)||0),rebirths=Math.max(0,Number(bu.rebirths)||0),collection=Math.max(0,Number(state.inventory?.length)||0);
-    await sbRequest('/rest/v1/rpc/submit_game_score',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({p_total_max:Math.floor(total),p_rebirths:Math.floor(rebirths),p_collection_count:Math.floor(collection)})});
-    onlineMessage('Your score has been synced.');await loadOnlineLeaderboard();
+    const total=Math.max(0,Number(state.total)||0);
+    const rebirths=Math.max(0,Number(bu.rebirths)||0);
+    const collection=Math.max(0,Number(state.inventory?.length)||0);
+    await sbRequest('/rest/v1/rpc/submit_game_score',{
+      method:'POST',
+      headers:{Prefer:'return=minimal'},
+      body:JSON.stringify({
+        p_total_max:Math.floor(total),
+        p_rebirths:Math.floor(rebirths),
+        p_collection_count:Math.floor(collection)
+      })
+    });
+    onlineMessage(`Synced: ${leaderboardNumber(total)} MAX · ${leaderboardNumber(rebirths)} Rebirth.`);
+    await loadOnlineLeaderboard();
   }catch(err){onlineMessage(err.message||'Score sync failed. Run the SQL setup first.',true)}
 }
 // Wrap the existing local save without changing its save format or stored game data.
