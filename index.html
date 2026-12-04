@@ -32,6 +32,10 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #combo{position:fixed;left:26px;bottom:22px;padding:10px 14px;background:#fff;font-size:clamp(16px,2.5vw,26px);opacity:0;transform:translateY(5px);transition:opacity 120ms,transform 120ms;pointer-events:none}#combo.visible{opacity:1;transform:translateY(0)}
 /* One current card per upgrade type. Old versions exit before new ones enter. */
 #shop{position:fixed;right:22px;top:50%;transform:translateY(-50%);width:205px;z-index:10;display:flex;flex-direction:column;gap:12px}
+#auto-buy-toggle{width:100%;min-height:38px;padding:8px;border:3px solid #111;background:#fff;color:#111;font:inherit;font-size:12px}
+#auto-buy-toggle[aria-pressed="true"]{background:#111;color:#fff}
+#auto-buy-toggle:hover{box-shadow:3px 3px 0 #111}
+@media(max-width:760px){#auto-buy-toggle{min-height:32px;padding:6px;font-size:10px;border-width:2px}}
 .shop-card{background:#fff;border:3px solid #000;padding:14px;overflow-wrap:anywhere}
 .shop-card.enter{animation:slideFromRight 450ms cubic-bezier(.22,1,.36,1) both}
 .shop-card.exit{animation:slideToRight 200ms ease-in both;pointer-events:none}
@@ -409,6 +413,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   </button><span id="egg-expiry"></span><div id="egg-time-track"><div id="egg-time-fill"></div></div>
 </aside>
 <div id="shop" hidden>
+<button id="auto-buy-toggle" type="button" aria-pressed="false">AUTO BUY: OFF</button>
 <div id="auto-slot" hidden><div id="shop-card" class="shop-card"><div id="shop-title" class="shop-title"></div><div id="shop-description" class="shop-description"></div><label class="buy-amount-row" for="auto-amount">BUY AMOUNT <input id="auto-amount" class="buy-amount" type="text" value="1" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Auto Clicker buy amount" title="Enter a whole number or MAX"></label><button id="buy-button" class="buy-button" type="button"></button></div></div>
 <div id="power-slot" hidden><div id="power-card" class="shop-card power-shop-card"><div id="power-title" class="shop-title"></div><div id="power-description" class="shop-description"></div><button id="power-buy" class="buy-button power-buy-button" type="button"></button></div></div>
 </div>
@@ -480,6 +485,12 @@ function eggDelay(){return EGG_DELAY_MIN+Math.floor(Math.random()*(EGG_DELAY_MAX
 // MAX11-MAX13 come from the Rainbow Egg, but their rarities use only the
 // normal four-tier system: Common, Rare, Epic and Legendary.
 const MAX_META={
+  // MAX1-4 COMMON (default), MAX5-6 RARE, MAX7-8 EPIC, MAX9-10 LEGENDARY
+  5:{rarity:"RARE",multiplier:1.5,sellValue:100},
+  6:{rarity:"RARE",multiplier:1.5,sellValue:100},
+  7:{rarity:"EPIC",multiplier:2,sellValue:200},
+  8:{rarity:"EPIC",multiplier:2,sellValue:200},
+  9:{rarity:"LEGENDARY",multiplier:3,sellValue:300},
   10:{rarity:"LEGENDARY",multiplier:3,sellValue:300},
   11:{rarity:"RARE",multiplier:1.5,sellValue:1500},
   12:{rarity:"EPIC",multiplier:2,sellValue:5000},
@@ -530,7 +541,7 @@ function loadGame(raw){
   const inventory=sanitizeInventory(s.inventory,s.eggCollection,s.equippedImage);
   const eggCollection=Array.isArray(s.eggCollection)?s.eggCollection.map(Number).filter(id=>EGG_MAXES.some(item=>item.id===id)):inventory.filter(item=>item.id>=11).map(item=>item.id);
   const nextInventoryUid=Math.max(asInt(s.nextInventoryUid,1),inventory.reduce((max,item)=>Math.max(max,item.uid+1),1));
-  return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[],eggCollection,inventory,nextInventoryUid,equippedUid:asInt(s.equippedUid),eggOfferUntil:Math.min(Date.now()+EGG_LIFETIME,asInt(s.eggOfferUntil)),eggMisses:Math.min(EGG_PITY,asInt(s.eggMisses)),starterChosen:s.starterChosen===true,equippedImage:asInt(s.equippedImage)};
+  return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[],eggCollection,inventory,nextInventoryUid,equippedUid:asInt(s.equippedUid),eggOfferUntil:Math.min(Date.now()+EGG_LIFETIME,asInt(s.eggOfferUntil)),eggMisses:Math.min(EGG_PITY,asInt(s.eggMisses)),starterChosen:s.starterChosen===true,equippedImage:asInt(s.equippedImage),autoBuy:s.autoBuy===true};
 }
 function getSavedRaw(){
   const main=read(STORAGE_KEY),backup=read(BACKUP_KEY),m=parseSave(main),b=parseSave(backup);
@@ -553,7 +564,7 @@ function saveGame(){
   return mainOK||backupOK;
 }
 const frame=$("max-visual"),maxButton=$("max-button"),maxImage=$("max"),counter=$("counter"),income=$("income"),comboDisplay=$("combo"),shop=$("shop"),card=$("shop-card"),buyButton=$("buy-button"),panel=$("achievements-panel"),achButton=$("achievements-button"),soundButton=$("sound-button");
-const autoSlot=$("auto-slot"),powerSlot=$("power-slot"),powerCard=$("power-card"),powerBuy=$("power-buy");
+const autoSlot=$("auto-slot"),powerSlot=$("power-slot"),powerCard=$("power-card"),powerBuy=$("power-buy"),autoBuyToggle=$("auto-buy-toggle");
 function updateShopVisibility(){const visible=!autoSlot.hidden||!powerSlot.hidden;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden)}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 // The displayed rarity is a queued reward, consumed by the NEXT accepted click.
@@ -668,9 +679,13 @@ function restoreMaxImage(){
   if(!equipped)equipped=state.inventory[0];
   if(equipped){state.equippedUid=equipped.uid;state.equippedImage=equipped.id;equipInventoryItem(equipped.uid,false)}
 }
+// Weighted mutation drops: higher rarity = lower weight.
+const MUTATION_WEIGHTS={1:22,2:22,3:22,4:14,5:7,6:5,7:3,8:2,9:1.5,10:1};
 function rollMutationMax(){
-  if(Math.random()<LEGENDARY_MUTATION_CHANCE)return 10;
-  return 1+Math.floor(Math.random()*9);
+  const entries=Object.entries(MUTATION_WEIGHTS);
+  let r=Math.random()*entries.reduce((sum,[,w])=>sum+w,0);
+  for(const [id,w] of entries){r-=w;if(r<0)return Number(id)}
+  return 1;
 }
 function maybeMutateMax(){
   if(Math.random()>=MUTATION_CHANCE)return false;
@@ -679,7 +694,7 @@ function maybeMutateMax(){
   equipInventoryItem(item.uid,false);saveGame();
   restartAnimation(maxImage,"mutation-pop");
   const meta=getMaxMeta(next);
-  notify(meta.rarity==="LEGENDARY"?"LEGENDARY MAX!":"COMMON MAX FOUND!",`MAX ${next} · ADDED TO INVENTORY`);
+  notify(meta.rarity==="LEGENDARY"?"LEGENDARY MAX!":`${meta.rarity} MAX FOUND!`,`MAX ${next} · ADDED TO INVENTORY`);
   if(collectionPanel.open)renderCollection();
   return true;
 }
@@ -936,7 +951,34 @@ function buyPower(){
   state.balance-=p.cost;state.clickLevel+=p.count;state.clickOffer=state.clickLevel;
   checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`CLICK POWER V${state.clickLevel}`);checkAchievements();
 }
-function updateUI(){paintHit();renderEggOffer();updateCollectionButton();counter.textContent=`MAX: ${state.balance}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
+function updateAutoBuyButton(){
+  autoBuyToggle.setAttribute("aria-pressed",String(state.autoBuy));
+  autoBuyToggle.textContent=`AUTO BUY: ${state.autoBuy?"ON":"OFF"}`;
+  autoBuyToggle.title=state.autoBuy?"Automatically purchase available affordable upgrades":"Enable automatic upgrade purchases";
+}
+let autoBuyTimer=null;
+function runAutoBuy(){
+  if(!state.autoBuy||panel.open||collectionPanel.open||eggPanel.open||hatching)return;
+  // Existing purchase functions enforce unlocks, shop transitions and affordability.
+  if(powerDisplayed&&!powerDisplayed.owned&&!powerTransitioning&&powerDisplayed.level===state.clickLevel+1&&purchasePlan(state.clickLevel,state.balance,1).count){
+    buyPower();
+  }
+  if(isAutoEnabled()&&displayed&&!displayed.owned&&!transitioning&&displayed.level===state.autoLevel+1&&state.unlockedOffer>=state.autoLevel+1){
+    const amount=parseAmount($("auto-amount").value);
+    if(amount!==null&&purchasePlan(state.autoLevel,state.balance,amount).count)buyUpgrade();
+  }
+}
+function startAutoBuy(){
+  clearInterval(autoBuyTimer);
+  autoBuyTimer=setInterval(runAutoBuy,350);
+}
+autoBuyToggle.addEventListener("click",()=>{
+  state.autoBuy=!state.autoBuy;
+  saveGame();updateAutoBuyButton();
+  notify("AUTO BUY",state.autoBuy?"AUTOMATIC PURCHASES ENABLED":"AUTOMATIC PURCHASES DISABLED");
+});
+startAutoBuy();
+function updateUI(){updateAutoBuyButton();paintHit();renderEggOffer();updateCollectionButton();counter.textContent=`MAX: ${state.balance}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
   const equippedMeta=getMaxMeta(currentImage);$("power-income").textContent=`+${getClickPower()*equippedMeta.multiplier} MAX/click`;
   updateShop();updatePowerShop();updateAchievementButton();if(panel.open)updateStatistics()}
 function addMax(amount,automatic=false){if(automatic&&!isAutoEnabled())return;const gain=Math.min(amount,LIMIT-state.balance);if(gain<=0)return;state.balance+=gain;state.total=plus(state.total,gain);if(automatic)state.auto=plus(state.auto,gain);else {state.manual=plus(state.manual,1);maybeRollEgg()}checkShopUnlocks();saveGame();updateUI();checkAchievements();}
