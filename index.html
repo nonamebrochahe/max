@@ -369,6 +369,14 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .pop-ring{position:fixed;width:22px;height:22px;border:4px solid #fff;outline:3px solid #000;border-radius:50%;pointer-events:none;z-index:19}
 .pop-bit{position:fixed;width:11px;height:11px;background:#fff;border:2px solid #000;pointer-events:none;z-index:19}
 .pop-ghost{position:fixed;pointer-events:none;z-index:19;object-fit:cover;border:3px solid #000;background:#fff}
+#rebirth-btn{position:fixed;left:22px;top:182px;width:210px;padding:9px 8px;border:3px solid #000;background:#fff;color:#111;font:inherit;font-size:12px;line-height:1.4;z-index:9;text-align:center}
+#rebirth-btn:disabled{opacity:.55;cursor:default}
+#rebirth-btn:not(:disabled){background:#111;color:#fff;animation:rebirthPulse 1.2s ease-in-out infinite}
+#rebirth-btn:not(:disabled):hover{background:#fff;color:#111}
+@keyframes rebirthPulse{50%{box-shadow:0 0 0 5px #fff,0 0 0 8px #111}}
+#rebirth-flash{position:fixed;inset:0;background:#fff;z-index:2000;pointer-events:none;opacity:0}
+@media(max-width:760px){#rebirth-btn{left:14px;top:auto;bottom:76px;width:160px;font-size:10px;padding:6px}}
+@media(prefers-reduced-motion:reduce){#rebirth-btn:not(:disabled){animation:none}}
 </style>
 </head>
 <body>
@@ -555,6 +563,7 @@ function paintHit(){
 function previewManualReward(){
   let reward=BigInt(getClickPower())*BigInt(HIT_MULTIPLIER[state.nextHit])*BigInt(Math.round(getMaxMeta(currentImage).multiplier*100))/100n;
   if(frenzyActive())reward*=2n;
+  reward=reward*BigInt(Math.round(rebirthMult()*100))/100n;
   const room=BigInt(LIMIT-state.balance);
   return Number(reward>room?room:reward);
 
@@ -1397,6 +1406,47 @@ function popFx(el,gain){
   }
   if(gain>0){const f=document.createElement("div");f.className="float-gain";f.textContent=`+${gain}`;f.style.left=(cx-20)+"px";f.style.top=(cy-30)+"px";document.body.append(f);setTimeout(()=>f.remove(),820)}
 }
+// ===== BIG UPDATE 4: REBIRTH =====
+// Reset MAX + Click Power. Keep inventory, achievements, stats. Gain a permanent +50% per rebirth and a starting bonus.
+const REBIRTH_MAX=25;
+if(!Number.isFinite(bu.rebirths))bu.rebirths=0;
+function rebirthMult(){return 1+0.5*(bu&&bu.rebirths||0)}
+function rebirthCost(){return 50000*Math.pow(2,bu.rebirths)}
+const fmt=n=>Number(n).toLocaleString("en-US");
+const rbBtn=document.createElement("button");rbBtn.id="rebirth-btn";rbBtn.type="button";document.body.append(rbBtn);
+const rbFlash=document.createElement("div");rbFlash.id="rebirth-flash";document.body.append(rbFlash);
+function updateRebirth(){
+  const maxed=bu.rebirths>=REBIRTH_MAX,cost=rebirthCost();
+  rbBtn.disabled=maxed||state.balance<cost||panel.open||collectionPanel.open||eggPanel.open;
+  rbBtn.innerHTML=maxed?`REBIRTH ${bu.rebirths} · MAX LEVEL<br>x${rebirthMult().toFixed(1)} MAX`
+    :`REBIRTH ${bu.rebirths} · x${rebirthMult().toFixed(1)}<br>`+(state.balance>=cost?`CLICK TO REBIRTH → x${(rebirthMult()+.5).toFixed(1)}`:`NEED ${fmt(cost)} MAX`);
+}
+function doRebirth(){
+  collectAuto(Date.now(),true);
+  const cost=rebirthCost();
+  if(bu.rebirths>=REBIRTH_MAX||state.balance<cost)return;
+  const next=bu.rebirths+1,start=100*next;
+  if(!confirm(`REBIRTH ${next}?\n\nYou LOSE: all MAX and Click Power upgrades.\nYou KEEP: inventory, achievements, stats.\nYou GET: permanent x${(1+.5*next).toFixed(1)} MAX per click + ${fmt(start)} starting MAX.`))return;
+  bu.rebirths=next;saveBU();
+  state.balance=start;state.total=plus(state.total,start);
+  state.clickLevel=0;state.clickOffer=0;state.eggOfferUntil=0;state.eggMisses=0;
+  combo=0;comboDisplay.classList.remove("visible");frenzyUntil=0;
+  checkShopUnlocks();saveGame();updateUI();
+  rbFlash.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:1100,easing:"ease-out"});
+  notify("REBIRTH!",`LEVEL ${next} · x${rebirthMult().toFixed(1)} PERMANENT`);
+  if([1,3,5,10].includes(next)){const g=1000*next;setTimeout(()=>{creditBonus(g);notify("REBIRTH MILESTONE",`+${fmt(g)} MAX`)},3000)}
+  updateRebirth();
+}
+rbBtn.addEventListener("click",doRebirth);
+NOTIFY_SFX["REBIRTH!"]="reveal";NOTIFY_SFX["REBIRTH MILESTONE"]="quest";
+// Show the real per-click value (rebirth included) in the HUD
+const _updateUI=updateUI;
+updateUI=function(){
+  _updateUI();
+  $("power-income").textContent=`+${Math.floor(getClickPower()*getMaxMeta(currentImage).multiplier*rebirthMult())} MAX/click`;
+  updateRebirth();
+};
+setInterval(updateRebirth,400);updateUI();
 console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 </script>
 </body>
