@@ -366,6 +366,9 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #quest-bar{height:8px;border:2px solid #111;margin:5px 0 3px}#quest-fill{height:100%;width:0;background:#111;transition:width .25s}
 #quest-meta{font-size:10px;color:#555}
 @media(max-width:760px){#quest-box{display:none}}
+.pop-ring{position:fixed;width:22px;height:22px;border:4px solid #fff;outline:3px solid #000;border-radius:50%;pointer-events:none;z-index:19}
+.pop-bit{position:fixed;width:11px;height:11px;background:#fff;border:2px solid #000;pointer-events:none;z-index:19}
+.pop-ghost{position:fixed;pointer-events:none;z-index:19;object-fit:cover;border:3px solid #000;background:#fff}
 </style>
 </head>
 <body>
@@ -434,8 +437,8 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
     </svg>
     <div id="hatch-result" hidden></div>
   </div>
-  <div id="hatch-title" role="status">THE EGG IS AWAKENING...</div>
-  <div id="hatch-detail">Something powerful is inside.</div>
+  <div id="hatch-title" role="status"></div>
+  <div id="hatch-detail"></div>
   <div id="hatch-actions"><button id="hatch-close" type="button" hidden>CONTINUE</button><button id="hatch-equip" type="button" hidden>EQUIP</button></div>
 </dialog>
 <script>
@@ -451,9 +454,9 @@ const COMMON_IMAGES = [1,2,3];
 const MAX_IDS = Array.from({length:13},(_,i)=>i+1);
 const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks.
 const LEGENDARY_MUTATION_CHANCE = 0.01; // 1% of mutation drops are MAX10.
-const EGG_CHANCE=.04, EGG_LIFETIME=30000, EGG_PITY=80, EGG_MIN_CLICKS=30;
-const EGG_DELAY_MIN=45000, EGG_DELAY_MAX=90000;
-function eggPrice(balance=state.balance){return balance>0?Math.max(1,Number(BigInt(balance)*95n/100n)):0}
+const EGG_CHANCE=.008, EGG_LIFETIME=30000, EGG_PITY=400, EGG_MIN_CLICKS=150, EGG_PRICE=100000;
+const EGG_DELAY_MIN=300000, EGG_DELAY_MAX=600000;
+function eggPrice(){return EGG_PRICE}
 function eggDelay(){return EGG_DELAY_MIN+Math.floor(Math.random()*(EGG_DELAY_MAX-EGG_DELAY_MIN+1))}
 // MAX1-MAX9 are Common. MAX10 is Legendary.
 // MAX11-MAX13 come from the Rainbow Egg, but their rarities use only the
@@ -1046,7 +1049,7 @@ missingImageFallback($("egg-ad"),$("egg-ad-fallback"));missingImageFallback($("h
 function eggAvailable(){return EGG_MAXES}
 function maybeRollEgg(){
   const now=Date.now();
-  if(state.balance<1||state.eggOfferUntil>now||hatching)return;
+  if(state.balance<eggPrice()||state.eggOfferUntil>now||hatching)return;
   state.eggMisses=Math.min(EGG_PITY,state.eggMisses+1);
   if(now<nextEggAt||state.eggMisses<EGG_MIN_CLICKS)return;
   if(Math.random()<EGG_CHANCE||state.eggMisses>=EGG_PITY){
@@ -1060,7 +1063,7 @@ function renderEggOffer(){
   eggOffer.hidden=!visible;document.body.classList.toggle("egg-visible",visible);
   if(!visible)return;
   const cost=eggPrice();
-  eggBuy.disabled=cost===0;$("egg-price").textContent=`${cost.toLocaleString("en-US")} MAX`;
+  eggBuy.disabled=state.balance<cost;$("egg-price").textContent=`${cost.toLocaleString("en-US")} MAX`;
   $("egg-expiry").textContent=eggBuy.disabled?`NEED MAX · ${Math.ceil(remaining/1000)}s`:`LIMITED OFFER · ${Math.ceil(remaining/1000)}s`;
   $("egg-time-fill").style.width=`${100*remaining/EGG_LIFETIME}%`;
 }
@@ -1196,14 +1199,14 @@ function showHatchResult(){
 }
 function buyEgg(){
   if(hatching||eggPanel.open||collectionPanel.open||panel.open)return;
-  syncGame();const cost=eggPrice();if(state.eggOfferUntil<=Date.now()||cost===0||!eggAvailable().length){renderEggOffer();return}
+  syncGame();const cost=eggPrice();if(state.eggOfferUntil<=Date.now()||state.balance<cost||!eggAvailable().length){renderEggOffer();return}
   const item=rollCollectible();if(!item)return;
   // Commit currency and collectible in a single snapshot; a reload cannot lose a purchased MAX.
   state.balance-=cost;const inventoryItem=addInventoryItem(item.id);state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay();hatchId=item.id;hatchUid=inventoryItem.uid;hatching=true;
   saveGame();updateUI();playRareCue("rainbow");
   $("hatch-result").hidden=true;$("hatch-result").replaceChildren();$("hatch-egg").hidden=$("hatch-egg").complete&&!$("hatch-egg").naturalWidth;$("hatch-fallback").hidden=!$("hatch-egg").hidden;
-  $("hatch-title").textContent="THE EGG IS AWAKENING...";
-  $("hatch-detail").textContent=`-${cost.toLocaleString("en-US")} MAX · SOMETHING POWERFUL IS INSIDE`;
+  $("hatch-title").textContent="";
+  $("hatch-detail").textContent="";
   $("hatch-close").hidden=true;$("hatch-equip").hidden=true;
   $("hatch-stage").classList.remove("revealed");
   eggPanel.classList.remove("hatch-revealed");eggPanel.classList.add("hatch-cinematic");
@@ -1284,7 +1287,7 @@ function startRain(){
     const el=new Image();el.src=`max${currentImage||1}.png`;el.className="rain-max";el.draggable=false;
     el.style.left=Math.random()*Math.max(10,innerWidth-70)+"px";
     el.style.animationDuration=(3.5+Math.random()*2)+"s";
-    el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(el.dataset.hit)return;el.dataset.hit="1";creditBonus(rainReward());playSound(1+Math.floor(Math.random()*TOTAL_SOUNDS));el.classList.add("popped");setTimeout(()=>el.remove(),220)});
+    el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(el.dataset.hit)return;el.dataset.hit="1";const g=creditBonus(rainReward());SFX.pop();popFx(el,g);el.remove()});
     el.addEventListener("animationend",ev=>{if(ev.animationName==="rainFall")el.remove()});
     rainLayer.append(el);
   },500);
@@ -1348,6 +1351,51 @@ function tickQuest(){
   if(v>=q.n){bu.done++;creditBonus(q.r);notify("QUEST COMPLETE",`${q.t} · +${q.r} MAX`);newQuest()}
 }
 setInterval(tickQuest,500);tickQuest();
+// ===== SOUND EFFECTS (synth, dosya gerekmez) =====
+function tone(freq,dur,type="square",vol=.12,delay=0,slide=0){
+  if(!soundEnabled||!audioCtx)return;
+  if(audioCtx.state!=="running"){audioCtx.resume().catch(()=>{});return}
+  const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+.03);
+}
+const arp=(notes,type,vol,step=.08,len=.16)=>notes.forEach((f,i)=>tone(f,len,type,vol,i*step));
+const SFX={
+  pop:()=>{tone(480,.14,"sine",.22,0,700);tone(1200,.07,"triangle",.1,.02)},
+  quest:()=>arp([523,659,784,1046],"square",.09),
+  lucky:()=>arp([784,988,1318,1568,2093],"triangle",.12,.06),
+  ach:()=>arp([659,784,988],"square",.08,.09),
+  buy:()=>{tone(330,.08,"square",.1);tone(660,.12,"square",.1,.07)},
+  equip:()=>tone(900,.09,"triangle",.14,0,300),
+  sell:()=>arp([988,784,1318],"triangle",.1,.05,.1),
+  del:()=>tone(300,.18,"sawtooth",.09,0,-200),
+  rain:()=>tone(250,.5,"sawtooth",.07,0,700),
+  reveal:()=>arp([523,659,784,1046,1318,1568],"triangle",.14,.07,.3)
+};
+const NOTIFY_SFX={"QUEST COMPLETE":"quest","DAILY REWARD":"quest","LUCKY CLICK!":"lucky","SECRET FOUND":"lucky","ACHIEVEMENT UNLOCKED":"ach","UPGRADE PURCHASED":"buy","EQUIPPED":"equip","ONE MAX SOLD":"sell","ONE MAX DELETED":"del","MAX RAIN!":"rain"};
+const _notify=notify;
+notify=function(t,m){_notify(t,m);const k=NOTIFY_SFX[t];if(k)SFX[k]()};
+const _showHatchResult=showHatchResult;
+showHatchResult=function(){_showHatchResult();SFX.reveal()};
+// ===== POP animasyonu (rain) =====
+function popFx(el,gain){
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const ghost=document.createElement("img");ghost.src=el.src;ghost.className="pop-ghost";
+  Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
+  document.body.append(ghost);
+  ghost.animate([{transform:"scale(1) rotate(0)",opacity:1},{transform:"scale(1.35) rotate(-6deg)",opacity:1,offset:.3},{transform:"scale(.1) rotate(25deg)",opacity:0}],{duration:320,easing:"ease-out"}).onfinish=()=>ghost.remove();
+  const ring=document.createElement("div");ring.className="pop-ring";
+  ring.style.left=(cx-11)+"px";ring.style.top=(cy-11)+"px";document.body.append(ring);
+  ring.animate([{transform:"scale(.4)",opacity:1},{transform:"scale(7)",opacity:0}],{duration:450,easing:"ease-out"}).onfinish=()=>ring.remove();
+  for(let i=0;i<12;i++){
+    const b=document.createElement("div");b.className="pop-bit";b.style.left=(cx-5)+"px";b.style.top=(cy-5)+"px";document.body.append(b);
+    const a=i/12*Math.PI*2+Math.random()*.4,d=60+Math.random()*60;
+    b.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+25}px) scale(.2) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:520+Math.random()*200,easing:"cubic-bezier(.1,.8,.3,1)"}).onfinish=()=>b.remove();
+  }
+  if(gain>0){const f=document.createElement("div");f.className="float-gain";f.textContent=`+${gain}`;f.style.left=(cx-20)+"px";f.style.top=(cy-30)+"px";document.body.append(f);setTimeout(()=>f.remove(),820)}
+}
 console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 </script>
 </body>
