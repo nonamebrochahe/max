@@ -551,7 +551,12 @@ function getSavedRaw(){
 }
 let lastSavedRaw=getSavedRaw();
 let state=loadGame(lastSavedRaw),soundEnabled=read(SOUND_STORAGE_KEY)!=="off";
-function snapshot(){return {...state,clickPower:plus(state.clickLevel,1),schemaVersion:13}}
+function snapshot(){
+  // Keep quests, daily progress, rebirths, RP and perks inside the main save/export too.
+  let bigUpdate={};
+  try{const saved=JSON.parse(read("max_click_simulator_bigupdate3")||"{}");if(saved&&typeof saved==="object"&&!Array.isArray(saved))bigUpdate=saved}catch{}
+  return {...state,bigUpdate,clickPower:plus(state.clickLevel,1),schemaVersion:14};
+}
 let saveWarning=false;
 function saveGame(){
   const latest=parseSave(getSavedRaw());
@@ -1091,7 +1096,7 @@ for(const [id,buy,paint] of [["auto-amount",buyUpgrade,paintBuyButton]]){
 $("save-now").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();notify("SAVE",saveWarning?"CHECK SAVE STATUS":"GAME SAVED")});
 $("export-save").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="max-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("import-save").addEventListener("click",()=>$("save-file").click());
-$("save-file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{const raw=await file.text();if(!parseSave(raw))throw Error("Invalid save");if(!confirm("Replace your current progress with this save?"))return;syncGame();const revision=state.revision;state=loadGame(raw);restoreMaxImage();state.revision=Math.max(state.revision,revision);unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);updateUI();renderAchievements();notify("SAVE IMPORTED",saveWarning?"CHECK SAVE STATUS":"PROGRESS RESTORED")}catch{notify("IMPORT FAILED","INVALID SAVE FILE")}});
+$("save-file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{const raw=await file.text(),parsed=parseSave(raw);if(!parsed)throw Error("Invalid save");if(!confirm("Replace your current progress with this save?"))return;syncGame();const revision=state.revision;state=loadGame(raw);if(parsed.bigUpdate&&typeof parsed.bigUpdate==="object"&&!Array.isArray(parsed.bigUpdate)){Object.assign(bu,parsed.bigUpdate);saveBU()}restoreMaxImage();state.revision=Math.max(state.revision,revision);unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);updateUI();renderAchievements();updateRebirth();updatePerkBtn();notify("SAVE IMPORTED",saveWarning?"CHECK SAVE STATUS":"PROGRESS RESTORED")}catch(error){console.warn("Save import failed",error);notify("IMPORT FAILED","INVALID SAVE FILE")}});
 soundButton.addEventListener("click",toggleSound);musicVolumeSlider.addEventListener("input",()=>setMusicVolume(musicVolumeSlider.value));buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
 panel.addEventListener("click",e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()});
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(eggPanel.open)return;if(k==="c"&&!panel.open){e.preventDefault();collectionPanel.open?collectionPanel.close():openCollection();return}if(collectionPanel.open)return;if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){if(e.target instanceof HTMLButtonElement && e.target!==maxButton)return;e.preventDefault();clickMax()}if(k==="m"){e.preventDefault();toggleSound()}});
@@ -1365,6 +1370,8 @@ document.addEventListener("keydown",e=>{
 // ===== BIG UPDATE 3: QUESTS + DAILY + LUCKY + FLOATING GAINS =====
 const BU_KEY="max_click_simulator_bigupdate3";
 let bu={q:-1,base:0,done:0,daily:"",streak:0,boss:0,lucky:0};
+// Recover Big Update data from the main save if its separate legacy key is missing.
+try{const embedded=parseSave(getSavedRaw())?.bigUpdate;if(embedded&&typeof embedded==="object"&&!Array.isArray(embedded))Object.assign(bu,embedded)}catch{}
 try{Object.assign(bu,JSON.parse(read(BU_KEY)||"{}"))}catch{}
 const saveBU=()=>write(BU_KEY,JSON.stringify(bu));
 // Floating +N on every manual click
