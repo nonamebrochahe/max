@@ -10,9 +10,9 @@
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#fff;color:#111;font-family:"VCR OSD Mono",monospace;overscroll-behavior:none}
 body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px dashed #111;outline-offset:4px}[hidden]{display:none!important}
 #top-controls{position:fixed;top:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:20}
-#music-volume-control{display:flex;flex:0 0 180px;align-items:center;justify-content:space-between;gap:8px;width:180px;height:44px;min-width:0;padding:0 9px;border:3px solid #000;background:#fff;color:#111;font-size:13px;white-space:nowrap}
-#music-volume{flex:1 1 auto;width:70px;min-width:25px;margin:0;accent-color:#111;cursor:pointer}
-#music-volume-value{width:32px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+#music-volume-control,#sfx-volume-control{display:flex;flex:0 1 160px;align-items:center;justify-content:space-between;gap:6px;width:160px;height:44px;min-width:0;padding:0 8px;border:3px solid #000;background:#fff;color:#111;font-size:12px;white-space:nowrap}
+#music-volume,#sfx-volume{flex:1 1 auto;width:60px;min-width:22px;margin:0;accent-color:#111;cursor:pointer}
+#music-volume-value,#sfx-volume-value{width:30px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums}
 .control-button{padding:10px 16px;min-width:120px;background:#fff;color:#111;border:3px solid #000;font-size:18px;line-height:1;white-space:nowrap}
 .control-button:hover,#close-achievements:hover,.buy-button:not(:disabled):hover{background:#111;color:#fff}
 .control-button:active,.buy-button:not(:disabled):active{transform:translateY(2px)}
@@ -45,7 +45,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #notification{position:fixed;top:85px;left:50%;transform:translate(-50%,-15px);width:max-content;max-width:calc(100vw - 30px);padding:12px 20px;background:#fff;border:3px solid #000;text-align:center;opacity:0;pointer-events:none;transition:opacity 180ms,transform 180ms;z-index:30}#notification.visible{opacity:1;transform:translate(-50%,0)}#notification-title{font-size:14px;margin-bottom:5px}#notification-text{font-size:20px}
 #achievements-panel{width:min(480px,calc(100vw - 30px));max-height:80vh;padding:20px;background:#fff;color:#111;border:4px solid #000;font-family:inherit;overflow-y:auto}#achievements-panel[open]{animation:panelOpen 220ms ease}#achievements-panel::backdrop{background:rgba(0,0,0,.25)}@keyframes panelOpen{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 .panel-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:3px solid #111}.panel-header h2{font-weight:normal;font-size:22px;margin:0}#close-achievements{background:#fff;color:#111;border:2px solid #111;padding:5px 10px;font-size:18px}#achievement-summary{margin:15px 0 8px;font-size:15px}#progress-bar{height:10px;border:2px solid #111;margin-bottom:20px}#progress-fill{height:100%;width:0;background:#111;transition:width 250ms}#statistics{display:grid;gap:7px;border:2px solid #111;padding:12px;margin-bottom:20px;font-size:13px}.stat-row{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}#achievement-list{display:flex;flex-direction:column;gap:9px}.achievement{border:2px solid #111;padding:12px}.achievement.locked{opacity:.38;border-style:dashed}.achievement-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.achievement-status{font-size:10px;white-space:nowrap}.achievement-description{font-size:12px;margin-top:7px;line-height:1.3;color:#555}
-@media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control{flex:1.4 1 0;width:0}}
+@media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control,#sfx-volume-control{flex:1.2 1 0;width:0}}
 @media (min-width:761px) and (max-width:1000px){body.shop-visible #max-frame{width:min(420px,calc(100vw - 470px),68vh)}}
 @media (max-width:760px){#top-controls{top:12px;left:12px;right:12px}.control-button{min-width:0;padding:10px 9px;font-size:clamp(11px,2.5vw,15px)}body.shop-visible #stage{top:40%}body.shop-visible #max-frame{width:min(420px,78vw,44vh)}#max-hud{right:14px;bottom:14px;padding:8px 0}#shop{top:auto;bottom:92px;right:14px;width:min(190px,48vw);transform:none}.shop-card{padding:8px;border-width:2px}.shop-title{font-size:13px;margin-bottom:4px}.shop-description{font-size:11px;margin-bottom:6px}.buy-button{font-size:12px;padding:6px}#combo{left:14px;bottom:14px;padding:8px 0}#notification{top:65px}#notification-text{font-size:16px}}
 @media (max-width:350px){.control-button{padding:9px 6px}#max-hud{padding:5px 0}#combo{bottom:64px}}
@@ -79,7 +79,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .buy-button span{display:block;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .buy-button .buy-price{font-size:.86em}
 .save-tools button{flex:1 1 0;min-width:0;height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px}
-@media(max-width:760px){#top-controls .control-button{flex:1 1 0;width:0;height:36px;padding:0 4px}#top-controls #achievements-button{flex:1.6 1 0;width:0}#top-controls #collection-button{flex:1.3 1 0;width:0}#music-volume-control{flex:1.5 1 0;width:0;min-width:0;height:36px;padding:0 4px;gap:3px;font-size:clamp(8px,2vw,11px)}#music-volume{min-width:14px;width:0}#music-volume-value{width:20px;font-size:8px}.buy-amount-row,.buy-amount{height:25px}.buy-button{height:36px;min-height:36px;max-height:36px}}
+@media(max-width:760px){#top-controls .control-button{flex:1 1 0;width:0;height:36px;padding:0 4px}#top-controls #achievements-button{flex:1.6 1 0;width:0}#top-controls #collection-button{flex:1.3 1 0;width:0}#music-volume-control,#sfx-volume-control{flex:1.3 1 0;width:0;min-width:0;height:36px;padding:0 4px;gap:3px;font-size:clamp(8px,2vw,11px)}#music-volume,#sfx-volume{min-width:12px;width:0}#music-volume-value,#sfx-volume-value{width:18px;font-size:8px}.buy-amount-row,.buy-amount{height:25px}.buy-button{height:36px;min-height:36px;max-height:36px}}
 @media(max-height:480px){.buy-amount-row,.buy-amount{height:24px}.buy-button{height:36px;min-height:36px;max-height:36px}}
 /* V5.4: effects persist until the next click; original black/white layout stays intact. */
 #max-visual.bounce{animation:maxBounce var(--bounce-ms,650ms) cubic-bezier(.28,1.35,.48,1) both!important}
@@ -187,7 +187,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #hatch-actions{position:relative;width:min(340px,85vw);min-height:38px}#hatch-actions button{font-size:13px}
 @media(max-width:600px){#collection-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#collection-panel{padding:13px}#hatch-stage{height:min(64vh,85vw)}#hatch-egg,#hatch-result{width:min(80vw,54vh)}}
 @media(prefers-reduced-motion:reduce){#hatch-stage.hatching #hatch-egg{animation:none!important}}
-@media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control{flex:1.4 1 0;width:0}}
+@media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control,#sfx-volume-control{flex:1.2 1 0;width:0}}
 
 
 /* V6.4 — square inventory thumbnails, edge to edge. */
@@ -399,6 +399,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   <button id="achievements-button" class="control-button" type="button">ACHIEVEMENTS</button>
   <button id="collection-button" class="control-button" type="button">INVENTORY</button>
   <label id="music-volume-control" for="music-volume"><span>MUSIC</span><input id="music-volume" type="range" min="0" max="100" step="1" value="18" aria-label="Music volume"><span id="music-volume-value">18%</span></label>
+  <label id="sfx-volume-control" for="sfx-volume"><span>SFX</span><input id="sfx-volume" type="range" min="0" max="100" step="1" value="70" aria-label="Sound effects volume"><span id="sfx-volume-value">70%</span></label>
 </div>
 <div id="stage"><div id="max-frame">
   <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
@@ -472,6 +473,7 @@ const BACKUP_KEY = "max_click_simulator_v3_backup";
 const OLD_STORAGE_KEY = "max_click_simulator_count";
 const SOUND_STORAGE_KEY = "max_click_simulator_sound";
 const MUSIC_VOLUME_STORAGE_KEY = "max_click_simulator_music_volume";
+const SFX_VOLUME_STORAGE_KEY = "max_click_simulator_sfx_volume";
 const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
 const COMMON_IMAGES = [1,2,3];
 const MAX_IDS = Array.from({length:13},(_,i)=>i+1);
@@ -710,6 +712,8 @@ counter.addEventListener("animationend",e=>{if(e.animationName==="counterTick")c
 const AudioCtx=window.AudioContext||window.webkitAudioContext;
 let audioCtx=null;try{if(AudioCtx)audioCtx=new AudioCtx({latencyHint:"interactive"})}catch{}
 const buffers={},templates={},sources=new Set(),fallbacks=new Set();
+let sfxGain=null;
+if(audioCtx){try{sfxGain=audioCtx.createGain();sfxGain.connect(audioCtx.destination)}catch{}}
 const rareTemplates={gold:new Audio("gold.mp3"),rainbow:new Audio("rainbow.mp3")};
 for(const key of Object.keys(rareTemplates))rareTemplates[key].preload="auto";
 const PLAYLIST=[
@@ -746,6 +750,27 @@ loadTrack(trackIndex);
   document.addEventListener("pointerdown",e=>{if(!menu.hidden&&!menu.contains(e.target))menu.hidden=true},true);
 }
 const musicVolumeSlider=$("music-volume"),musicVolumeValue=$("music-volume-value");
+const sfxVolumeSlider=$("sfx-volume"),sfxVolumeValue=$("sfx-volume-value");
+function readSfxVolume(){
+  const raw=read(SFX_VOLUME_STORAGE_KEY);
+  if(raw===null)return .70;
+  const value=Number(raw);
+  return Number.isFinite(value)?Math.max(0,Math.min(1,value)):.70;
+}
+let sfxVolume=readSfxVolume();
+function setSfxVolume(value,persist=true){
+  const numeric=Number(value);
+  if(!Number.isFinite(numeric))return;
+  sfxVolume=Math.max(0,Math.min(1,numeric/100));
+  if(sfxGain)sfxGain.gain.setTargetAtTime(sfxVolume,audioCtx.currentTime,.015);
+  const percent=Math.round(sfxVolume*100);
+  sfxVolumeSlider.value=String(percent);
+  sfxVolumeValue.textContent=`${percent}%`;
+  if(persist)write(SFX_VOLUME_STORAGE_KEY,String(sfxVolume));
+}
+setSfxVolume(sfxVolume*100,false);
+sfxVolumeSlider.addEventListener("input",()=>setSfxVolume(sfxVolumeSlider.value));
+sfxVolumeSlider.addEventListener("change",()=>setSfxVolume(sfxVolumeSlider.value));
 function readMusicVolume(){
   const raw=read(MUSIC_VOLUME_STORAGE_KEY);
   if(raw===null)return .18;
@@ -776,14 +801,15 @@ function startBackgroundMusic(){
 function unlockAudio(){if(audioCtx && audioCtx.state!=="running")audioCtx.resume().catch(()=>{});startBackgroundMusic()}
 function playSound(i){
   if(!soundEnabled)return;unlockAudio();
-  if(audioCtx && audioCtx.state==="running" && buffers[i]){try{const s=audioCtx.createBufferSource();s.buffer=buffers[i];s.connect(audioCtx.destination);sources.add(s);s.onended=()=>{sources.delete(s);s.disconnect()};s.start(0);return}catch{}}
-  const a=templates[i].cloneNode(true);fallbacks.add(a);const done=()=>fallbacks.delete(a);a.addEventListener("ended",done,{once:true});a.addEventListener("error",done,{once:true});a.play().catch(done);
+  if(sfxVolume<=0)return;
+  if(audioCtx && audioCtx.state==="running" && buffers[i]){try{const s=audioCtx.createBufferSource();s.buffer=buffers[i];s.connect(sfxGain||audioCtx.destination);sources.add(s);s.onended=()=>{sources.delete(s);s.disconnect()};s.start(0);return}catch{}}
+  const a=templates[i].cloneNode(true);a.volume=sfxVolume;fallbacks.add(a);const done=()=>fallbacks.delete(a);a.addEventListener("ended",done,{once:true});a.addEventListener("error",done,{once:true});a.play().catch(done);
 }
 function playRareCue(hit){
-  if(!soundEnabled||!rareTemplates[hit])return;
+  if(!soundEnabled||!rareTemplates[hit]||sfxVolume<=0)return;
   unlockAudio();
   const a=rareTemplates[hit].cloneNode(true);
-  a.volume=hit==="rainbow"?.6:.5;
+  a.volume=(hit==="rainbow"?.6:.5)*sfxVolume;
   fallbacks.add(a);
   const done=()=>fallbacks.delete(a);
   a.addEventListener("ended",done,{once:true});
@@ -1104,6 +1130,7 @@ window.addEventListener("storage",e=>{
   if(e.key===STORAGE_KEY||e.key===BACKUP_KEY)syncGame();
   if(e.key===SOUND_STORAGE_KEY){soundEnabled=read(SOUND_STORAGE_KEY)!=="off";updateSound();if(soundEnabled)startBackgroundMusic();else stopSounds()}
   if(e.key===MUSIC_VOLUME_STORAGE_KEY)setMusicVolume(readMusicVolume()*100,false);
+  if(e.key===SFX_VOLUME_STORAGE_KEY)setSfxVolume(readSfxVolume()*100,false);
 });
 // Rainbow Egg: repeatable rainbow MAX drops; save each copy before animation.
 const collectionPanel=$("collection-panel"),eggPanel=$("egg-panel"),eggOffer=$("egg-offer"),eggBuy=$("egg-buy");
