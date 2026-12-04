@@ -852,7 +852,14 @@ function setSfxVolume(value,persist=true){
   const numeric=Number(value);
   if(!Number.isFinite(numeric))return;
   sfxVolume=Math.max(0,Math.min(1,numeric/100));
-  if(sfxGain)sfxGain.gain.setTargetAtTime(sfxVolume,audioCtx.currentTime,.015);
+  if(sfxGain && audioCtx)sfxGain.gain.setTargetAtTime(sfxVolume,audioCtx.currentTime,.015);
+  // Apply the new SFX level to any currently playing fallback audio instances.
+  for(const audio of fallbacks){
+    if(audio && !audio.paused){
+      const base = audio.dataset.sfxBaseVolume ? Number(audio.dataset.sfxBaseVolume) : 1;
+      audio.volume = Math.max(0, Math.min(1, base * sfxVolume));
+    }
+  }
   const percent=Math.round(sfxVolume*100);
   sfxVolumeSlider.value=String(percent);
   sfxVolumeValue.textContent=`${percent}%`;
@@ -893,13 +900,15 @@ function playSound(i){
   if(!soundEnabled)return;unlockAudio();
   if(sfxVolume<=0)return;
   if(audioCtx && audioCtx.state==="running" && buffers[i]){try{const s=audioCtx.createBufferSource();s.buffer=buffers[i];s.connect(sfxGain||audioCtx.destination);sources.add(s);s.onended=()=>{sources.delete(s);s.disconnect()};s.start(0);return}catch{}}
-  const a=templates[i].cloneNode(true);a.volume=sfxVolume;fallbacks.add(a);const done=()=>fallbacks.delete(a);a.addEventListener("ended",done,{once:true});a.addEventListener("error",done,{once:true});a.play().catch(done);
+  const a=templates[i].cloneNode(true);a.dataset.sfxBaseVolume="1";a.volume=sfxVolume;fallbacks.add(a);const done=()=>fallbacks.delete(a);a.addEventListener("ended",done,{once:true});a.addEventListener("error",done,{once:true});a.play().catch(done);
 }
 function playRareCue(hit){
   if(!soundEnabled||!rareTemplates[hit]||sfxVolume<=0)return;
   unlockAudio();
   const a=rareTemplates[hit].cloneNode(true);
-  a.volume=(hit==="rainbow"?.6:.5)*sfxVolume;
+  const baseVolume=hit==="rainbow"?.6:.5;
+  a.dataset.sfxBaseVolume=String(baseVolume);
+  a.volume=baseVolume*sfxVolume;
   fallbacks.add(a);
   const done=()=>fallbacks.delete(a);
   a.addEventListener("ended",done,{once:true});
@@ -1436,7 +1445,8 @@ collectionPanel.addEventListener("click",e=>{if(e.target!==collectionPanel)retur
 setInterval(renderEggOffer,250);
 
 
-// Button-only UI click sound. Main MAX button keeps its original click audio.
+// All interface button clicks are routed through the SFX volume control.
+// The main MAX button keeps its five escalating click sounds (click1.mp3–click5.mp3).
 const uiClickSoundTemplate = new Audio("clickbutton.mp3");
 uiClickSoundTemplate.preload = "auto";
 document.addEventListener("click", (event) => {
@@ -1444,12 +1454,17 @@ document.addEventListener("click", (event) => {
   if (!(target instanceof Element)) return;
   const button = target.closest("button");
   if (!button || button.id === "max-button" || button.disabled) return;
+  if (!soundEnabled || sfxVolume <= 0) return;
 
   const clickSound = uiClickSoundTemplate.cloneNode();
-  // Tiny pitch variation on each press; keep it subtle and natural.
   clickSound.playbackRate = 0.985 + Math.random() * 0.03;
-  clickSound.volume = 0.62;
-  clickSound.play().catch(() => {});
+  clickSound.dataset.sfxBaseVolume = "0.62";
+  clickSound.volume = Math.min(1, 0.62 * sfxVolume);
+  fallbacks.add(clickSound);
+  const cleanup = () => fallbacks.delete(clickSound);
+  clickSound.addEventListener("ended", cleanup, { once: true });
+  clickSound.addEventListener("error", cleanup, { once: true });
+  clickSound.play().catch(cleanup);
 }, true);
 
 restoreMaxImage();checkShopUnlocks();updateSound();updateUI();
@@ -1545,7 +1560,7 @@ function tone(freq,dur,type="square",vol=.12,delay=0,slide=0){
   o.type=type;o.frequency.setValueAtTime(freq,t);
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+.03);
+  o.connect(g);g.connect(sfxGain||audioCtx.destination);o.start(t);o.stop(t+dur+.03);
 }
 const arp=(notes,type,vol,step=.08,len=.16)=>notes.forEach((f,i)=>tone(f,len,type,vol,i*step));
 const SFX={
