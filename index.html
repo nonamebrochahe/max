@@ -434,6 +434,8 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #settings-panel #music-volume-control,#settings-panel #sfx-volume-control{flex:none;width:100%;height:48px;padding:0 12px;gap:10px;font-size:14px}
 #settings-panel #music-volume,#settings-panel #sfx-volume{width:auto;min-width:0}
 #settings-panel #music-volume-value,#settings-panel #sfx-volume-value{width:44px;font-size:13px}
+.golden-max{position:fixed;z-index:19;width:84px;height:84px;object-fit:cover;border:3px solid #000;background:#fff;cursor:pointer;box-shadow:0 0 0 3px #ffe69b,0 0 24px #ffc933;animation:goldenPulse .9s ease-in-out infinite alternate;touch-action:manipulation}
+@keyframes goldenPulse{to{transform:scale(1.15) rotate(4deg);box-shadow:0 0 0 4px #fff4ad,0 0 40px #ffb300}}
 @media(prefers-reduced-motion:reduce){#max-tilt.moon,#max.moon-arrive,#max-visual.moon-card::after{animation:none!important}}
 </style>
 </head>
@@ -483,12 +485,13 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
     <div class="stat-row"><span>CLICK POWER:</span><span id="stat-power">1 MAX/click</span></div>
   </div>
   <div class="save-tools"><button id="save-now" type="button">SAVE NOW</button><button id="export-save" type="button">EXPORT SAVE</button><button id="import-save" type="button">IMPORT SAVE</button><input id="save-file" type="file" accept=".json,application/json" hidden></div>
-  <p class="save-hint">SPACE: CLICK · A: ACHIEVEMENTS · C: INVENTORY · M: SOUND</p>
+  <p class="save-hint">SPACE: CLICK · A: ACHIEVEMENTS · C: INVENTORY · S: SETTINGS · M: SOUND</p>
   <div id="achievement-list"></div>
 </dialog>
 <dialog id="collection-panel" class="egg-dialog" aria-labelledby="collection-title">
   <div class="panel-header"><h2 id="collection-title">INVENTORY</h2><button id="close-collection" type="button" aria-label="Close inventory">X</button></div>
   <div id="collection-grid"></div>
+  <button id="sell-duplicates" class="settings-toggle" type="button" style="margin-top:12px;min-height:38px;font-size:12px">SELL ALL DUPLICATES</button>
   <p class="collection-note" id="collection-note">Click to equip. Right-click or long-press for SELL / DELETE.</p>
   <div id="inventory-context-menu" hidden role="menu" aria-label="MAX item actions">
     <div id="inventory-context-title">MAX ITEM</div>
@@ -631,6 +634,9 @@ const settingsPanel=$("settings-panel");
 // SETTINGS: should newly dropped MAX (mutations + the 1/134K card) be equipped automatically? Default OFF.
 const AUTO_EQUIP_KEY="max_click_simulator_auto_equip";
 let autoEquipNew=read(AUTO_EQUIP_KEY)==="on";
+function comboWindow(){return COMBO_WINDOW+100*perk("combo")}
+function sellValueOf(id){return Math.floor(getMaxMeta(id).sellValue*(1+.1*perk("sell")))}
+function opt(id){return read("max_click_simulator_opt_"+id)!=="off"}
 const autoSlot=$("auto-slot"),powerSlot=$("power-slot"),powerCard=$("power-card"),powerBuy=$("power-buy"),autoBuyToggle=$("auto-buy-toggle");
 function updateShopVisibility(){const visible=!autoSlot.hidden||!powerSlot.hidden;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden)}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -774,7 +780,7 @@ function maybeMutateMax(){
       return true;
     }
   }
-  if(Math.random()>=MUTATION_CHANCE)return false;
+  if(Math.random()>=MUTATION_CHANCE*(1+.25*perk("mutate")))return false;
   const next=rollMutationMax();
   const item=addInventoryItem(next);if(!item)return false;
   if(autoEquipNew){equipInventoryItem(item.uid,false);restartAnimation(maxImage,"mutation-pop")}
@@ -939,7 +945,16 @@ const ACHIEVEMENTS=[
 ["collector_5","COLLECTOR","Own 5 MAX in your inventory.",s=>s.inventory.length>=5,250],
 ["collector_10","MAX MUSEUM","Own 10 MAX in your inventory.",s=>s.inventory.length>=10,1000],
 ["legend_found","LEGENDARY FIND","Own a Legendary MAX.",s=>s.inventory.some(i=>getMaxMeta(i.id).rarity==="LEGENDARY"),2000],
-["combo_100","COMBO GOD","Reach a combo of 100.",s=>s.bestCombo>=100,300]
+["combo_100","COMBO GOD","Reach a combo of 100.",s=>s.bestCombo>=100,300],
+["manual_1000","CLICK ADDICT","Click MAX manually 1000 times.",s=>s.manual>=1000,300],
+["manual_10000","FINGER OF STEEL","Click MAX manually 10000 times.",s=>s.manual>=10000,3000],
+["total_1m","MAX MILLIONAIRE","Earn 1000000 MAX in total.",s=>s.total>=1000000,25000],
+["total_10m","MAX TYCOON","Earn 10000000 MAX in total.",s=>s.total>=10000000,100000],
+["combo_200","COMBO LEGEND","Reach a combo of 200.",s=>s.bestCombo>=200,1000],
+["power_v200","BEYOND IMPACT","Purchase Click Power V200.",s=>s.clickLevel>=200,5000],
+["collector_20","MAX VAULT","Own 20 MAX in your inventory.",s=>s.inventory.length>=20,3000],
+["epic_found","EPIC FIND","Own an Epic MAX.",s=>s.inventory.some(i=>getMaxMeta(i.id).rarity==="EPIC"),800],
+["special_found","1 IN 134K","Own the 1/134K special card.",s=>s.inventory.some(i=>i.id===SPECIAL_ID),250000]
 ];
 function visibleAchievements(){return ACHIEVEMENTS.filter(a=>isAutoEnabled()||!a[0].startsWith("auto_")||a[3](state))}
 function earned(){const claims=new Set(state.achievementClaims);return new Set(visibleAchievements().filter(a=>claims.has(a[0])).map(a=>a[0]))}
@@ -1157,13 +1172,13 @@ function clickMax(){
   const now=performance.now();
   if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open||settingsPanel.open||now-lastTrigger<15||state.balance>=LIMIT)return;
   lastTrigger=now;collectAuto();
-  const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;
+  const within=lastClick!==null&&now-lastClick<=comboWindow();
   combo=within?combo+1:1;
   soundIndex=within&&soundIndex<TOTAL_SOUNDS?soundIndex+1:(Math.random()<.5?1:2);
   lastClick=now;state.bestCombo=Math.max(state.bestCombo,combo);playSound(soundIndex);
   if(combo>=25&&!frenzyActive()){frenzyUntil=now+10000+2000*perk("frenzy");notify("FRENZY!","10 SEC · x2 MAX");playRareCue("gold")}
   clearTimeout(comboTimer);comboDisplay.textContent=`COMBO: x${combo}`+(frenzyActive()?" · FRENZY x2":"");comboDisplay.classList.toggle("visible",combo>=3);
-  comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);
+  comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},comboWindow());
   creditManualHit();
   if(maybeMutateMax())playRareCue("rainbow");
   animateHit();
@@ -1211,9 +1226,15 @@ $("close-settings").addEventListener("click",()=>settingsPanel.close());
 function updateAutoEquipButton(){const b=$("auto-equip-toggle");b.setAttribute("aria-pressed",String(autoEquipNew));b.textContent=`AUTO EQUIP NEW MAX: ${autoEquipNew?"ON":"OFF"}`;b.title=autoEquipNew?"New MAX drops are equipped automatically":"New MAX drops go to the inventory only"}
 $("auto-equip-toggle").addEventListener("click",()=>{autoEquipNew=!autoEquipNew;write(AUTO_EQUIP_KEY,autoEquipNew?"on":"off");updateAutoEquipButton()});
 updateAutoEquipButton();
+for(const [id,label] of [["float","FLOATING NUMBERS"],["rain","MAX RAIN EVENTS"],["golden","GOLDEN MAX EVENTS"]]){
+  const b=document.createElement("button");b.type="button";b.className="settings-toggle";
+  const paint=()=>{b.setAttribute("aria-pressed",String(opt(id)));b.textContent=`${label}: ${opt(id)?"ON":"OFF"}`};
+  b.addEventListener("click",()=>{write("max_click_simulator_opt_"+id,opt(id)?"off":"on");paint()});paint();
+  document.querySelector("#settings-panel .settings-body").append(b);
+}
 settingsPanel.addEventListener("click",e=>{if(e.target!==settingsPanel)return;const r=settingsPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)settingsPanel.close()});
 panel.addEventListener("click",e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()});
-document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(eggPanel.open||settingsPanel.open)return;if(k==="c"&&!panel.open){e.preventDefault();collectionPanel.open?collectionPanel.close():openCollection();return}if(collectionPanel.open)return;if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){if(e.target instanceof HTMLButtonElement && e.target!==maxButton)return;e.preventDefault();clickMax()}if(k==="m"){e.preventDefault();toggleSound()}});
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(eggPanel.open||settingsPanel.open)return;if(k==="c"&&!panel.open){e.preventDefault();collectionPanel.open?collectionPanel.close():openCollection();return}if(collectionPanel.open)return;if(k==="s"&&!panel.open){e.preventDefault();settingsPanel.showModal();return}if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){if(e.target instanceof HTMLButtonElement && e.target!==maxButton)return;e.preventDefault();clickMax()}if(k==="m"){e.preventDefault();toggleSound()}});
 window.addEventListener("storage",e=>{
   if(e.key===STORAGE_KEY||e.key===BACKUP_KEY)syncGame();
   if(e.key===SOUND_STORAGE_KEY){soundEnabled=read(SOUND_STORAGE_KEY)!=="off";updateSound();if(soundEnabled)startBackgroundMusic();else stopSounds()}
@@ -1258,7 +1279,7 @@ function openInventoryMenu(uid,x,y){
   const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;
   contextItemUid=uid;const meta=getMaxMeta(item.id);
   $("inventory-context-title").textContent=`MAX ${item.id} · ${meta.rarity}`;
-  $("inventory-context-sell").textContent=`SELL ONE · +${meta.sellValue.toLocaleString("en-US")} MAX`;
+  $("inventory-context-sell").textContent=`SELL ONE · +${sellValueOf(item.id).toLocaleString("en-US")} MAX`;
   inventoryContextMenu.hidden=false;
   const rect=inventoryContextMenu.getBoundingClientRect();
   inventoryContextMenu.style.left=`${Math.max(8,Math.min(x,window.innerWidth-rect.width-8))}px`;
@@ -1285,7 +1306,7 @@ function removeInventoryItem(uid,mode){
   let sale=0;
   if(mode==="sell"){
     // Fixed base sell value: no rarity multiplier and no duplicate-count multiplier.
-    sale=Math.min(getMaxMeta(item.id).sellValue,LIMIT-state.balance);
+    sale=Math.min(sellValueOf(item.id),LIMIT-state.balance);
     state.balance+=sale;
     state.total=plus(state.total,sale);
   }
@@ -1407,6 +1428,18 @@ $("inventory-context-equip").addEventListener("click",()=>{const uid=contextItem
 $("inventory-context-sell").addEventListener("click",()=>{const uid=contextItemUid;if(uid!==null)removeInventoryItem(uid,"sell")});
 $("inventory-context-delete").addEventListener("click",()=>{const uid=contextItemUid;if(uid===null)return;const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;if(confirm(`Delete MAX ${item.id} permanently?`))removeInventoryItem(uid,"delete");else closeInventoryMenu()});
 $("inventory-context-cancel").addEventListener("click",closeInventoryMenu);
+$("sell-duplicates").addEventListener("click",()=>{
+  syncGame();const keep=new Map();
+  for(const it of state.inventory){if(!keep.has(it.id)||it.uid===state.equippedUid)keep.set(it.id,it.uid)}
+  const sell=state.inventory.filter(it=>keep.get(it.id)!==it.uid);
+  if(!sell.length){notify("NO DUPLICATES","NOTHING TO SELL");return}
+  const total=sell.reduce((a,it)=>a+sellValueOf(it.id),0);
+  if(!confirm(`Sell ${sell.length} duplicate MAX for +${fmt(total)} MAX? One of each kind is kept.`))return;
+  const gone=new Set(sell.map(it=>it.uid));state.inventory=state.inventory.filter(it=>!gone.has(it.uid));
+  for(const it of sell)if(it.id>=11&&it.id<=13){const i=state.eggCollection.indexOf(it.id);if(i>=0)state.eggCollection.splice(i,1)}
+  const gain=Math.min(total,LIMIT-state.balance);state.balance+=gain;state.total=plus(state.total,gain);
+  saveGame();updateUI();renderCollection();notify("DUPLICATES SOLD",`${sell.length} MAX · +${fmt(gain)} MAX`);checkAchievements();
+});
 document.addEventListener("pointerdown",e=>{if(!inventoryContextMenu.hidden&&!inventoryContextMenu.contains(e.target))closeInventoryMenu()});
 collectionPanel.addEventListener("close",closeInventoryMenu);
 eggBuy.addEventListener("click",buyEgg);$("collection-button").addEventListener("click",openCollection);$("close-collection").addEventListener("click",()=>collectionPanel.close());
@@ -1465,7 +1498,7 @@ const rainLayer=document.createElement("div");rainLayer.id="rain-layer";document
 let rainActive=false;
 function rainReward(){return Math.max(25,getClickPower()*10,Math.floor(state.balance*0.01))}
 function startRain(){
-  if(rainActive||document.hidden||panel.open||collectionPanel.open||eggPanel.open)return;
+  if(!opt("rain")||rainActive||document.hidden||panel.open||collectionPanel.open||eggPanel.open)return;
   rainActive=true;notify("MAX RAIN!","CLICK THE FALLING MAX!");playRareCue("gold");
   let spawned=0;
   const iv=setInterval(()=>{
@@ -1479,6 +1512,15 @@ function startRain(){
   },500);
 }
 (function scheduleRain(){setTimeout(()=>{startRain();scheduleRain()},(60000+Math.random()*60000)*Math.pow(.9,perk("rain")))})();
+function startGolden(){
+  if(!opt("golden")||document.hidden||panel.open||collectionPanel.open||eggPanel.open||settingsPanel.open)return;
+  const el=new Image();el.src=maxSrc(currentImage||1);el.className="golden-max";el.draggable=false;
+  el.style.left=(40+Math.random()*Math.max(10,innerWidth-160))+"px";el.style.top=(90+Math.random()*Math.max(10,innerHeight-260))+"px";
+  const kill=setTimeout(()=>el.remove(),9000);
+  el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();clearTimeout(kill);const g=creditBonus(Math.max(1000,Math.floor(state.balance*.05)));popFx(el,g);el.remove();notify("GOLDEN MAX!",`+${fmt(g)} MAX`);playRareCue("gold")});
+  document.body.append(el);notify("GOLDEN MAX!","CLICK IT FAST!");
+}
+(function scheduleGolden(){setTimeout(()=>{startGolden();scheduleGolden()},120000+Math.random()*180000)})();
 // Secret code: ↑↑↓↓←→←→ B A  (one-time +1000 MAX)
 const KONAMI=["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];let kPos=0;
 document.addEventListener("keydown",e=>{
@@ -1496,7 +1538,7 @@ const saveBU=()=>write(BU_KEY,JSON.stringify(bu));
 // Floating +N on every manual click
 maxButton.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"&&e.button!==0)return;
-  if(state.lastReward==null||panel.open||collectionPanel.open||eggPanel.open)return;
+  if(!opt("float")||state.lastReward==null||panel.open||collectionPanel.open||eggPanel.open)return;
   const f=document.createElement("div");f.className="float-gain";f.textContent=`+${state.lastReward}`;
   f.style.left=(e.clientX-18+Math.random()*24-12)+"px";f.style.top=(e.clientY-30)+"px";
   document.body.append(f);setTimeout(()=>f.remove(),820);
@@ -1505,6 +1547,7 @@ maxButton.addEventListener("pointerdown",e=>{
 const _creditManualHit=creditManualHit;
 creditManualHit=function(){
   _creditManualHit();
+  if(perk("crit")&&Math.random()<.02*perk("crit")){const g=creditBonus((state.lastReward||1)*4);notify("CRITICAL CLICK!",`x5 · +${fmt(g)} MAX`);playRareCue("rainbow")}
   if(Math.random()<.005+.0025*perk("lucky")){const g=creditBonus(Math.max(50,(state.lastReward||1)*10));bu.lucky++;saveBU();notify("LUCKY CLICK!",`+${g} MAX`);playRareCue("gold")}
 };
 // Daily reward with streak (max 7 days)
@@ -1519,7 +1562,8 @@ creditManualHit=function(){
 const QUESTS=[
 {t:"CLICK 100 TIMES",k:"manual",n:100,r:150},{t:"CLICK 300 TIMES",k:"manual",n:300,r:500},
 {t:"EARN 1000 MAX",k:"total",n:1000,r:200},{t:"EARN 5000 MAX",k:"total",n:5000,r:800},
-{t:"REACH COMBO 20",k:"combo",n:20,r:200},{t:"REACH COMBO 40",k:"combo",n:40,r:600}
+{t:"REACH COMBO 20",k:"combo",n:20,r:200},{t:"REACH COMBO 40",k:"combo",n:40,r:600},
+{t:"CLICK 1000 TIMES",k:"manual",n:1000,r:1500},{t:"EARN 25000 MAX",k:"total",n:25000,r:3000},{t:"REACH COMBO 60",k:"combo",n:60,r:1200}
 ];
 const qBox=document.createElement("div");qBox.id="quest-box";
 qBox.innerHTML='<b id="quest-title"></b><div id="quest-bar"><div id="quest-fill"></div></div><div id="quest-meta"></div>';
@@ -1606,7 +1650,11 @@ const PERKS=[
  {id:"rain",name:"RAIN MAKER",max:5,desc:"MAX RAIN comes 10% more often per level"},
  {id:"frenzy",name:"FRENZY EXTENDER",max:5,desc:"+2 seconds of FRENZY per level"},
  {id:"egg",name:"EGG DISCOUNT",max:5,desc:"Rainbow Egg costs 10% less per level"},
- {id:"start",name:"HEAD START",max:5,desc:"+100 starting MAX per rebirth level, per level"}
+ {id:"start",name:"HEAD START",max:5,desc:"+100 starting MAX per rebirth level, per level"},
+ {id:"crit",name:"CRITICAL CLICK",max:10,desc:"+2% chance of a x5 critical click per level"},
+ {id:"mutate",name:"MUTATION LUCK",max:5,desc:"+25% mutation chance per level"},
+ {id:"sell",name:"MERCHANT",max:5,desc:"+10% MAX when selling per level"},
+ {id:"combo",name:"COMBO KEEPER",max:5,desc:"+100 ms combo window per level"}
 ];
 const perkPanel=document.createElement("dialog");perkPanel.id="perk-panel";perkPanel.className="egg-dialog";
 perkPanel.innerHTML='<div class="panel-header"><h2><img class="rp-icon" src="rp.png" alt="" draggable="false" onerror="this.remove()"> REBIRTH PERKS</h2><button id="close-perks" type="button" aria-label="Close perks">X</button></div><p id="perk-rp" style="font-size:13px;margin:14px 0"></p><div id="perk-list"></div><p class="collection-note">You earn 1 RP for every rebirth. Perks are permanent.</p>';
@@ -1637,7 +1685,7 @@ perkBtn.addEventListener("click",()=>{if(panel.open||collectionPanel.open||eggPa
 $("close-perks").addEventListener("click",()=>perkPanel.close());
 perkPanel.addEventListener("click",e=>{if(e.target!==perkPanel)return;const r=perkPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)perkPanel.close()});
 // Keep game hotkeys from opening other panels on top of the perks window
-document.addEventListener("keydown",e=>{if(perkPanel.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
+document.addEventListener("keydown",e=>{if(perkPanel.open&&[" ","a","c","m","s"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
 setInterval(updatePerkBtn,500);updatePerkBtn();
 console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 
