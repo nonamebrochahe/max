@@ -547,6 +547,10 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 @keyframes wxMeteor{0%{opacity:0;transform:translate(0,0) rotate(35deg)}12%{opacity:1}100%{opacity:0;transform:translate(190px,133px) rotate(35deg)}}
 #collection-grid .mut-fx.fog{background:linear-gradient(180deg,rgba(235,241,247,.55),rgba(210,220,230,.3));animation:wxFogBreath 5s ease-in-out infinite alternate}
 #collection-grid .mut-fx.meteor{background:radial-gradient(1.2px 1.2px at 20% 20%,#fff,transparent),radial-gradient(1.2px 1.2px at 75% 35%,#fff,transparent),radial-gradient(1.2px 1.2px at 45% 75%,#ffd9a8,transparent),linear-gradient(135deg,rgba(255,150,60,.25),rgba(40,20,90,.28));box-shadow:inset 0 0 10px 1px rgba(255,170,90,.8);animation:wxTwinkle 2.5s ease-in-out infinite alternate}
+.power-shop-card .buy-amount-row{width:100%;box-sizing:border-box;margin:0}
+.power-shop-card .buy-amount{flex:1 1 0;width:0;min-width:36px;color:#111;-webkit-text-fill-color:#111;background:#fff}
+.power-shop-card .buy-amount::placeholder{color:#9a9a9a;-webkit-text-fill-color:#9a9a9a;opacity:1}
+.power-shop-card .amt-max{flex:none}
 </style>
 </head>
 <body>
@@ -571,7 +575,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 <div id="shop" hidden>
 <button id="auto-buy-toggle" type="button" aria-pressed="false">AUTO BUY: OFF</button>
 <div id="auto-slot" hidden><div id="shop-card" class="shop-card"><div id="shop-title" class="shop-title"></div><div id="shop-description" class="shop-description"></div><label class="buy-amount-row" for="auto-amount">BUY AMOUNT <input id="auto-amount" class="buy-amount" type="text" value="" placeholder="99" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Auto Clicker buy amount" title="Enter a whole number or MAX"></label><button id="buy-button" class="buy-button" type="button"></button></div></div>
-<div id="power-slot" hidden><div id="power-card" class="shop-card power-shop-card"><div id="power-title" class="shop-title"></div><div id="power-description" class="shop-description"></div><label class="buy-amount-row" for="power-amount">BUY AMOUNT <input id="power-amount" class="buy-amount" type="text" value="" placeholder="99" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Click Power buy amount" title="Enter a whole number or MAX"><button id="power-max" class="amt-max" type="button" aria-pressed="false" title="Toggle MAX / 1">MAX</button></label><button id="power-buy" class="buy-button power-buy-button" type="button"></button></div></div>
+<div id="power-slot" hidden><div id="power-card" class="shop-card power-shop-card"><div id="power-title" class="shop-title"></div><div id="power-description" class="shop-description"></div><label class="buy-amount-row" for="power-amount">AMOUNT <input id="power-amount" class="buy-amount" type="text" value="" placeholder="99" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Click Power buy amount" title="Enter a whole number or MAX"><button id="power-max" class="amt-max" type="button" aria-pressed="false" title="Toggle MAX / 1">MAX</button></label><button id="power-buy" class="buy-button power-buy-button" type="button"></button></div></div>
 </div>
 <div id="notification" role="status"><div id="notification-title"></div><div id="notification-text"></div></div>
 <dialog id="settings-panel" class="egg-dialog" aria-labelledby="settings-title">
