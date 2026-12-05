@@ -436,10 +436,46 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #settings-panel #music-volume-value,#settings-panel #sfx-volume-value{width:44px;font-size:13px}
 .golden-max{position:fixed;z-index:19;width:84px;height:84px;object-fit:cover;border:3px solid #000;background:#fff;cursor:pointer;box-shadow:0 0 0 3px #ffe69b,0 0 24px #ffc933;animation:goldenPulse .9s ease-in-out infinite alternate;touch-action:manipulation}
 @keyframes goldenPulse{to{transform:scale(1.15) rotate(4deg);box-shadow:0 0 0 4px #fff4ad,0 0 40px #ffb300}}
+/* WEATHER MUTATIONS: visual layer on the equipped MAX */
+#max-weather{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s}
+#max-weather[class*="w-"]{opacity:1}
+#weather-badge{font-size:12px;background:#fff;color:#111;border:2px solid #111;padding:3px 7px}
+.w-frozen{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/40px 52px,radial-gradient(circle,#fff 0 1.5px,transparent 2.5px) 20px 26px/40px 52px,linear-gradient(160deg,rgba(200,240,255,.55),rgba(110,185,255,.3));box-shadow:inset 0 0 44px rgba(200,240,255,.95);animation:snowFall 3s linear infinite}
+@keyframes snowFall{to{background-position:0 52px,20px 78px,0 0}}
+.w-windy{background:repeating-linear-gradient(100deg,transparent 0 26px,rgba(255,255,255,.7) 26px 28px,transparent 28px 70px),linear-gradient(90deg,rgba(220,240,255,.25),transparent);background-size:140px 100%,100% 100%;animation:windMove .9s linear infinite}
+@keyframes windMove{to{background-position:-140px 0,0 0}}
+.w-rainy{background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(70,120,220,.65) 14px 16px),linear-gradient(rgba(60,90,160,.28),rgba(60,90,160,.28));background-size:44px 60px,100% 100%;animation:rainMove .5s linear infinite}
+@keyframes rainMove{to{background-position:-18px 60px,0 0}}
+.w-stormy{background:repeating-linear-gradient(105deg,transparent 0 12px,rgba(150,180,255,.7) 12px 14px),linear-gradient(rgba(20,25,60,.5),rgba(20,25,60,.5));background-size:40px 54px,100% 100%;animation:rainMove .35s linear infinite}
+.w-stormy::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:stormFlash 3.2s infinite}
+@keyframes stormFlash{0%,88%,100%{opacity:0}90%{opacity:.8}92%{opacity:.1}94%{opacity:.7}}
+.w-aurora{background:linear-gradient(120deg,rgba(60,255,170,.5),rgba(160,90,255,.5),rgba(60,200,255,.5),rgba(60,255,170,.5));background-size:300% 300%;box-shadow:inset 0 0 40px rgba(120,255,220,.8);animation:moonDrift 4s ease-in-out infinite}
+#max-weather.perm{opacity:.7}
+#collection-grid .inventory-mut{position:absolute;left:4px;bottom:4px;z-index:3;padding:2px 4px;font-size:8px;line-height:1.1;background:#fff;color:#111;border:1px solid #111;pointer-events:none}
+/* SCREEN-WIDE WEATHER: drifting clouds, rain, snow, storm flashes and an aurora night sky */
+#sky-fx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1s;overflow:hidden}
+#sky-fx[class*="s-"]{opacity:1}
+#sky-fx::before,#sky-fx::after{content:"";position:absolute;left:0;right:0;height:260px;opacity:.9;background:radial-gradient(ellipse 230px 62px at 180px 70px,var(--c),transparent 72%),radial-gradient(ellipse 300px 80px at 520px 140px,var(--c),transparent 72%),radial-gradient(ellipse 200px 55px at 860px 60px,var(--c),transparent 72%),radial-gradient(ellipse 280px 75px at 1150px 160px,var(--c),transparent 72%),radial-gradient(ellipse 240px 60px at 1300px 90px,var(--c),transparent 72%);background-size:1400px 260px;background-repeat:repeat-x;animation:skyDrift var(--sp,50s) linear infinite}
+#sky-fx::before{top:0}
+#sky-fx::after{bottom:0;--sp:75s;animation-direction:reverse;transform:scaleY(-1)}
+@keyframes skyDrift{to{background-position:-1400px 0}}
+#sky-fx.s-windy{--c:rgba(205,215,230,.65);--sp:14s}
+#sky-fx.s-rainy{--c:rgba(125,140,165,.65);--sp:70s;background:radial-gradient(ellipse 1.5px 9px at 50% 50%,rgba(70,120,220,.6) 98%,transparent) 0 0/34px 70px,radial-gradient(ellipse 1.5px 9px at 50% 50%,rgba(70,120,220,.6) 98%,transparent) 17px 35px/34px 70px;animation:rainScreen .5s linear infinite}
+#sky-fx.s-stormy{--c:rgba(50,58,82,.8);--sp:45s;background:radial-gradient(ellipse 1.5px 10px at 50% 50%,rgba(175,200,255,.7) 98%,transparent) 0 0/34px 70px,radial-gradient(ellipse 1.5px 10px at 50% 50%,rgba(175,200,255,.7) 98%,transparent) 17px 35px/34px 70px,linear-gradient(rgba(25,30,55,.55),rgba(25,30,55,.4));animation:rainStorm .32s linear infinite,skyFlash 4s infinite}
+#sky-fx.s-frozen{--c:rgba(215,235,255,.65);--sp:35s;background:radial-gradient(circle,#9fc7f5 0 3px,transparent 4px) 0 0/90px 120px,radial-gradient(circle,#b9d8fa 0 2px,transparent 3px) 45px 60px/90px 120px,linear-gradient(rgba(190,225,255,.4),rgba(190,225,255,.15));animation:snowScreen 6s linear infinite}
+@keyframes rainScreen{to{background-position:0 70px,17px 105px}}
+@keyframes rainStorm{to{background-position:0 70px,17px 105px,0 0}}
+@keyframes snowScreen{to{background-position:0 120px,45px 180px,0 0}}
+@keyframes skyFlash{0%,88%,100%{filter:none}90%{filter:brightness(2.6)}92%{filter:brightness(1)}94%{filter:brightness(2.2)}}
+#sky-fx.s-aurora{background:radial-gradient(1px 1px at 8% 12%,#fff 98%,transparent),radial-gradient(2px 2px at 22% 28%,#cfe 98%,transparent),radial-gradient(1px 1px at 37% 8%,#fff 98%,transparent),radial-gradient(2px 2px at 61% 16%,#fff 98%,transparent),radial-gradient(1px 1px at 76% 30%,#dcf 98%,transparent),radial-gradient(2px 2px at 91% 10%,#fff 98%,transparent),radial-gradient(1px 1px at 48% 42%,#fff 98%,transparent),radial-gradient(1px 1px at 14% 60%,#fff 98%,transparent),radial-gradient(1px 1px at 84% 56%,#fff 98%,transparent),linear-gradient(#050818,#0d1a40 60%,rgba(13,26,64,.6))}
+#sky-fx.s-aurora::before{top:0;height:75%;background:linear-gradient(100deg,transparent 5%,rgba(60,255,170,.6) 28%,rgba(130,100,255,.55) 52%,rgba(60,220,255,.55) 74%,transparent 95%);background-size:100% 100%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(#000 0,#000 40%,transparent 100%);mask-image:linear-gradient(#000 0,#000 40%,transparent 100%);animation:auroraWave 8s ease-in-out infinite alternate}
+#sky-fx.s-aurora::after{top:6%;bottom:auto;height:60%;transform:none;background:linear-gradient(80deg,transparent 15%,rgba(255,110,220,.5) 40%,rgba(80,255,200,.55) 68%,transparent 92%);background-size:100% 100%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(#000 0,#000 40%,transparent 100%);mask-image:linear-gradient(#000 0,#000 40%,transparent 100%);animation:auroraWave 11s ease-in-out infinite alternate-reverse}
+@keyframes auroraWave{from{transform:translateX(-7%) skewX(-10deg) scaleY(.85);filter:blur(30px) hue-rotate(0deg)}to{transform:translateX(7%) skewX(10deg) scaleY(1.15);filter:blur(36px) hue-rotate(60deg)}}
 @media(prefers-reduced-motion:reduce){#max-tilt.moon,#max.moon-arrive,#max-visual.moon-card::after{animation:none!important}}
 </style>
 </head>
 <body>
+<div id="sky-fx" aria-hidden="true"></div>
 <div id="top-controls">
   <button id="sound-button" class="control-button" type="button" aria-pressed="true">SOUND: ON</button>
   <button id="achievements-button" class="control-button" type="button">ACHIEVEMENTS</button>
@@ -447,9 +483,9 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   <button id="settings-button" class="control-button" type="button">SETTINGS</button>
 </div>
 <div id="stage"><div id="max-frame">
-  <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
+  <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span><span id="max-weather" aria-hidden="true"></span></span></span></button>
 </div></div>
-<div id="max-hud"><img id="music-cover" src="music1.jpg" alt="Now playing" draggable="false" title="Right-click / long-press: SKIP"><span id="music-title"></span><span id="power-income">+1 MAX/click</span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
+<div id="max-hud"><img id="music-cover" src="music1.jpg" alt="Now playing" draggable="false" title="Right-click / long-press: SKIP"><span id="music-title"></span><span id="weather-badge" hidden></span><span id="power-income">+1 MAX/click</span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
 <div id="music-menu" hidden><button id="music-skip" type="button">SKIP ▶▶</button></div>
 <div id="combo">COMBO: x0</div>
 <aside id="egg-offer" hidden aria-label="Limited Rainbow Egg offer">
@@ -533,6 +569,7 @@ const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
 const COMMON_IMAGES = [1,2,3];
 const SPECIAL_ID = 14; // MOON BLUE special card -> maxspecialcard1.png (no colour in the png, colour comes from CSS effects)
 const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID];
+const MUT_MULT={windy:1.25,rainy:1.5,frozen:1.75,stormy:2,aurora:3}; // permanent per-card mutations
 const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks.
 const SPECIAL_CHANCE = 1/134000; // MOON BLUE special: 1 in 134,000 manual clicks.
 const LEGENDARY_MUTATION_CHANCE = 0.01; // 1% of mutation drops are MAX10.
@@ -574,16 +611,16 @@ function parseSave(raw){
 }
 function sanitizeInventory(rawInventory,legacyEggs,equippedImage){
   const items=[],used=new Set();let nextUid=1;
-  const add=(rawId,rawUid)=>{
+  const add=(rawId,rawUid,rawMut)=>{
     const id=Number(rawId);if(!MAX_IDS.includes(id))return;
     let uid=asInt(rawUid,0);
     if(uid<1||used.has(uid)){while(used.has(nextUid))nextUid++;uid=nextUid}
-    used.add(uid);nextUid=Math.max(nextUid,uid+1);items.push({uid,id});
+    used.add(uid);nextUid=Math.max(nextUid,uid+1);items.push(MUT_MULT[rawMut]?{uid,id,mut:rawMut}:{uid,id});
   };
   if(Array.isArray(rawInventory)){
     for(const item of rawInventory){
       if(typeof item==="number")add(item,0);
-      else if(item&&typeof item==="object")add(item.id,item.uid);
+      else if(item&&typeof item==="object")add(item.id,item.uid,item.mut);
     }
   }else{
     if(Array.isArray(legacyEggs))for(const id of legacyEggs)add(id,0);
@@ -634,9 +671,40 @@ const settingsPanel=$("settings-panel");
 // SETTINGS: should newly dropped MAX (mutations + the 1/134K card) be equipped automatically? Default OFF.
 const AUTO_EQUIP_KEY="max_click_simulator_auto_equip";
 let autoEquipNew=read(AUTO_EQUIP_KEY)==="on";
+const WEATHERS=[{id:"windy",name:"WINDY",mult:1.5,w:35},{id:"rainy",name:"RAINY",mult:1.75,w:30},{id:"frozen",name:"FROZEN",mult:2,w:20},{id:"stormy",name:"STORMY",mult:3,w:12},{id:"aurora",name:"AURORA",mult:5,w:3}];
+let weather=null,nextWeatherAt=Date.now()+25000;
+function weatherMult(){return weather?weather.mult:1}
+function updateWeatherBadge(){const b=$("weather-badge");b.hidden=!weather;if(weather)b.textContent=`${weather.name} x${weather.mult} · ${Math.max(0,Math.ceil((weather.until-Date.now())/1000))}s`}
+function setWeather(def){
+  weather=def?{...def,until:Date.now()+45000+Math.random()*30000}:null;
+  $("sky-fx").className=def?"s-"+def.id:"";
+  nextWeatherAt=Date.now()+40000+Math.random()*50000;
+  if(def)notify("WEATHER MUTATION!",`${def.name} · x${def.mult} MAX · ${Math.round((weather.until-Date.now())/1000)}s`);
+  updateWeatherBadge();updateUI();
+}
+function tickWeather(){
+  const now=Date.now();
+  if(!opt("weather")){if(weather)setWeather(null);return}
+  if(weather){if(now>=weather.until)setWeather(null);else updateWeatherBadge();return}
+  if(now<nextWeatherAt||document.hidden||eggPanel.open||hatching)return;
+  let r=Math.random()*WEATHERS.reduce((a,x)=>a+x.w,0);
+  for(const x of WEATHERS){r-=x.w;if(r<0){setWeather(x);return}}
+}
+setInterval(tickWeather,1000);
 function comboWindow(){return COMBO_WINDOW+100*perk("combo")}
 function sellValueOf(id){return Math.floor(getMaxMeta(id).sellValue*(1+.1*perk("sell")))}
 function opt(id){return read("max_click_simulator_opt_"+id)!=="off"}
+// A mutation only drops WHILE its weather is active, per manual click on the equipped MAX. Permanent once earned.
+const MUT_CHANCE={windy:.005,rainy:.004,frozen:.003,stormy:.0015,aurora:.0005};
+function equippedItem(){return state.inventory.find(i=>i.uid===state.equippedUid)}
+function mutMult(){const it=equippedItem();return it&&it.mut?MUT_MULT[it.mut]||1:1}
+function paintMutFx(){const it=equippedItem();const id=weather?weather.id:(it&&it.mut)||"";const cls=id?"w-"+id+(weather?"":" perm"):"";const fx=$("max-weather");if(fx.className!==cls)fx.className=cls}
+function maybeWeatherMutation(){
+  if(!weather)return;const it=equippedItem();if(!it||it.mut)return;
+  if(Math.random()>=MUT_CHANCE[weather.id]*(1+.25*perk("mutate")))return;
+  it.mut=weather.id;saveGame();updateUI();if(collectionPanel.open)renderCollection();
+  notify("PERMANENT MUTATION!",`${weather.name} MAX · x${MUT_MULT[weather.id]} FOREVER`);playRareCue("rainbow");
+}
 const autoSlot=$("auto-slot"),powerSlot=$("power-slot"),powerCard=$("power-card"),powerBuy=$("power-buy"),autoBuyToggle=$("auto-buy-toggle");
 function updateShopVisibility(){const visible=!autoSlot.hidden||!powerSlot.hidden;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden)}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -649,6 +717,7 @@ function paintHit(){
   const hit=state.nextHit;
   frame.classList.toggle("gold-hit",hit==="gold");
   frame.classList.toggle("rainbow-hit",hit==="rainbow");
+  paintMutFx();
   // MOON BLUE special card: colour + aura come from these two classes.
   frame.classList.toggle("moon-card",currentImage===SPECIAL_ID);
   $("max-tilt").classList.toggle("moon",currentImage===SPECIAL_ID);
@@ -661,6 +730,8 @@ function previewManualReward(){
   let reward=BigInt(getClickPower())*BigInt(HIT_MULTIPLIER[state.nextHit])*BigInt(Math.round(getMaxMeta(currentImage).multiplier*100))/100n;
   if(frenzyActive())reward*=2n;
   reward=reward*BigInt(Math.round(rebirthMult()*100))/100n;
+  reward=reward*BigInt(Math.round(weatherMult()*100))/100n;
+  reward=reward*BigInt(Math.round(mutMult()*100))/100n;
   const room=BigInt(LIMIT-state.balance);
   return Number(reward>room?room:reward);
 
@@ -737,6 +808,7 @@ function addInventoryItem(id){
 function equipInventoryItem(uid,persist=false){
   const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return false;
   const previousImage=currentImage;
+  if(weather&&state.equippedUid!==item.uid)setWeather(null);
   state.equippedUid=item.uid;state.equippedImage=item.id;currentImage=item.id;
   maxImage.src=maxSrc(item.id);frame.classList.remove("bounce");paintHit();
   // Settle animation for the MOON BLUE card whenever it becomes the equipped card.
@@ -769,6 +841,7 @@ function rollMutationMax(){
   return 1;
 }
 function maybeMutateMax(){
+  maybeWeatherMutation();
   // MOON BLUE special card: 1 / 134,000 per manual click. Auto-equips with a settle animation.
   if(Math.random()<SPECIAL_CHANCE){
     const special=addInventoryItem(SPECIAL_ID);
@@ -1226,7 +1299,7 @@ $("close-settings").addEventListener("click",()=>settingsPanel.close());
 function updateAutoEquipButton(){const b=$("auto-equip-toggle");b.setAttribute("aria-pressed",String(autoEquipNew));b.textContent=`AUTO EQUIP NEW MAX: ${autoEquipNew?"ON":"OFF"}`;b.title=autoEquipNew?"New MAX drops are equipped automatically":"New MAX drops go to the inventory only"}
 $("auto-equip-toggle").addEventListener("click",()=>{autoEquipNew=!autoEquipNew;write(AUTO_EQUIP_KEY,autoEquipNew?"on":"off");updateAutoEquipButton()});
 updateAutoEquipButton();
-for(const [id,label] of [["float","FLOATING NUMBERS"],["rain","MAX RAIN EVENTS"],["golden","GOLDEN MAX EVENTS"]]){
+for(const [id,label] of [["float","FLOATING NUMBERS"],["rain","MAX RAIN EVENTS"],["golden","GOLDEN MAX EVENTS"],["weather","WEATHER MUTATIONS"]]){
   const b=document.createElement("button");b.type="button";b.className="settings-toggle";
   const paint=()=>{b.setAttribute("aria-pressed",String(opt(id)));b.textContent=`${label}: ${opt(id)?"ON":"OFF"}`};
   b.addEventListener("click",()=>{write("max_click_simulator_opt_"+id,opt(id)?"off":"on");paint()});paint();
@@ -1334,7 +1407,8 @@ function renderCollection(){
     // MOON BLUE card: same colour layer as the big card, full-size in the thumbnail.
     if(item.id===SPECIAL_ID){const fx=document.createElement("span");fx.className="moon-fx";fx.setAttribute("aria-hidden","true");picture.append(fx)}
     const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=String(meta.rarity);picture.append(rarity);
-    const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${meta.multiplier}`;picture.append(mult);
+    const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${+(meta.multiplier*(MUT_MULT[item.mut]||1)).toFixed(2)}`;picture.append(mult);
+    if(item.mut){const mf=document.createElement("span");mf.className="w-"+item.mut;mf.style.cssText="position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.7";picture.append(mf);const mt=document.createElement("span");mt.className="inventory-mut";mt.textContent=item.mut.toUpperCase();picture.append(mt)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
     button.addEventListener("click",()=>{
@@ -1430,8 +1504,8 @@ $("inventory-context-delete").addEventListener("click",()=>{const uid=contextIte
 $("inventory-context-cancel").addEventListener("click",closeInventoryMenu);
 $("sell-duplicates").addEventListener("click",()=>{
   syncGame();const keep=new Map();
-  for(const it of state.inventory){if(!keep.has(it.id)||it.uid===state.equippedUid)keep.set(it.id,it.uid)}
-  const sell=state.inventory.filter(it=>keep.get(it.id)!==it.uid);
+  for(const it of state.inventory){const k=state.inventory.find(x=>x.uid===keep.get(it.id));if(!k||it.uid===state.equippedUid||(it.mut&&!k.mut))keep.set(it.id,it.uid)}
+  const sell=state.inventory.filter(it=>keep.get(it.id)!==it.uid&&!it.mut); // mutated MAX are never sold in bulk
   if(!sell.length){notify("NO DUPLICATES","NOTHING TO SELL");return}
   const total=sell.reduce((a,it)=>a+sellValueOf(it.id),0);
   if(!confirm(`Sell ${sell.length} duplicate MAX for +${fmt(total)} MAX? One of each kind is kept.`))return;
@@ -1637,7 +1711,7 @@ rbBtn.addEventListener("click",doRebirth);
 const _updateUI=updateUI;
 updateUI=function(){
   _updateUI();
-  $("power-income").textContent=`+${Math.floor(getClickPower()*getMaxMeta(currentImage).multiplier*rebirthMult())} MAX/click`;
+  $("power-income").textContent=`+${Math.floor(getClickPower()*getMaxMeta(currentImage).multiplier*rebirthMult()*weatherMult()*mutMult())} MAX/click`;
   updateRebirth();
 };
 setInterval(updateRebirth,400);updateUI();
