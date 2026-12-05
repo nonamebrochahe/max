@@ -427,6 +427,9 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #collection-grid .inventory-check{right:0;top:0;bottom:auto}
 #collection-grid .inventory-mult{position:absolute;right:5px;bottom:3px;z-index:3;pointer-events:none;font-size:14px;line-height:1;color:#fff;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:0 1px 0 #000}
 #settings-panel{width:min(420px,calc(100vw - 28px))}
+.settings-toggle{width:100%;min-height:48px;padding:8px 12px;border:3px solid #111;background:#fff;color:#111;font:inherit;font-size:14px}
+.settings-toggle[aria-pressed="true"]{background:#111;color:#fff}
+.settings-toggle:hover{box-shadow:3px 3px 0 #111}
 #settings-panel .settings-body{display:flex;flex-direction:column;gap:14px;margin:18px 0 6px}
 #settings-panel #music-volume-control,#settings-panel #sfx-volume-control{flex:none;width:100%;height:48px;padding:0 12px;gap:10px;font-size:14px}
 #settings-panel #music-volume,#settings-panel #sfx-volume{width:auto;min-width:0}
@@ -464,6 +467,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   <div class="settings-body">
     <label id="music-volume-control" for="music-volume"><span>MUSIC</span><input id="music-volume" type="range" min="0" max="100" step="1" value="18" aria-label="Music volume"><span id="music-volume-value">18%</span></label>
     <label id="sfx-volume-control" for="sfx-volume"><span>SFX</span><input id="sfx-volume" type="range" min="0" max="100" step="1" value="70" aria-label="Sound effects volume"><span id="sfx-volume-value">70%</span></label>
+    <button id="auto-equip-toggle" class="settings-toggle" type="button" aria-pressed="false">AUTO EQUIP NEW MAX: OFF</button>
   </div>
   <p class="collection-note">Music and sound effects have separate volumes. SOUND: ON/OFF (M) mutes everything.</p>
 </dialog>
@@ -624,6 +628,9 @@ function saveGame(){
 }
 const frame=$("max-visual"),maxButton=$("max-button"),maxImage=$("max"),counter=$("counter"),income=$("income"),comboDisplay=$("combo"),shop=$("shop"),card=$("shop-card"),buyButton=$("buy-button"),panel=$("achievements-panel"),achButton=$("achievements-button"),soundButton=$("sound-button");
 const settingsPanel=$("settings-panel");
+// SETTINGS: should newly dropped MAX (mutations + the 1/134K card) be equipped automatically? Default OFF.
+const AUTO_EQUIP_KEY="max_click_simulator_auto_equip";
+let autoEquipNew=read(AUTO_EQUIP_KEY)==="on";
 const autoSlot=$("auto-slot"),powerSlot=$("power-slot"),powerCard=$("power-card"),powerBuy=$("power-buy"),autoBuyToggle=$("auto-buy-toggle");
 function updateShopVisibility(){const visible=!autoSlot.hidden||!powerSlot.hidden;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden)}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -760,7 +767,8 @@ function maybeMutateMax(){
   if(Math.random()<SPECIAL_CHANCE){
     const special=addInventoryItem(SPECIAL_ID);
     if(special){
-      equipInventoryItem(special.uid,false);saveGame();
+      if(autoEquipNew)equipInventoryItem(special.uid,false);
+      saveGame();
       notify("MOON BLUE SPECIAL!","MAX SPECIAL · 1 / 134,000 · ADDED TO INVENTORY");
       if(collectionPanel.open)renderCollection();
       return true;
@@ -769,7 +777,8 @@ function maybeMutateMax(){
   if(Math.random()>=MUTATION_CHANCE)return false;
   const next=rollMutationMax();
   const item=addInventoryItem(next);if(!item)return false;
-  saveGame(); // mutation MAX goes to the inventory only; it is not equipped automatically
+  if(autoEquipNew){equipInventoryItem(item.uid,false);restartAnimation(maxImage,"mutation-pop")}
+  saveGame();
   const meta=getMaxMeta(next);
   notify(meta.rarity==="LEGENDARY"?"LEGENDARY MAX!":`${meta.rarity} MAX FOUND!`,`MAX ${next} · ADDED TO INVENTORY`);
   if(collectionPanel.open)renderCollection();
@@ -1199,6 +1208,9 @@ $("save-file").addEventListener("change",async e=>{const file=e.target.files[0];
 soundButton.addEventListener("click",toggleSound);musicVolumeSlider.addEventListener("input",()=>setMusicVolume(musicVolumeSlider.value));buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
 $("settings-button").addEventListener("click",()=>{if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open)return;if(!settingsPanel.open)settingsPanel.showModal()});
 $("close-settings").addEventListener("click",()=>settingsPanel.close());
+function updateAutoEquipButton(){const b=$("auto-equip-toggle");b.setAttribute("aria-pressed",String(autoEquipNew));b.textContent=`AUTO EQUIP NEW MAX: ${autoEquipNew?"ON":"OFF"}`;b.title=autoEquipNew?"New MAX drops are equipped automatically":"New MAX drops go to the inventory only"}
+$("auto-equip-toggle").addEventListener("click",()=>{autoEquipNew=!autoEquipNew;write(AUTO_EQUIP_KEY,autoEquipNew?"on":"off");updateAutoEquipButton()});
+updateAutoEquipButton();
 settingsPanel.addEventListener("click",e=>{if(e.target!==settingsPanel)return;const r=settingsPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)settingsPanel.close()});
 panel.addEventListener("click",e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()});
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest("input,textarea,select,[contenteditable=true]"))return;const k=e.key.toLowerCase();if(e.repeat){if(k===" "||document.activeElement===maxButton&&k==="enter")e.preventDefault();return}if(eggPanel.open||settingsPanel.open)return;if(k==="c"&&!panel.open){e.preventDefault();collectionPanel.open?collectionPanel.close():openCollection();return}if(collectionPanel.open)return;if(k==="a"){e.preventDefault();panel.open?panel.close():openAchievements();return}if(panel.open)return;if(e.code==="Space"){if(e.target instanceof HTMLButtonElement && e.target!==maxButton)return;e.preventDefault();clickMax()}if(k==="m"){e.preventDefault();toggleSound()}});
