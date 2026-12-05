@@ -400,13 +400,21 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #max-visual.moon-card,#max-visual.moon-card.gold-hit,#max-visual.moon-card.rainbow-hit{border-color:#a9c9ff;box-shadow:0 0 0 2px #eaf3ff,0 0 0 5px #5f8ff0,0 14px 36px #4a7be86e,inset 0 0 24px #dcebff}
 #max-visual.moon-card #max-effect,#max-visual.moon-card.gold-hit #max-effect,#max-visual.moon-card.rainbow-hit #max-effect{
   background:linear-gradient(135deg,#2a4cb4 0%,#6f9cff 22%,#d3e5ff 45%,#8db5ff 62%,#3b60c8 82%,#7aa6ff 100%);
-  background-size:260% 260%;mix-blend-mode:color;opacity:1;animation:moonDrift 8s ease-in-out infinite}
-@keyframes moonDrift{0%,100%{background-position:0% 30%}50%{background-position:100% 70%}}
+  background-size:260% 260%;background-position:0% 30%;mix-blend-mode:color;opacity:1;
+  will-change:background-position;animation:moonDrift 12s ease-in-out infinite alternate}
+@keyframes moonDrift{
+  from{background-position:0% 30%}
+  to{background-position:100% 70%}
+}
 #max-visual.moon-card::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);
-  background-size:250% 100%;background-position:160% 0;mix-blend-mode:overlay;animation:moonSweep 3.8s ease-in-out infinite}
-@keyframes moonSweep{0%{background-position:160% 0}65%,100%{background-position:-60% 0}}
-#max-tilt.moon{animation:moonAura 3.4s ease-in-out infinite}
+  background-size:250% 100%;background-position:160% 0;mix-blend-mode:overlay;
+  will-change:background-position;animation:moonSweep 5.8s linear infinite}
+@keyframes moonSweep{
+  from{background-position:160% 0}
+  to{background-position:-60% 0}
+}
+#max-tilt.moon{animation:moonAura 4.6s ease-in-out infinite}
 @keyframes moonAura{
   0%,100%{filter:drop-shadow(0 0 10px rgba(120,170,255,.5)) drop-shadow(0 0 26px rgba(70,110,240,.3))}
   50%{filter:drop-shadow(0 0 18px rgba(175,208,255,.9)) drop-shadow(0 0 48px rgba(90,130,255,.55))}}
@@ -434,7 +442,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #settings-panel #music-volume-control,#settings-panel #sfx-volume-control{flex:none;width:100%;height:48px;padding:0 12px;gap:10px;font-size:14px}
 #settings-panel #music-volume,#settings-panel #sfx-volume{width:auto;min-width:0}
 #settings-panel #music-volume-value,#settings-panel #sfx-volume-value{width:44px;font-size:13px}
-@media(prefers-reduced-motion:reduce){#max-tilt.moon,#max.moon-arrive,#max-visual.moon-card::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#max-tilt.moon,#max.moon-arrive,#max-visual.moon-card::after,#max-visual.moon-card #max-effect,#collection-grid .moon-fx{animation:none!important;will-change:auto}}
 /* ===================== WEATHER + WEATHER MUTATIONS ===================== */
 #wx-back,#wx-front{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}
 #wx-back{z-index:0}
