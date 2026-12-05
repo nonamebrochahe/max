@@ -515,6 +515,11 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #collection-grid .mut-chip{font-size:8px;line-height:1;padding:2px 3px;border:1px solid #111;color:#111;background:var(--c,#fff);font-weight:bold}
 
 @media(prefers-reduced-motion:reduce){#wx-card *,#collection-grid .mut-fx,#wx-aura{animation:none!important}}
+/* HUD + combo: transparent so the weather shows through, with a halo for readability */
+#max-hud,#combo{background:transparent!important;box-shadow:none!important}
+#max-hud,#combo{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
+body.wx-night #max-hud,body.wx-night #combo{text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000}
+body.wx-night #max-hud span:not(.error),body.wx-night #combo{color:#fff!important}
 </style>
 </head>
 <body>
@@ -2430,6 +2435,7 @@ function updateMutHud(muts){
   mutStatus.textContent=muts.length?"MUTATIONS: "+muts.map(k=>WEATHER_DEFS[k].label).join(" · "):"";
 }
 window.wxCardSync=function(force){
+  document.body.classList.toggle("wx-night",fxOn&&["rainy","stormy","aurora"].includes(WX.type)&&WX.level>.3);
   const it=equippedItem(),muts=it?itemMutations(it):[],w=cardWeather(),sig=(it?it.uid:0)+"|"+muts.join(",")+"|"+w+"|"+fxOn;
   if(!force&&sig===lastSig)return;
   lastSig=sig;curMuts=new Set(muts);updateMutHud(muts);buildCard(muts,w);ensureLoop();
