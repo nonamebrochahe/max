@@ -684,7 +684,8 @@ const SFX_VOLUME_STORAGE_KEY = "max_click_simulator_sfx_volume";
 const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
 const COMMON_IMAGES = [1,2,3];
 const SPECIAL_ID = 14; // MOON BLUE special card -> maxspecialcard1.png (no colour in the png, colour comes from CSS effects)
-const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID,32,33,34]; // 32-34 = new eggs-only MAX (max32.jpg, max33.png, max34.png)
+const GOLD_EXTRA_IDS=Array.from({length:17},(_,i)=>i+15); // max15.png ... max31.png: drop them next to the HTML and they join the Gold Egg
+const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID,...GOLD_EXTRA_IDS,32,33,34]; // 32-34 = new eggs-only MAX (max32.jpg, max33.png, max34.png)
 const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks.
 const SPECIAL_CHANCE = 1/134000; // MOON BLUE special: 1 in 134,000 manual clicks.
 const LEGENDARY_MUTATION_CHANCE = 0.01; // 1% of mutation drops are MAX10.
@@ -697,9 +698,17 @@ const EGGS={
   rainbow:{shop:false,label:"RAINBOW EGG",fallback:"RAINBOW<br>MAX EGG",price:EGG_PRICE,offerWeight:45,ad:"rainbowmaxeggad.png",egg:"rainbowmaxegg.png",
     pool:[{id:11,weight:60},{id:12,weight:30},{id:13,weight:10}]},
   gold:{shop:true,label:"GOLD EGG",fallback:"GOLD<br>EGG",price:250000,offerWeight:20,ad:"goldegg.png",egg:"goldegg.png",
-    pool:[{id:13,weight:50},{id:33,weight:38},{id:34,weight:12}]}
+    // GOLD pool never contains the Rainbow Egg MAX (11-13). Extra MAX files max15..max31 are added automatically if they exist (see GOLD_EXTRA_IDS).
+    pool:[{id:33,weight:30},{id:34,weight:10},{id:32,weight:14},{id:9,weight:23},{id:10,weight:23}]}
 };
-const EGG_IDS=[...new Set(Object.values(EGGS).flatMap(e=>e.pool.map(p=>p.id)))].filter(id=>id>=11);
+const GOLD_EXTRA_WEIGHT=12;
+const IMG_OK={}; // filled by the preloader below: which extra images really exist
+const EGG_IDS=[...new Set([...Object.values(EGGS).flatMap(e=>e.pool.map(p=>p.id)),...GOLD_EXTRA_IDS])].filter(id=>id>=11);
+function eggPool(type){
+  const e=EGGS[type||eggType]||EGGS.rainbow;
+  if(e!==EGGS.gold)return e.pool;
+  return [...e.pool,...GOLD_EXTRA_IDS.filter(id=>IMG_OK[id]).map(id=>({id,weight:GOLD_EXTRA_WEIGHT}))];
+}
 function isEggMax(id){return EGG_IDS.includes(id)}
 let eggType="rainbow"; // type of the egg currently on offer / being hatched (in memory only, like the offer itself)
 function eggPrice(type){const e=EGGS[type||eggType]||EGGS.rainbow;return Math.round(e.price*(1-.1*perk("egg")))}
@@ -732,11 +741,12 @@ const MAX_META={
   12:{rarity:"EPIC",multiplier:2,sellValue:5000},
   13:{rarity:"LEGENDARY",multiplier:3,sellValue:15000},
   14:{rarity:"1/134K",multiplier:10,sellValue:500000},
+  // 15-31 (optional extra Gold Egg MAX): generic LEGENDARY stats, see below
   32:{rarity:"EPIC",multiplier:2.5,sellValue:3000},        // SILVER EGG
   33:{rarity:"LEGENDARY",multiplier:4,sellValue:40000},   // GOLD EGG
   34:{rarity:"MYTHIC",multiplier:6,sellValue:120000}      // GOLD EGG (rarest)
 };
-function getMaxMeta(id){return MAX_META[id]||{rarity:"COMMON",multiplier:1,sellValue:25}}
+function getMaxMeta(id){return MAX_META[id]||(id>=15&&id<=31?{rarity:"LEGENDARY",multiplier:3.5,sellValue:20000}:{rarity:"COMMON",multiplier:1,sellValue:25})}
 // ===== WEATHER MUTATIONS =====
 // A mutation can only be rolled while its own weather is active, on the EQUIPPED MAX, once per type.
 // Mutations are permanent, stack by multiplication, and a MAX can hold all five.
@@ -938,7 +948,7 @@ function autoRewards(clicks,room){
   return Number(finalReward>room?room:finalReward);
 }
 let currentImage=0;
-const preloadedImages=MAX_IDS.map(id=>{const img=new Image();img.src=maxSrc(id);return img});
+const preloadedImages=MAX_IDS.map(id=>{const img=new Image();if(GOLD_EXTRA_IDS.includes(id))img.addEventListener("load",()=>{if(img.naturalWidth)IMG_OK[id]=true;if(typeof renderEggShop==="function"){const l=document.getElementById("egg-shop-list");if(l)l.dataset.sig=""}});img.src=maxSrc(id);return img});
 function availableImages(){return [...new Set(state.inventory.map(item=>item.id))]}
 function addInventoryItem(id){
   if(!MAX_IDS.includes(id))return null;
@@ -1482,7 +1492,7 @@ let nextEggAt=Date.now()+eggDelay();
 state.eggOfferUntil=0;state.eggMisses=0;
 const missingImageFallback=(img,fallback)=>{const show=()=>{img.hidden=true;fallback.hidden=false};img.addEventListener("error",show);if(img.complete&&!img.naturalWidth)show()};
 missingImageFallback($("egg-ad"),$("egg-ad-fallback"));missingImageFallback($("hatch-egg"),$("hatch-fallback"));
-function eggAvailable(type){return (EGGS[type||eggType]||EGGS.rainbow).pool}
+function eggAvailable(type){return eggPool(type)}
 function maybeRollEgg(){
   const now=Date.now();
   if(state.balance<eggPrice("rainbow")||state.eggOfferUntil>now||hatching)return;
@@ -1597,7 +1607,7 @@ function renderCollection(){
   updateCollectionButton();
 }
 function openCollection(){if(eggPanel.open||panel.open)return;syncGame();renderCollection();if(!collectionPanel.open)collectionPanel.showModal()}
-function rollCollectible(type){const pool=(EGGS[type||eggType]||EGGS.rainbow).pool;let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
+function rollCollectible(type){const pool=eggPool(type);let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
 function buildEggShellPieces(type){
   const shellImg=(EGGS[type||eggType]||EGGS.rainbow).egg;
   const layer=$("hatch-shell-pieces");
@@ -1921,7 +1931,7 @@ function renderEggShop(){
   const list=$("egg-shop-list");if(!list)return;
   const keys=Object.keys(EGGS).filter(k=>EGGS[k].shop);
   // Rebuild only when something visible changed, so a click is never lost to a re-render.
-  const sig=keys.map(k=>k+":"+eggPrice(k)+":"+(state.balance>=eggPrice(k))).join("|");
+  const sig=keys.map(k=>k+":"+eggPrice(k)+":"+(state.balance>=eggPrice(k))+":"+eggPool(k).length).join("|");
   if(list.dataset.sig===sig)return;list.dataset.sig=sig;
   list.replaceChildren();
   for(const k of keys){
@@ -1929,7 +1939,7 @@ function renderEggShop(){
     const img=new Image();img.src=E.ad;img.alt=E.label;img.draggable=false;img.addEventListener("error",()=>{const f=document.createElement("span");f.className="egg-row-fallback";f.innerHTML=E.fallback;img.replaceWith(f)},{once:true});
     const info=document.createElement("div");info.className="egg-row-info";
     const name=document.createElement("b");name.textContent=E.label;
-    const drops=document.createElement("small");drops.textContent="CAN DROP: "+E.pool.map(x=>"MAX "+x.id).join(", ");
+    const drops=document.createElement("small");drops.textContent="CAN DROP: "+eggPool(k).map(x=>"MAX "+x.id).join(", ");
     info.append(name,drops);
     const btn=document.createElement("button");btn.type="button";btn.className="egg-row-buy";
     btn.textContent=`BUY · ${cost.toLocaleString("en-US")} MAX`;btn.disabled=state.balance<cost;
