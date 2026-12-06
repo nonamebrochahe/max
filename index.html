@@ -551,6 +551,44 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .power-shop-card .buy-amount{flex:1 1 0;width:0;min-width:36px;color:#111;-webkit-text-fill-color:#111;background:#fff}
 .power-shop-card .buy-amount::placeholder{color:#9a9a9a;-webkit-text-fill-color:#9a9a9a;opacity:1}
 .power-shop-card .amt-max{flex:none}
+
+/* ===== GOLD / RAINBOW permanent tier (x5 / x10 on ALL mutations) + GOLDEN / RAINBOW SHOWER ===== */
+#max-visual.tier-gold{border-color:#d9a21b;box-shadow:0 0 0 2px #fff0b8,0 0 0 5px #b9830f,0 12px 30px #c8900a55,inset 0 0 20px #ffe9a3}
+#max-visual.tier-rainbow{border-color:#b985ff;box-shadow:0 0 0 2px #fff,0 0 0 5px #d3a8ff,0 12px 30px #9466c955,inset 0 0 22px #ffffffb0}
+#tier-tint{position:absolute;inset:0;z-index:1;pointer-events:none;display:none;mix-blend-mode:color}
+#tier-tint.t-gold{display:block;opacity:.92;background:linear-gradient(125deg,#a46a12,#ffe3a2 34%,#f2b72b 62%,#ffe79a 85%,#ad7414)}
+#tier-tint.t-rainbow{display:block;opacity:.92;background:linear-gradient(120deg,#ff365a,#ffbb25,#f5ff38,#35ed8b,#38bfff,#7155ff,#ff46d7);animation:rainbowHit 4s linear infinite}
+#wx-card .tier-sheen{inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.62) 50%,transparent 65%);background-size:200% 100%;background-repeat:repeat-x;animation:moonSweep 3.4s linear infinite}
+#wx-card .tg-glint,#wx-card .tr-glint{width:15px;height:15px;opacity:0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:wxGlint 2.4s ease-in-out infinite}
+#wx-card .tg-glint{background:radial-gradient(circle,#fff 0 14%,rgba(255,226,130,.9) 18% 34%,transparent 66%)}
+#wx-card .tr-glint{background:radial-gradient(circle,#fff 0 14%,rgba(255,190,255,.9) 18% 34%,transparent 66%)}
+#wx-aura.rbw{animation:wxAuraRainbow 5s linear infinite;box-shadow:0 0 22px 4px rgba(255,90,170,.65),0 0 64px 12px rgba(90,150,255,.4)}
+@keyframes wxAuraRainbow{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+/* shower layers on the equipped card */
+#wx-card .wx-gold-glow{inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,226,130,.6),rgba(255,190,60,.12) 55%,transparent 75%)}
+#wx-card .wx-gcoin{top:-8%;width:var(--sz,7px);height:var(--sz,7px);border-radius:50%;opacity:0;background:radial-gradient(circle at 35% 30%,#fff7c4,#f5b81c 55%,#a8700a);box-shadow:0 0 5px rgba(255,205,60,.95);animation:wxCoinFall var(--dur,3s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes wxCoinFall{0%{top:-8%;opacity:0;transform:scaleX(1)}8%{opacity:1}30%{transform:scaleX(.2)}60%{transform:scaleX(1)}100%{top:104%;opacity:.95;transform:scaleX(.3)}}
+#wx-card .wx-rb-glow{inset:0;background-image:linear-gradient(120deg,rgba(255,80,120,.2),rgba(255,230,80,.2),rgba(60,230,150,.2),rgba(70,160,255,.2),rgba(190,90,255,.2));background-size:300% 300%;animation:wxAur 7s ease-in-out infinite}
+#wx-card .wx-rbdrop{top:-12%;width:3px;height:calc(var(--sz,7px)*2.4);border-radius:3px;opacity:0;background:linear-gradient(180deg,transparent,hsl(var(--h,0),95%,62%));animation:wxRbFall var(--dur,1.8s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes wxRbFall{0%{top:-12%;opacity:0}10%{opacity:.95}100%{top:106%;opacity:.8}}
+/* inventory thumbnails */
+#collection-grid .collection-picture.tiered{isolation:isolate}
+#collection-grid .mut-fx.t-gold{mix-blend-mode:color;background:linear-gradient(125deg,#a46a12,#ffe3a2 34%,#f2b72b 62%,#ffe79a 85%,#ad7414);opacity:.92}
+#collection-grid .mut-fx.t-rainbow{mix-blend-mode:color;background:linear-gradient(120deg,#ff365a,#ffbb25,#f5ff38,#35ed8b,#38bfff,#7155ff,#ff46d7);opacity:.92;animation:rainbowHit 4s linear infinite}
+#collection-grid .mut-fx.t-sheen{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);background-size:200% 100%;background-repeat:repeat-x;animation:moonSweep 3.6s linear infinite}
+@media(prefers-reduced-motion:reduce){#tier-tint.t-rainbow,#wx-aura.rbw,#wx-card .tier-sheen,#wx-card .wx-gcoin,#wx-card .wx-rbdrop,#wx-card .wx-rb-glow,#collection-grid .mut-fx.t-rainbow,#collection-grid .mut-fx.t-sheen{animation:none!important}}
+
+/* EGG SHOP */
+#egg-shop-btn{position:fixed;left:22px;top:292px;width:210px;padding:8px;border:3px solid #000;background:#fff;color:#111;font:inherit;font-size:12px;z-index:9}
+#egg-shop-btn:hover{background:#111;color:#fff}
+@media(max-width:760px){#egg-shop-btn{left:14px;top:auto;bottom:172px;width:160px;font-size:10px;padding:6px}}
+#egg-shop{width:min(560px,calc(100vw - 28px))}
+.egg-row{display:flex;align-items:center;gap:12px;border:2px solid #111;padding:10px;margin:12px 0}
+.egg-row img,.egg-row-fallback{width:96px;height:72px;flex:none;object-fit:contain;display:grid;place-content:center;text-align:center;font-size:12px;background:#fff}
+.egg-row-info{flex:1;min-width:0;font-size:12px;line-height:1.4}.egg-row-info b{display:block;font-weight:normal;font-size:15px}.egg-row-info small{color:#555}
+.egg-row-buy{font:inherit;font-size:12px;padding:10px;border:2px solid #111;background:#fff;color:#111;min-width:120px}
+.egg-row-buy:not(:disabled):hover{background:#111;color:#fff}.egg-row-buy:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){.egg-row{flex-wrap:wrap}.egg-row-buy{width:100%}}
 </style>
 </head>
 <body>
@@ -646,13 +684,33 @@ const SFX_VOLUME_STORAGE_KEY = "max_click_simulator_sfx_volume";
 const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
 const COMMON_IMAGES = [1,2,3];
 const SPECIAL_ID = 14; // MOON BLUE special card -> maxspecialcard1.png (no colour in the png, colour comes from CSS effects)
-const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID];
+const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID,32,33,34]; // 32-34 = new eggs-only MAX (max32.jpg, max33.png, max34.png)
 const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks.
 const SPECIAL_CHANCE = 1/134000; // MOON BLUE special: 1 in 134,000 manual clicks.
 const LEGENDARY_MUTATION_CHANCE = 0.01; // 1% of mutation drops are MAX10.
 const EGG_CHANCE=.008, EGG_LIFETIME=30000, EGG_PITY=400, EGG_MIN_CLICKS=150, EGG_PRICE=100000;
 const EGG_DELAY_MIN=300000, EGG_DELAY_MAX=600000;
-function eggPrice(){return Math.round(EGG_PRICE*(1-.1*perk("egg")))}
+// ===== EGGS: silver (cheap) < rainbow (original) < gold (premium). Edit prices / pools / odds here. =====
+const EGGS={
+  silver:{shop:true,label:"SILVER EGG",fallback:"SILVER<br>EGG",price:25000,offerWeight:35,ad:"silveregg.png",egg:"silveregg.png",
+    pool:[{id:5,weight:18},{id:6,weight:18},{id:7,weight:14},{id:8,weight:14},{id:9,weight:8},{id:10,weight:8},{id:32,weight:20}]},
+  rainbow:{shop:false,label:"RAINBOW EGG",fallback:"RAINBOW<br>MAX EGG",price:EGG_PRICE,offerWeight:45,ad:"rainbowmaxeggad.png",egg:"rainbowmaxegg.png",
+    pool:[{id:11,weight:60},{id:12,weight:30},{id:13,weight:10}]},
+  gold:{shop:true,label:"GOLD EGG",fallback:"GOLD<br>EGG",price:250000,offerWeight:20,ad:"goldegg.png",egg:"goldegg.png",
+    pool:[{id:13,weight:50},{id:33,weight:38},{id:34,weight:12}]}
+};
+const EGG_IDS=[...new Set(Object.values(EGGS).flatMap(e=>e.pool.map(p=>p.id)))].filter(id=>id>=11);
+function isEggMax(id){return EGG_IDS.includes(id)}
+let eggType="rainbow"; // type of the egg currently on offer / being hatched (in memory only, like the offer itself)
+function eggPrice(type){const e=EGGS[type||eggType]||EGGS.rainbow;return Math.round(e.price*(1-.1*perk("egg")))}
+function cheapestEggPrice(){return Math.min(...Object.keys(EGGS).map(k=>eggPrice(k)))}
+function pickEggType(){
+  const keys=Object.keys(EGGS).filter(k=>eggPrice(k)<=state.balance);
+  if(!keys.length)return "rainbow";
+  let r=Math.random()*keys.reduce((sum,k)=>sum+EGGS[k].offerWeight,0);
+  for(const k of keys){r-=EGGS[k].offerWeight;if(r<0)return k}
+  return keys[0];
+}
 // BIG UPDATE 6 helpers: DOUBLE FOREVER (x2 click/auto/luck) + new perks. perk() is try/catch safe before load.
 function dbl(){return perk("double")?2:1}
 function clickPerkMult(){return dbl()*(1+.1*perk("power"))}
@@ -673,7 +731,10 @@ const MAX_META={
   11:{rarity:"RARE",multiplier:1.5,sellValue:1500},
   12:{rarity:"EPIC",multiplier:2,sellValue:5000},
   13:{rarity:"LEGENDARY",multiplier:3,sellValue:15000},
-  14:{rarity:"1/134K",multiplier:10,sellValue:500000}
+  14:{rarity:"1/134K",multiplier:10,sellValue:500000},
+  32:{rarity:"EPIC",multiplier:2.5,sellValue:3000},        // SILVER EGG
+  33:{rarity:"LEGENDARY",multiplier:4,sellValue:40000},   // GOLD EGG
+  34:{rarity:"MYTHIC",multiplier:6,sellValue:120000}      // GOLD EGG (rarest)
 };
 function getMaxMeta(id){return MAX_META[id]||{rarity:"COMMON",multiplier:1,sellValue:25}}
 // ===== WEATHER MUTATIONS =====
@@ -687,23 +748,35 @@ const WEATHER_DEFS={
   stormy:{label:"STORMY",chance:.0015,mult:2,   color:"#6a5acd",chip:"#cfc7fb"},
   aurora:{label:"AURORA",chance:.0005,mult:3,   color:"#3ff0a0",chip:"#c4ffe4"},
   fog:   {label:"FOGGY", chance:.0045,mult:1.4, color:"#9fb3c8",chip:"#dfe8f1"},
-  meteor:{label:"METEOR",chance:.001, mult:2.5, color:"#ff8a3d",chip:"#ffd9b8"}
+  meteor:{label:"METEOR",chance:.001, mult:2.5, color:"#ff8a3d",chip:"#ffd9b8"},
+  // SHOWERS: they do not roll a normal mutation, they roll a permanent GOLD / RAINBOW tier (see TIER_DEFS).
+  goldshower:   {label:"GOLDEN SHOWER", chance:.003, mult:5,  tier:"gold",   color:"#e2ac20",chip:"#ffe08a"},
+  rainbowshower:{label:"RAINBOW SHOWER",chance:.0015,mult:10, tier:"rainbow",color:"#af65ff",chip:"#e3c4ff"}
 };
+// GOLD = x5 and RAINBOW = x10 on top of ALL the weather mutations of that MAX. Permanent. Rainbow replaces gold.
+const TIER_DEFS={
+  gold:   {label:"GOLD",   mult:5, rank:1,color:"#e2ac20",chip:"#ffe08a"},
+  rainbow:{label:"RAINBOW",mult:10,rank:2,color:"#af65ff",chip:"linear-gradient(90deg,#ffb3c1,#fff3a8,#b5f5d4,#b8dcff,#e3c4ff)"}
+};
+function itemTier(item){return item&&typeof item.t==="string"&&TIER_DEFS[item.t]?item.t:null}
+function mutLabels(item){const t=itemTier(item);return [...(t?[TIER_DEFS[t].label]:[]),...itemMutations(item).map(k=>WEATHER_DEFS[k].label)]}
+function itemHasMut(item){return mutLabels(item).length>0}
 function cleanMutations(raw){
   if(!Array.isArray(raw))return [];
-  const out=[];for(const k of raw)if(typeof k==="string"&&WEATHER_DEFS[k]&&!out.includes(k))out.push(k);
+  const out=[];for(const k of raw)if(typeof k==="string"&&WEATHER_DEFS[k]&&!WEATHER_DEFS[k].tier&&!out.includes(k))out.push(k);
   return WEATHER_ORDER.filter(k=>out.includes(k)).length===out.length?out:out;
 }
 function itemMutations(item){return item&&Array.isArray(item.m)?item.m:[]}
-function itemMutMult(item){let m=1;for(const k of itemMutations(item))m*=WEATHER_DEFS[k].mult;return Math.round(m*100)/100}
+function itemMutMult(item){let m=1;for(const k of itemMutations(item))m*=WEATHER_DEFS[k].mult;const t=itemTier(item);if(t)m*=TIER_DEFS[t].mult;return Math.round(m*100)/100}
 function itemMultiplier(item){return Math.round(getMaxMeta(item.id).multiplier*itemMutMult(item)*100)/100}
 function itemSellValue(item){return Math.floor(getMaxMeta(item.id).sellValue*itemMutMult(item))}
 function fmtMult(n){return String(Math.round(n*100)/100)}
-function mutWarn(item){const m=itemMutations(item);return m.length?`\n\nThis MAX has permanent mutations: ${m.map(k=>WEATHER_DEFS[k].label).join(", ")}`:""}
+function mutWarn(item){const m=mutLabels(item);return m.length?`\n\nThis MAX has permanent mutations: ${m.join(", ")}`:""}
 function equippedItem(){return state.inventory.find(i=>i.uid===state.equippedUid)||null}
 function equippedMultiplier(){const it=equippedItem();return it?itemMultiplier(it):getMaxMeta(currentImage).multiplier}
-function maxSrc(id){return id===SPECIAL_ID?"maxspecialcard1.png":`max${id}.png`}
-const EGG_MAXES=[{id:11,weight:60},{id:12,weight:30},{id:13,weight:10}];
+const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpg"};
+function maxSrc(id){return MAX_FILES[id]||`max${id}.png`}
+const EGG_MAXES=EGGS.rainbow.pool;
 const LIMIT = Number.MAX_SAFE_INTEGER;
 // REBIRTH INTEGRATION: keep all auto-clicker code, levels and historical progress.
 // Future rebirth unlock can replace this gate. On unlock, reset autoTimestamp to
@@ -719,16 +792,16 @@ function parseSave(raw){
 }
 function sanitizeInventory(rawInventory,legacyEggs,equippedImage){
   const items=[],used=new Set();let nextUid=1;
-  const add=(rawId,rawUid,rawMut)=>{
+  const add=(rawId,rawUid,rawMut,rawTier)=>{
     const id=Number(rawId);if(!MAX_IDS.includes(id))return;
     let uid=asInt(rawUid,0);
     if(uid<1||used.has(uid)){while(used.has(nextUid))nextUid++;uid=nextUid}
-    used.add(uid);nextUid=Math.max(nextUid,uid+1);const m=cleanMutations(rawMut);items.push(m.length?{uid,id,m}:{uid,id});
+    used.add(uid);nextUid=Math.max(nextUid,uid+1);const m=cleanMutations(rawMut);const o={uid,id};if(m.length)o.m=m;if(typeof rawTier==="string"&&TIER_DEFS[rawTier])o.t=rawTier;items.push(o);
   };
   if(Array.isArray(rawInventory)){
     for(const item of rawInventory){
       if(typeof item==="number")add(item,0);
-      else if(item&&typeof item==="object")add(item.id,item.uid,item.m);
+      else if(item&&typeof item==="object")add(item.id,item.uid,item.m,item.t);
     }
   }else{
     if(Array.isArray(legacyEggs))for(const id of legacyEggs)add(id,0);
@@ -745,7 +818,7 @@ function loadGame(raw){
   const storedPower=asInt(s.clickPower,1);
   const clickLevel=asInt(s.clickLevel,asInt(s.mousePowerLevel,Math.max(0,storedPower-1)));
   const inventory=sanitizeInventory(s.inventory,s.eggCollection,s.equippedImage);
-  const eggCollection=Array.isArray(s.eggCollection)?s.eggCollection.map(Number).filter(id=>EGG_MAXES.some(item=>item.id===id)):inventory.filter(item=>item.id>=11&&item.id<=13).map(item=>item.id);
+  const eggCollection=Array.isArray(s.eggCollection)?s.eggCollection.map(Number).filter(id=>isEggMax(id)):inventory.filter(item=>isEggMax(item.id)).map(item=>item.id);
   const nextInventoryUid=Math.max(asInt(s.nextInventoryUid,1),inventory.reduce((max,item)=>Math.max(max,item.uid+1),1));
   return {balance,total:Math.max(balance,asInt(s.total,balance)),manual:asInt(s.manual),auto:asInt(s.auto),autoLevel:level,unlockedOffer:Math.max(level,Math.min(plus(level,1),asInt(s.unlockedOffer))),bestCombo:asInt(s.bestCombo),autoTimestamp:isAutoEnabled()?(asInt(s.autoTimestamp)||Date.now()):Date.now(),autoRemainder:isAutoEnabled()?Math.min(999,asInt(s.autoRemainder)):0,clickLevel,clickOffer:Math.max(clickLevel,Math.min(plus(clickLevel,1),asInt(s.clickOffer))),revision:asInt(s.revision),lastHit:["gold","rainbow"].includes(s.lastHit)?s.lastHit:"normal",lastReward:asInt(s.lastReward,-1)>=0?asInt(s.lastReward):null,nextHit:["gold","rainbow"].includes(s.nextHit)?s.nextHit:"normal",achievementClaims:Array.isArray(s.achievementClaims)?[...new Set(s.achievementClaims.filter(id=>typeof id==="string"))]:[],eggCollection,inventory,nextInventoryUid,equippedUid:asInt(s.equippedUid),eggOfferUntil:Math.min(Date.now()+EGG_LIFETIME,asInt(s.eggOfferUntil)),eggMisses:Math.min(EGG_PITY,asInt(s.eggMisses)),starterChosen:s.starterChosen===true,equippedImage:asInt(s.equippedImage),autoBuy:s.autoBuy===true};
 }
@@ -865,8 +938,7 @@ function autoRewards(clicks,room){
   return Number(finalReward>room?room:finalReward);
 }
 let currentImage=0;
-const preloadedImages=Array.from({length:TOTAL_IMAGES+EGG_MAXES.length},(_,i)=>{const img=new Image();img.src=`max${i+1}.png`;return img});
-preloadedImages.push((()=>{const img=new Image();img.src=maxSrc(SPECIAL_ID);return img})());
+const preloadedImages=MAX_IDS.map(id=>{const img=new Image();img.src=maxSrc(id);return img});
 function availableImages(){return [...new Set(state.inventory.map(item=>item.id))]}
 function addInventoryItem(id){
   if(!MAX_IDS.includes(id))return null;
@@ -874,7 +946,7 @@ function addInventoryItem(id){
   while(state.inventory.some(item=>item.uid===uid))uid++;
   state.nextInventoryUid=uid+1;
   const item={uid,id};state.inventory.push(item);
-  if(id>=11&&id<=13)state.eggCollection.push(id);
+  if(isEggMax(id))state.eggCollection.push(id);
   return item;
 }
 function equipInventoryItem(uid,persist=false){
@@ -936,6 +1008,21 @@ function maybeMutateMax(){
 function rollWeatherMutation(){
   const w=window.wxActiveType&&window.wxActiveType();if(!w)return false;
   const item=equippedItem();if(!item)return false;
+  if(WEATHER_DEFS[w].tier){
+    // GOLDEN / RAINBOW SHOWER: permanent GOLD (x5) or RAINBOW (x10) tier. Rainbow upgrades gold, never the other way round.
+    const tdef=WEATHER_DEFS[w],tier=tdef.tier,cur=itemTier(item);
+    if(cur&&TIER_DEFS[cur].rank>=TIER_DEFS[tier].rank)return false;
+    if(Math.random()>=tdef.chance*weatherLuck())return false;
+    item.t=tier;
+    saveGame();
+    restartAnimation(maxImage,"mutation-pop");
+    if(window.wxCardSync)window.wxCardSync(true);
+    notify(`${TIER_DEFS[tier].label} MUTATION!`,`MAX ${item.id} · x${TIER_DEFS[tier].mult} ALL MUTATIONS · PERMANENT · TOTAL x${fmtMult(itemMultiplier(item))}`);
+    playRareCue("rainbow");
+    updateUI();checkAchievements();
+    if(collectionPanel.open)renderCollection();
+    return true;
+  }
   const have=itemMutations(item);if(have.includes(w))return false;
   const def=WEATHER_DEFS[w];if(Math.random()>=def.chance*weatherLuck())return false;
   item.m=WEATHER_ORDER.filter(k=>k===w||have.includes(k));
@@ -1099,14 +1186,17 @@ const ACHIEVEMENTS=[
 ["power_v10","MAX FORCE","Purchase Click Power V10.",s=>s.clickLevel>=10,100],
 ["power_v50","UNLIMITED POWER","Purchase Click Power V50.",s=>s.clickLevel>=50,500],
 ["power_v100","MAXIMUM IMPACT","Purchase Click Power V100.",s=>s.clickLevel>=100,1500],
-["egg_first","EGG HUNTER","Hatch your first Rainbow Egg.",s=>s.inventory.some(i=>i.id>=11&&i.id<=13),500],
+["egg_first","EGG HUNTER","Hatch your first egg.",s=>s.inventory.some(i=>isEggMax(i.id)),500],
 ["collector_5","COLLECTOR","Own 5 MAX in your inventory.",s=>s.inventory.length>=5,250],
 ["collector_10","MAX MUSEUM","Own 10 MAX in your inventory.",s=>s.inventory.length>=10,1000],
 ["legend_found","LEGENDARY FIND","Own a Legendary MAX.",s=>s.inventory.some(i=>getMaxMeta(i.id).rarity==="LEGENDARY"),2000],
 ["combo_100","COMBO GOD","Reach a combo of 100.",s=>s.bestCombo>=100,300],
 ["weather_first","WEATHERED","Get your first weather mutation.",s=>s.inventory.some(i=>itemMutations(i).length>0),300],
 ["weather_aurora","NORTHERN LIGHTS","Get the AURORA mutation.",s=>s.inventory.some(i=>itemMutations(i).includes("aurora")),3000],
-["weather_all","FULL FORECAST","Own one MAX with all 5 weather mutations.",s=>s.inventory.some(i=>itemMutations(i).length>=5),20000]
+["weather_all","FULL FORECAST","Own one MAX with all 5 weather mutations.",s=>s.inventory.some(i=>itemMutations(i).length>=5),20000],
+["gold_first","GOLDEN TOUCH","Get a GOLD mutation (x5 all mutations).",s=>s.inventory.some(i=>itemTier(i)),5000],
+["rainbow_first","OVER THE RAINBOW","Get a RAINBOW mutation (x10 all mutations).",s=>s.inventory.some(i=>itemTier(i)==="rainbow"),25000],
+["egg_gold","GOLD RUSH","Hatch MAX 33 or MAX 34 from a Gold Egg.",s=>s.inventory.some(i=>i.id===33||i.id===34),10000]
 ];
 function visibleAchievements(){return ACHIEVEMENTS.filter(a=>isAutoEnabled()||!a[0].startsWith("auto_")||a[3](state))}
 function earned(){const claims=new Set(state.achievementClaims);return new Set(visibleAchievements().filter(a=>claims.has(a[0])).map(a=>a[0]))}
@@ -1313,7 +1403,7 @@ function creditManualHit(){
 }
 function clickMax(){
   const now=performance.now();
-  if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open||settingsPanel.open||now-lastTrigger<15||state.balance>=LIMIT)return;
+  if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open||settingsPanel.open||eggShop.open||now-lastTrigger<15||state.balance>=LIMIT)return;
   lastTrigger=now;collectAuto();
   const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;
   combo=within?combo+1:1;
@@ -1392,13 +1482,14 @@ let nextEggAt=Date.now()+eggDelay();
 state.eggOfferUntil=0;state.eggMisses=0;
 const missingImageFallback=(img,fallback)=>{const show=()=>{img.hidden=true;fallback.hidden=false};img.addEventListener("error",show);if(img.complete&&!img.naturalWidth)show()};
 missingImageFallback($("egg-ad"),$("egg-ad-fallback"));missingImageFallback($("hatch-egg"),$("hatch-fallback"));
-function eggAvailable(){return EGG_MAXES}
+function eggAvailable(type){return (EGGS[type||eggType]||EGGS.rainbow).pool}
 function maybeRollEgg(){
   const now=Date.now();
-  if(state.balance<eggPrice()||state.eggOfferUntil>now||hatching)return;
+  if(state.balance<eggPrice("rainbow")||state.eggOfferUntil>now||hatching)return;
   state.eggMisses=Math.min(EGG_PITY,state.eggMisses+1);
   if(now<nextEggAt||state.eggMisses<EGG_MIN_CLICKS)return;
   if(Math.random()<EGG_CHANCE*dbl()||state.eggMisses>=EGG_PITY){
+    eggType="rainbow";
     state.eggOfferUntil=now+EGG_LIFETIME;state.eggMisses=0;
     nextEggAt=state.eggOfferUntil+eggDelay();
   }
@@ -1408,7 +1499,8 @@ function renderEggOffer(){
   const visible=remaining>0&&!hatching;
   eggOffer.hidden=!visible;document.body.classList.toggle("egg-visible",visible);
   if(!visible)return;
-  const cost=eggPrice();
+  const E=EGGS[eggType]||EGGS.rainbow,cost=eggPrice(eggType),ad=$("egg-ad");
+  if(ad.dataset.egg!==eggType){ad.dataset.egg=eggType;ad.hidden=false;$("egg-ad-fallback").hidden=true;$("egg-ad-fallback").innerHTML=E.fallback;ad.alt=E.label;ad.src=E.ad;eggBuy.setAttribute("aria-label","Buy "+E.label)}
   eggBuy.disabled=state.balance<cost;$("egg-price").textContent=`${cost.toLocaleString("en-US")} MAX`;
   $("egg-expiry").textContent=eggBuy.disabled?`NEED MAX · ${Math.ceil(remaining/1000)}s`:`LIMITED OFFER · ${Math.ceil(remaining/1000)}s`;
   $("egg-time-fill").style.width=`${100*remaining/EGG_LIFETIME}%`;
@@ -1421,7 +1513,7 @@ function closeInventoryMenu(){inventoryContextMenu.hidden=true;contextItemUid=nu
 function openInventoryMenu(uid,x,y){
   const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;
   contextItemUid=uid;const meta=getMaxMeta(item.id);
-  $("inventory-context-title").textContent=`MAX ${item.id} · ${meta.rarity}${itemMutations(item).length?" · "+itemMutations(item).map(k=>WEATHER_DEFS[k].label).join("+"):""}`;
+  $("inventory-context-title").textContent=`MAX ${item.id} · ${meta.rarity}${mutLabels(item).length?" · "+mutLabels(item).join("+"):""}`;
   $("inventory-context-sell").textContent=`SELL ONE · +${itemSellValue(item).toLocaleString("en-US")} MAX`;
   inventoryContextMenu.hidden=false;
   const rect=inventoryContextMenu.getBoundingClientRect();
@@ -1442,7 +1534,7 @@ function removeInventoryItem(uid,mode){
   const item=state.inventory[index];
   const wasEquipped=state.equippedUid===uid;
   state.inventory.splice(index,1); // Remove only the selected UID.
-  if(item.id>=11&&item.id<=13){
+  if(isEggMax(item.id)){
     const eggIndex=state.eggCollection.indexOf(item.id);
     if(eggIndex>=0)state.eggCollection.splice(eggIndex,1); // Remove one matching copy only.
   }
@@ -1472,15 +1564,17 @@ function renderCollection(){
   for(const item of state.inventory){
     const meta=getMaxMeta(item.id),equipped=item.uid===state.equippedUid;
     const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"")+(item.id===SPECIAL_ID?" moon-item":"");
-    button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${itemMutations(item).length?", "+itemMutations(item).map(k=>WEATHER_DEFS[k].label).join(" ")+" mutation":""}${equipped?", equipped":""}. Right-click for actions.`);
+    button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${mutLabels(item).length?", "+mutLabels(item).join(" ")+" mutation":""}${equipped?", equipped":""}. Right-click for actions.`);
     const picture=document.createElement("span");picture.className="collection-picture"+(item.id===SPECIAL_ID?" moon":"");picture.append(collectibleImage(item.id));
     // MOON BLUE card: same colour layer as the big card, full-size in the thumbnail.
     if(item.id===SPECIAL_ID){const fx=document.createElement("span");fx.className="moon-fx";fx.setAttribute("aria-hidden","true");picture.append(fx)}
     const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=String(meta.rarity);picture.append(rarity);
     const muts=itemMutations(item);
     if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;for(const k of muts){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");picture.append(fx)}}
+    const tier=itemTier(item);
+    if(tier){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tier].color;picture.classList.add("tiered");for(const c of ["t-"+tier,"t-sheen"]){const fx=document.createElement("span");fx.className="mut-fx "+c;fx.setAttribute("aria-hidden","true");picture.append(fx)}}
     const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMult(itemMultiplier(item))}`;picture.append(mult);
-    if(muts.length){const chips=document.createElement("span");chips.className="mut-chips";for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}picture.append(chips)}
+    if(muts.length||tier){const chips=document.createElement("span");chips.className="mut-chips";if(tier){const c=document.createElement("span");c.className="mut-chip";c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);chips.append(c)}for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}picture.append(chips)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
     button.addEventListener("click",()=>{
@@ -1503,8 +1597,9 @@ function renderCollection(){
   updateCollectionButton();
 }
 function openCollection(){if(eggPanel.open||panel.open)return;syncGame();renderCollection();if(!collectionPanel.open)collectionPanel.showModal()}
-function rollCollectible(){const pool=EGG_MAXES;let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
-function buildEggShellPieces(){
+function rollCollectible(type){const pool=(EGGS[type||eggType]||EGGS.rainbow).pool;let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
+function buildEggShellPieces(type){
+  const shellImg=(EGGS[type||eggType]||EGGS.rainbow).egg;
   const layer=$("hatch-shell-pieces");
   layer.classList.remove("breaking");
   layer.replaceChildren();
@@ -1519,6 +1614,7 @@ function buildEggShellPieces(){
   for(const p of pieces){
     const piece=document.createElement("span");
     piece.className="hatch-shell-piece";
+    piece.style.backgroundImage=`url("${shellImg}")`;
     piece.style.clipPath=p.clip;
     piece.style.setProperty("--piece-x",p.x);
     piece.style.setProperty("--piece-y",p.y);
@@ -1527,7 +1623,7 @@ function buildEggShellPieces(){
   }
 }
 function showHatchResult(){
-  const item=EGG_MAXES.find(item=>item.id===hatchId);if(!item||!eggPanel.open)return;
+  const item=hatchId!==null?{id:hatchId}:null;if(!item||!eggPanel.open)return;
   const stage=$("hatch-stage");stage.classList.remove("hatching");stage.classList.add("revealed");
   $("egg-panel").classList.remove("hatch-cinematic");$("egg-panel").classList.add("hatch-revealed");
   $("hatch-egg").hidden=true;$("hatch-fallback").hidden=true;
@@ -1549,13 +1645,16 @@ function showHatchResult(){
   $("hatch-detail").textContent=`${meta.rarity} · ADDED TO INVENTORY`;
   $("hatch-close").hidden=false;$("hatch-equip").hidden=false;hatching=false;
 }
-function buyEgg(){
+function buyEgg(shopType){
   if(hatching||eggPanel.open||collectionPanel.open||panel.open)return;
-  syncGame();const cost=eggPrice();if(state.eggOfferUntil<=Date.now()||state.balance<cost||!eggAvailable().length){renderEggOffer();return}
-  const item=rollCollectible();if(!item)return;
+  const fromShop=typeof shopType==="string"&&EGGS[shopType]&&EGGS[shopType].shop;
+  syncGame();const hatchType=fromShop?shopType:"rainbow",E=EGGS[hatchType],cost=eggPrice(hatchType);
+  if(state.balance<cost||!eggAvailable(hatchType).length||(!fromShop&&state.eggOfferUntil<=Date.now())){renderEggOffer();if(typeof renderEggShop==="function")renderEggShop();return}
+  const item=rollCollectible(hatchType);if(!item)return;
   // Commit currency and collectible in a single snapshot; a reload cannot lose a purchased MAX.
-  state.balance-=cost;const inventoryItem=addInventoryItem(item.id);state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay();hatchId=item.id;hatchUid=inventoryItem.uid;hatching=true;
+  state.balance-=cost;const inventoryItem=addInventoryItem(item.id);if(!fromShop){state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay()}hatchId=item.id;hatchUid=inventoryItem.uid;hatching=true;
   saveGame();updateUI();playRareCue("rainbow");
+  {const he=$("hatch-egg");he.alt=E.label;if(he.getAttribute("src")!==E.egg)he.src=E.egg}
   $("hatch-result").hidden=true;$("hatch-result").replaceChildren();$("hatch-egg").hidden=$("hatch-egg").complete&&!$("hatch-egg").naturalWidth;$("hatch-fallback").hidden=!$("hatch-egg").hidden;
   $("hatch-title").textContent="";
   $("hatch-detail").textContent="";
@@ -1563,7 +1662,7 @@ function buyEgg(){
   $("hatch-stage").classList.remove("revealed");
   eggPanel.classList.remove("hatch-revealed");eggPanel.classList.add("hatch-cinematic");
   eggPanel.showModal();
-  buildEggShellPieces();
+  buildEggShellPieces(hatchType);
   restartAnimation($("hatch-stage"),"hatching");
   const shellLayer=$("hatch-shell-pieces");
   clearTimeout(hatchTimer);
@@ -1571,12 +1670,12 @@ function buyEgg(){
   hatchTimer=setTimeout(showHatchResult,reducedMotion.matches?150:2450);
 }
 $("inventory-context-equip").addEventListener("click",()=>{const uid=contextItemUid;closeInventoryMenu();if(uid!==null&&equipInventoryItem(uid,true)){renderCollection();updateUI()}});
-$("inventory-context-sell").addEventListener("click",()=>{const uid=contextItemUid;if(uid===null)return;const item=state.inventory.find(entry=>entry.uid===uid);if(item&&itemMutations(item).length&&!confirm(`Sell MAX ${item.id}?${mutWarn(item)}`)){closeInventoryMenu();return}removeInventoryItem(uid,"sell")});
+$("inventory-context-sell").addEventListener("click",()=>{const uid=contextItemUid;if(uid===null)return;const item=state.inventory.find(entry=>entry.uid===uid);if(item&&itemHasMut(item)&&!confirm(`Sell MAX ${item.id}?${mutWarn(item)}`)){closeInventoryMenu();return}removeInventoryItem(uid,"sell")});
 $("inventory-context-delete").addEventListener("click",()=>{const uid=contextItemUid;if(uid===null)return;const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;if(confirm(`Delete MAX ${item.id} permanently?${mutWarn(item)}`))removeInventoryItem(uid,"delete");else closeInventoryMenu()});
 $("inventory-context-cancel").addEventListener("click",closeInventoryMenu);
 document.addEventListener("pointerdown",e=>{if(!inventoryContextMenu.hidden&&!inventoryContextMenu.contains(e.target))closeInventoryMenu()});
 collectionPanel.addEventListener("close",closeInventoryMenu);
-eggBuy.addEventListener("click",buyEgg);$("collection-button").addEventListener("click",openCollection);$("close-collection").addEventListener("click",()=>collectionPanel.close());
+eggBuy.addEventListener("click",()=>buyEgg());$("collection-button").addEventListener("click",openCollection);$("close-collection").addEventListener("click",()=>collectionPanel.close());
 let hatchRewardEquipped=false;
 $("hatch-close").addEventListener("click",()=>{if(!hatching)eggPanel.close()});
 $("hatch-equip").addEventListener("click",()=>{
@@ -1813,6 +1912,36 @@ perkPanel.addEventListener("click",e=>{if(e.target!==perkPanel)return;const r=pe
 // Keep game hotkeys from opening other panels on top of the perks window
 document.addEventListener("keydown",e=>{if(perkPanel.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
 setInterval(updatePerkBtn,500);updatePerkBtn();
+// ===== EGG SHOP: Silver + Gold eggs are always for sale. The Rainbow Egg only comes as the limited offer. =====
+const eggShop=document.createElement("dialog");eggShop.id="egg-shop";eggShop.className="egg-dialog";
+eggShop.innerHTML='<div class="panel-header"><h2>EGG SHOP</h2><button id="close-egg-shop" type="button" aria-label="Close egg shop">X</button></div><div id="egg-shop-list"></div><p class="collection-note">Silver and Gold Eggs are always for sale. The Rainbow Egg only shows up as a limited offer.</p>';
+document.body.append(eggShop);
+const eggShopBtn=document.createElement("button");eggShopBtn.id="egg-shop-btn";eggShopBtn.type="button";eggShopBtn.textContent="EGG SHOP";document.body.append(eggShopBtn);
+function renderEggShop(){
+  const list=$("egg-shop-list");if(!list)return;
+  const keys=Object.keys(EGGS).filter(k=>EGGS[k].shop);
+  // Rebuild only when something visible changed, so a click is never lost to a re-render.
+  const sig=keys.map(k=>k+":"+eggPrice(k)+":"+(state.balance>=eggPrice(k))).join("|");
+  if(list.dataset.sig===sig)return;list.dataset.sig=sig;
+  list.replaceChildren();
+  for(const k of keys){
+    const E=EGGS[k],cost=eggPrice(k),row=document.createElement("div");row.className="egg-row";
+    const img=new Image();img.src=E.ad;img.alt=E.label;img.draggable=false;img.addEventListener("error",()=>{const f=document.createElement("span");f.className="egg-row-fallback";f.innerHTML=E.fallback;img.replaceWith(f)},{once:true});
+    const info=document.createElement("div");info.className="egg-row-info";
+    const name=document.createElement("b");name.textContent=E.label;
+    const drops=document.createElement("small");drops.textContent="CAN DROP: "+E.pool.map(x=>"MAX "+x.id).join(", ");
+    info.append(name,drops);
+    const btn=document.createElement("button");btn.type="button";btn.className="egg-row-buy";
+    btn.textContent=`BUY · ${cost.toLocaleString("en-US")} MAX`;btn.disabled=state.balance<cost;
+    btn.addEventListener("click",()=>{eggShop.close();buyEgg(k)});
+    row.append(img,info,btn);list.append(row);
+  }
+}
+eggShopBtn.addEventListener("click",()=>{if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open||settingsPanel.open||hatching)return;$("egg-shop-list").dataset.sig="";renderEggShop();eggShop.showModal()});
+$("close-egg-shop").addEventListener("click",()=>eggShop.close());
+eggShop.addEventListener("click",e=>{if(e.target!==eggShop)return;const r=eggShop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)eggShop.close()});
+document.addEventListener("keydown",e=>{if(eggShop.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
+setInterval(()=>{if(eggShop.open)renderEggShop()},400);
 console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 
 // ===== ONLINE LEADERBOARD (Supabase) =====
@@ -2076,7 +2205,9 @@ const SCHED={
   stormy:{w:16,min:50,max:85, txt:"#5a45c9"},
   aurora:{w:10,min:60,max:100,txt:"#128a5c"},
   fog:   {w:22,min:60,max:100,txt:"#5d7388"},
-  meteor:{w:8, min:50,max:85, txt:"#ff9a4d"}
+  meteor:{w:8, min:50,max:85, txt:"#ff9a4d"},
+  goldshower:{w:6,min:50,max:80,txt:"#b8860b"},
+  rainbowshower:{w:4,min:45,max:70,txt:"#c23fb0"}
 };
 const WX={type:null,phase:"clear",level:0,target:0,until:0,nextAt:performance.now()+rand(12000,28000),pending:null,wind:0,gust:.4,last:null,ls:0,dirty:false,cardOn:false};
 
@@ -2106,10 +2237,10 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.i
 function gust(t){return clamp(.5+.5*(Math.sin(t*.55)*.55+Math.sin(t*1.27+1.7)*.3+Math.sin(t*2.9+.4)*.15),0,1)}
 
 /* ---------- clouds ---------- */
-const PAL={light:{hi:[255,255,255],lo:[176,190,206]},mid:{hi:[178,188,200],lo:[92,104,120]},dark:{hi:[98,104,124],lo:[22,26,40]},ice:{hi:[255,255,255],lo:[184,210,236]}};
-const WX_PAL={windy:"light",rainy:"mid",frozen:"ice",stormy:"dark",aurora:"dark",fog:"light",meteor:"dark"};
-const CLOUD_SPEED={windy:70,rainy:22,frozen:12,stormy:48,aurora:5,fog:9,meteor:0};
-const CLOUD_ALPHA={windy:.6,rainy:.95,frozen:.75,stormy:1,aurora:0,fog:.5,meteor:0};
+const PAL={gold:{hi:[255,246,205],lo:[214,170,80]},light:{hi:[255,255,255],lo:[176,190,206]},mid:{hi:[178,188,200],lo:[92,104,120]},dark:{hi:[98,104,124],lo:[22,26,40]},ice:{hi:[255,255,255],lo:[184,210,236]}};
+const WX_PAL={windy:"light",rainy:"mid",frozen:"ice",stormy:"dark",aurora:"dark",fog:"light",meteor:"dark",goldshower:"gold",rainbowshower:"light"};
+const CLOUD_SPEED={windy:70,rainy:22,frozen:12,stormy:48,aurora:5,fog:9,meteor:0,goldshower:16,rainbowshower:14};
+const CLOUD_ALPHA={windy:.6,rainy:.95,frozen:.75,stormy:1,aurora:0,fog:.5,meteor:0,goldshower:.62,rainbowshower:.55};
 const cloudSets={};
 function makeCloud(p,seed){
   const c=document.createElement("canvas");c.width=640;c.height=300;const g=c.getContext("2d");const r=rng(seed);
@@ -2156,7 +2287,9 @@ const SKY={
   stormy:["rgba(20,24,38,.82)","rgba(42,48,66,.66)","rgba(66,74,94,.5)"],
   aurora:["rgba(2,5,20,.95)","rgba(5,14,38,.9)","rgba(8,24,46,.8)"],
   fog:["rgba(188,199,210,.55)","rgba(206,215,224,.5)","rgba(226,232,238,.42)"],
-  meteor:["rgba(4,6,22,.93)","rgba(10,14,40,.86)","rgba(22,24,56,.72)"]
+  meteor:["rgba(4,6,22,.93)","rgba(10,14,40,.86)","rgba(22,24,56,.72)"],
+  goldshower:["rgba(255,170,30,.46)","rgba(255,203,86,.34)","rgba(255,232,150,.26)"],
+  rainbowshower:["rgba(84,146,232,.46)","rgba(172,142,236,.32)","rgba(255,192,222,.26)"]
 };
 function drawSky(lv,type){
   const s=SKY[type],g=bctx.createLinearGradient(0,0,0,H);
@@ -2444,8 +2577,86 @@ function drawMeteors(t,dt,lv){
   }
 }
 
+/* ---------- GOLDEN SHOWER + RAINBOW SHOWER ---------- */
+const COINS=[],SPR=[],RBD=[];let coinSprite=null;
+const RB_HUES=[350,32,52,140,200,255,310];
+function makeCoin(){
+  const c=document.createElement("canvas");c.width=c.height=48;const g=c.getContext("2d");
+  const gr=g.createRadialGradient(18,16,2,24,24,22);
+  gr.addColorStop(0,"#fff8cf");gr.addColorStop(.45,"#ffcf3f");gr.addColorStop(.85,"#d99a12");gr.addColorStop(1,"#9a6208");
+  g.fillStyle=gr;g.beginPath();g.arc(24,24,21,0,TAU);g.fill();
+  g.strokeStyle="rgba(120,72,4,.9)";g.lineWidth=2;g.stroke();
+  g.strokeStyle="rgba(255,244,170,.9)";g.lineWidth=2;g.beginPath();g.arc(24,24,14,0,TAU);g.stroke();
+  g.fillStyle="rgba(150,90,6,.85)";g.font="bold 18px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("M",24,25);
+  return c;
+}
+function coinReset(c,init){c.z=Math.random();c.x=rand(-20,W+20);c.y=init?rand(-H,H):rand(-60,-10);c.vy=150+c.z*330;c.s=10+c.z*20;c.ph=rand(0,TAU);c.sp=rand(3,8);c.dr=rand(-18,18);c.on=true}
+function drawSparkles(dt,lv,gold){
+  if(!rm.matches&&SPR.length<24&&Math.random()<dt*9*lv)SPR.push({x:rand(0,W),y:rand(0,H),age:0,life:rand(.45,1),s:rand(5,11),h:gold?rand(40,54):rand(0,360)});
+  for(let i=SPR.length-1;i>=0;i--){
+    const q=SPR[i];q.age+=dt;if(q.age>q.life){SPR.splice(i,1);continue}
+    const a=Math.sin(q.age/q.life*Math.PI),s=q.s*(.5+.7*a);
+    fctx.strokeStyle=`hsla(${q.h},100%,${gold?82:78}%,${a})`;fctx.lineWidth=1.5;fctx.beginPath();
+    fctx.moveTo(q.x-s,q.y);fctx.lineTo(q.x+s,q.y);fctx.moveTo(q.x,q.y-s);fctx.lineTo(q.x,q.y+s);fctx.stroke();
+    fctx.fillStyle=`hsla(${q.h},100%,70%,${a*.8})`;fctx.beginPath();fctx.arc(q.x,q.y,s*.3,0,TAU);fctx.fill();
+  }
+}
+function drawGoldShower(t,dt,lv){
+  // warm light + sun beams (back canvas)
+  bctx.globalCompositeOperation="lighter";
+  let g=bctx.createRadialGradient(W*.5,-H*.1,0,W*.5,-H*.1,Math.max(W,H)*.95);
+  g.addColorStop(0,`rgba(255,210,80,${.42*lv})`);g.addColorStop(.5,`rgba(255,170,40,${.12*lv})`);g.addColorStop(1,"rgba(255,160,30,0)");
+  bctx.fillStyle=g;bctx.fillRect(0,0,W,H);
+  for(let i=0;i<5;i++){
+    const a=(-.5+i/4)*.9+Math.sin(t*.25+i)*.06;
+    bctx.save();bctx.translate(W*.5,-20);bctx.rotate(a);
+    const bg=bctx.createLinearGradient(0,0,0,H*1.2);bg.addColorStop(0,`rgba(255,226,130,${.2*lv})`);bg.addColorStop(1,"rgba(255,226,130,0)");
+    bctx.fillStyle=bg;bctx.beginPath();bctx.moveTo(-8,0);bctx.lineTo(8,0);bctx.lineTo(70+i*8,H*1.2);bctx.lineTo(-70-i*8,H*1.2);bctx.fill();bctx.restore();
+  }
+  bctx.globalCompositeOperation="source-over";
+  // falling coins (front canvas)
+  if(!coinSprite)coinSprite=makeCoin();
+  const n=clamp(Math.round(W*H/7000),90,230),want=Math.round(n*lv);
+  while(COINS.length<230)COINS.push({on:false});
+  for(let i=0;i<COINS.length;i++){
+    const c=COINS[i];
+    if(!c.on){if(i<want)coinReset(c,true);else continue}
+    c.y+=c.vy*dt;c.x+=(c.dr+Math.sin(t*1.3+c.ph)*10)*dt;
+    if(c.y>H+30){if(i<want)coinReset(c,false);else{c.on=false;continue}}
+    const w=c.s*Math.max(.12,Math.abs(Math.cos(t*c.sp+c.ph)));
+    fctx.globalAlpha=.55+.45*c.z;fctx.drawImage(coinSprite,c.x-w/2,c.y-c.s/2,w,c.s);
+  }
+  fctx.globalAlpha=1;
+  drawSparkles(dt,lv,true);
+  const mg=fctx.createLinearGradient(0,H*.72,0,H);mg.addColorStop(0,"rgba(255,205,70,0)");mg.addColorStop(1,`rgba(255,205,70,${.28*lv})`);
+  fctx.fillStyle=mg;fctx.fillRect(0,H*.72,W,H*.28);
+}
+function drawRainbowShower(t,dt,lv){
+  // big rainbow arc (back canvas)
+  const cx=W*.5,cy=H*1.02,R=Math.min(W*.62,H*.95),bw=Math.max(10,R*.045);
+  bctx.lineCap="butt";
+  for(let i=0;i<7;i++){
+    bctx.strokeStyle=`hsla(${RB_HUES[i]},100%,62%,${(.3+.06*Math.sin(t*.8+i))*lv})`;bctx.lineWidth=bw+1;
+    bctx.beginPath();bctx.arc(cx,cy,R-i*bw,Math.PI,TAU);bctx.stroke();
+  }
+  // coloured rain (front canvas)
+  const n=clamp(Math.round(W*H/2600),200,640),want=Math.round(n*lv),paths=RB_HUES.map(()=>new Path2D());
+  while(RBD.length<640)RBD.push({on:false});
+  for(let i=0;i<RBD.length;i++){
+    const d=RBD[i];
+    if(!d.on){if(i<want)rbReset(d,true);else continue}
+    d.x+=d.v*.06*dt;d.y+=d.v*dt;
+    if(d.y>H*(.8+.2*d.z)){if(i<want)rbReset(d,false);else{d.on=false;continue}}
+    const p=paths[d.c];p.moveTo(d.x,d.y);p.lineTo(d.x-d.len*.06,d.y-d.len);
+  }
+  fctx.lineCap="round";fctx.lineWidth=1.8;
+  for(let c=0;c<7;c++){fctx.strokeStyle=`hsla(${RB_HUES[c]},100%,64%,.62)`;fctx.stroke(paths[c])}
+  drawSparkles(dt,lv,false);
+}
+function rbReset(d,init){d.x=rand(-W*.1,W*1.1);d.y=init?rand(-H,H):rand(-80,-5);d.z=Math.random();d.v=420+d.z*520;d.len=10+d.z*20;d.c=Math.floor(rand(0,7));d.on=true}
+
 /* ---------- card FX (the equipped MAX) ---------- */
-let lastSig="",curMuts=new Set(),refs={},swayOn=false,lastLook=-9;
+let lastSig="",curMuts=new Set(),curTier=null,refs={},swayOn=false,lastLook=-9;
 const el=(cls,style)=>{const e=document.createElement("span");e.className=cls;if(style)for(const k in style)k.startsWith("--")?e.style.setProperty(k,style[k]):(e.style[k]=style[k]);return e};
 function cardWeather(){return fxOn&&WX.type&&WX.level>.3?WX.type:""}
 function strengths(){
@@ -2453,7 +2664,7 @@ function strengths(){
   for(const k of WEATHER_ORDER)s[k]=Math.max(curMuts.has(k)?.55:0,w===k?clamp(WX.level,0,1):0);
   return s;
 }
-const AURA={windy:"0 0 14px 2px rgba(130,235,215,.55)",rainy:"0 0 14px 2px rgba(80,140,225,.5)",frozen:"0 0 18px 4px rgba(170,230,255,.8)",stormy:"0 0 16px 3px rgba(110,90,230,.65)",fog:"0 0 16px 3px rgba(215,225,235,.75)",meteor:"0 0 16px 3px rgba(255,140,60,.65)"};
+const AURA={windy:"0 0 14px 2px rgba(130,235,215,.55)",rainy:"0 0 14px 2px rgba(80,140,225,.5)",frozen:"0 0 18px 4px rgba(170,230,255,.8)",stormy:"0 0 16px 3px rgba(110,90,230,.65)",fog:"0 0 16px 3px rgba(215,225,235,.75)",meteor:"0 0 16px 3px rgba(255,140,60,.65)",gold:"0 0 20px 5px rgba(255,200,60,.8),0 0 56px 12px rgba(255,170,30,.4)"};
 function setLook(){
   const s=strengths(),parts=[],auras=[];
   if(fxOn){
@@ -2467,7 +2678,12 @@ function setLook(){
   }
   maxImage.style.filter=parts.join(" ");
   const aura=$("wx-aura");
-  if(aura){aura.classList.toggle("aur",fxOn&&s.aurora>.3);aura.style.boxShadow=fxOn&&s.aurora>.3?"":auras.join(",")}
+  if(aura){
+    const aur=fxOn&&s.aurora>.3,rbw=curTier==="rainbow"&&!aur;
+    if(curTier==="gold"&&!aur)auras.unshift(AURA.gold);
+    aura.classList.toggle("aur",aur);aura.classList.toggle("rbw",rbw);
+    aura.style.boxShadow=(aur||rbw)?"":auras.join(",");
+  }
 }
 function buildFx(k,layer,weather){
   if(k==="windy"){
@@ -2498,31 +2714,48 @@ function buildFx(k,layer,weather){
   }else if(k==="meteor"){
     layer.append(el("wx-starfield"));
     for(let i=0;i<(weather?6:3);i++)layer.append(el("wx-meteor",{left:rand(-5,80)+"%",top:rand(-8,40)+"%","--dur":rand(1.2,2.4)+"s","--dl":rand(0,3)+"s"}));
+  }else if(k==="goldshower"){
+    layer.append(el("wx-gold-glow"));
+    for(let i=0;i<(weather?16:0);i++)layer.append(el("wx-gcoin",{left:rand(3,95)+"%","--sz":rand(5,9)+"px","--dur":rand(2.2,4)+"s","--dl":rand(0,3.5)+"s"}));
+  }else if(k==="rainbowshower"){
+    layer.append(el("wx-rb-glow"));
+    for(let i=0;i<(weather?18:0);i++)layer.append(el("wx-rbdrop",{left:rand(3,96)+"%","--sz":rand(4,8)+"px","--h":Math.floor(rand(0,360)),"--dur":rand(1.2,2.4)+"s","--dl":rand(0,2.4)+"s"}));
   }
 }
-function buildCard(muts,w){
+function buildTier(tier,layer){
+  layer.append(el("tier-sheen"));
+  for(let i=0;i<(tier==="gold"?5:6);i++)layer.append(el(tier==="gold"?"tg-glint":"tr-glint",{left:rand(6,88)+"%",top:rand(6,88)+"%",animationDelay:rand(0,2.6)+"s"}));
+}
+function buildCard(muts,w,tier){
   const vis=$("max-visual");let layer=$("wx-card");
   if(!layer){
     layer=document.createElement("span");layer.id="wx-card";layer.setAttribute("aria-hidden","true");vis.insertBefore(layer,$("card-shine"));
     const aura=document.createElement("span");aura.id="wx-aura";aura.setAttribute("aria-hidden","true");vis.insertBefore(aura,vis.firstChild);
   }
+  // GOLD / RAINBOW colour layer: a direct child of the card so its colour blend hits the MAX image itself.
+  let tint=$("tier-tint");
+  if(!tint){tint=document.createElement("span");tint.id="tier-tint";tint.setAttribute("aria-hidden","true");vis.insertBefore(tint,$("max-effect"))}
+  tint.className=tier?"t-"+tier:"";
+  vis.classList.toggle("tier-gold",tier==="gold");vis.classList.toggle("tier-rainbow",tier==="rainbow");
   layer.replaceChildren();refs={};
-  for(const k of WEATHER_ORDER){
+  for(const k of [...WEATHER_ORDER,"goldshower","rainbowshower"]){
     const m=fxOn&&muts.includes(k),on=m||(fxOn&&w===k);
     vis.classList.toggle("wxc-"+k,m);vis.classList.toggle("wxw-"+k,fxOn&&w===k);
     if(on)buildFx(k,layer,w===k);
   }
+  if(tier)buildTier(tier,layer);
   setLook();
 }
-function updateMutHud(muts){
-  mutStatus.hidden=!muts.length;
-  mutStatus.textContent=muts.length?"MUTATIONS: "+muts.map(k=>WEATHER_DEFS[k].label).join(" · "):"";
+function updateMutHud(muts,tier){
+  const names=[...(tier?[TIER_DEFS[tier].label]:[]),...muts.map(k=>WEATHER_DEFS[k].label)];
+  mutStatus.hidden=!names.length;
+  mutStatus.textContent=names.length?"MUTATIONS: "+names.join(" · "):"";
 }
 window.wxCardSync=function(force){
   document.body.classList.toggle("wx-night",fxOn&&["rainy","stormy","aurora","meteor"].includes(WX.type)&&WX.level>.3);
-  const it=equippedItem(),muts=it?itemMutations(it):[],w=cardWeather(),sig=(it?it.uid:0)+"|"+muts.join(",")+"|"+w+"|"+fxOn;
+  const it=equippedItem(),muts=it?itemMutations(it):[],tier=itemTier(it),w=cardWeather(),sig=(it?it.uid:0)+"|"+muts.join(",")+"|"+(tier||"")+"|"+w+"|"+fxOn;
   if(!force&&sig===lastSig)return;
-  lastSig=sig;curMuts=new Set(muts);updateMutHud(muts);buildCard(muts,w);ensureLoop();
+  lastSig=sig;curMuts=new Set(muts);curTier=tier;updateMutHud(muts,tier);buildCard(muts,w,tier);ensureLoop();
 };
 function applyCard(t){
   const hasW=curMuts.has("windy")&&fxOn,type=WX.type,lv=WX.level;
@@ -2573,6 +2806,8 @@ function frameLoop(){
       if(type==="aurora")drawSparks(t,dt,lv);
       if(type==="fog")drawFog(t,dt,lv);
       if(type==="meteor")drawMeteors(t,dt,lv);
+      if(type==="goldshower")drawGoldShower(t,dt,lv);
+      if(type==="rainbowshower")drawRainbowShower(t,dt,lv);
     }
     applyCard(t);
   }catch(e){errors++;console.warn("weather fx error",e)}
@@ -2588,16 +2823,17 @@ function pickWeather(){
 function startWeather(type,sec){
   const s=SCHED[type],d=WEATHER_DEFS[type];if(!s)return;
   WX.type=type;WX.phase="on";WX.target=1;WX.last=type;WX.until=performance.now()+(sec||rand(s.min,s.max))*1000;WX.ls=performance.now();WX.dirty=true;
-  notify(`${d.label} WEATHER`,`${d.label} MUTATION · ${+(d.chance*weatherLuck()*100).toFixed(2)}% PER CLICK · x${d.mult}`);
+  notify(`${d.label} WEATHER`,d.tier?`${TIER_DEFS[d.tier].label} MUTATION · x${d.mult} ALL MUTATIONS`:`${d.label} MUTATION · x${d.mult}`);
   ensureLoop();
 }
 function endWeather(){WX.phase="out";WX.target=0}
 function updateHud(now){
+  // No countdowns, no chances, no "next weather" timer: only the current weather name.
   let txt,col="#555";
   if(WX.phase==="on"&&WX.type){
-    const d=WEATHER_DEFS[WX.type],left=Math.max(0,Math.ceil((WX.until-now)/1000)),it=equippedItem(),owned=it&&itemMutations(it).includes(WX.type);
-    txt=`${d.label} · ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} · ${+(d.chance*weatherLuck()*100).toFixed(2)}%/CLICK${owned?" · OWNED":""}`;col=SCHED[WX.type].txt;
-  }else if(WX.phase==="out")txt="WEATHER: CLEARING…";else{const ns=Math.max(0,Math.ceil((WX.nextAt-now)/1000));txt=`WEATHER: CLEAR SKY · NEXT IN ${Math.floor(ns/60)}:${String(ns%60).padStart(2,"0")}`}
+    const d=WEATHER_DEFS[WX.type],it=equippedItem(),owned=it&&(d.tier?(itemTier(it)&&TIER_DEFS[itemTier(it)].rank>=TIER_DEFS[d.tier].rank):itemMutations(it).includes(WX.type));
+    txt=`${d.label}${owned?" · OWNED":""}`;col=SCHED[WX.type].txt;
+  }else txt="WEATHER: CLEAR SKY";
   if(wxStatus.textContent!==txt){wxStatus.textContent=txt;wxStatus.style.color=col}
 }
 function tick(){
@@ -2629,7 +2865,7 @@ window.wxCardSync(true);
 setInterval(tick,250);tick();
 const hm=location.hash.match(/weather=(\w+)/);
 if(hm&&SCHED[hm[1]])setTimeout(()=>window.setWeather(hm[1],3600),800);
-console.log("WEATHER SYSTEM READY — windy / rainy / frozen / stormy / aurora. Test: setWeather('stormy') or add #weather=stormy to the URL.");
+console.log("WEATHER SYSTEM READY — windy / rainy / frozen / stormy / aurora / fog / meteor / goldshower / rainbowshower. Test: setWeather('stormy') or add #weather=stormy to the URL.");
 })();
 
 </script>
