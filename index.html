@@ -784,7 +784,7 @@ function fmtMult(n){return String(Math.round(n*100)/100)}
 function mutWarn(item){const m=mutLabels(item);return m.length?`\n\nThis MAX has permanent mutations: ${m.join(", ")}`:""}
 function equippedItem(){return state.inventory.find(i=>i.uid===state.equippedUid)||null}
 function equippedMultiplier(){const it=equippedItem();return it?itemMultiplier(it):getMaxMeta(currentImage).multiplier}
-const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpg"};
+const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpeg"};
 function maxSrc(id){return MAX_FILES[id]||`max${id}.png`}
 const EGG_MAXES=EGGS.rainbow.pool;
 const LIMIT = Number.MAX_SAFE_INTEGER;
