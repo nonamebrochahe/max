@@ -648,6 +648,51 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   body.shop-visible #max-hud #weather-status,
   body.shop-visible #max-hud #mutation-status{display:none}
 }
+
+/* ============================================================
+   TRADE MARKET
+   ============================================================ */
+#trade-btn{position:fixed;left:22px;top:340px;width:210px;padding:8px;border:3px solid #000;background:#fff;color:#111;font:inherit;font-size:12px;z-index:9}
+#trade-btn:hover{background:#111;color:#fff}
+#trade-panel{width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto;padding:18px;border:4px solid #111;background:#fff;color:#111;font-family:inherit}
+#trade-panel::backdrop{background:#0008}
+#trade-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
+#trade-tabs button{font:inherit;font-size:11px;padding:8px 10px;border:2px solid #111;background:#fff;color:#111;cursor:pointer}
+#trade-tabs button:hover{background:#111;color:#fff}
+#trade-tabs button[aria-pressed="true"]{background:#111;color:#fff}
+#trade-tabs #trade-refresh{margin-left:auto}
+#trade-msg{font-size:11px;line-height:1.4;min-height:16px;margin:6px 0;overflow-wrap:anywhere}
+.trade-offer{display:grid;grid-template-columns:82px 1fr;gap:10px;border:2px solid #111;padding:9px;margin:8px 0}
+.trade-offer img{width:82px;height:82px;object-fit:cover;border:2px solid #111;background:#fff}
+.trade-line{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.trade-line b{font-weight:normal;background:#111;color:#fff;padding:1px 4px}
+.trade-muts{font-size:10px;color:#444;margin-top:3px;overflow-wrap:anywhere}
+.trade-want{font-size:11px;margin-top:5px;border-left:4px solid #111;padding-left:6px;overflow-wrap:anywhere}
+.trade-note{font-size:11px;color:#333;margin-top:5px;font-style:italic;overflow-wrap:anywhere}
+.trade-act{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;align-items:center}
+.trade-act select{font:inherit;font-size:11px;padding:5px;border:2px solid #111;background:#fff;min-width:0;max-width:100%}
+.trade-act button{font:inherit;font-size:11px;padding:7px 10px;border:2px solid #111;background:#111;color:#fff;cursor:pointer}
+.trade-act button:disabled{background:#eee;color:#777;border-color:#aaa;cursor:default}
+.trade-form{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.trade-form>label{font-size:11px;display:flex;flex-direction:column;gap:5px}
+.trade-form select,.trade-form textarea{font:inherit;font-size:12px;padding:7px;border:2px solid #111;background:#fff;color:#111;width:100%}
+.trade-form textarea{min-height:80px;resize:vertical}
+.trade-mutgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px;border:2px solid #111;padding:8px}
+.trade-mutgrid label{flex-direction:row;align-items:center;gap:6px;font-size:11px;display:flex}
+#trade-create{font:inherit;font-size:13px;padding:11px;border:3px solid #111;background:#111;color:#fff;cursor:pointer}
+#trade-create:hover{background:#fff;color:#111}
+#trade-empty{font-size:12px;color:#555;padding:12px 0}
+.trade-cancel{font:inherit;font-size:11px;padding:6px 9px;border:2px solid #8a0b1d;background:#fff;color:#8a0b1d;cursor:pointer}
+.trade-cancel:hover{background:#8a0b1d;color:#fff}
+@media(max-width:760px){
+  #trade-btn{left:14px;top:auto;bottom:220px;width:160px;font-size:10px;padding:6px}
+  #trade-panel{padding:12px}
+  .trade-offer{grid-template-columns:62px 1fr;gap:7px}
+  .trade-offer img{width:62px;height:62px}
+}
+@media (min-width:761px) and (max-width:1024px){
+  #trade-btn{left:14px;top:338px;width:190px;font-size:11px;padding:7px}
+}
 </style>
 </head>
 <body>
@@ -3299,7 +3344,7 @@ dlg.innerHTML=`
 <div class="adm-sec"><h3>ACCOUNTS · BAN</h3>
 <div class="adm-row"><input id="adm-ban-name" type="text" maxlength="20" placeholder="username"><button data-act="ban">BAN</button><button data-act="unban">UNBAN</button><button data-act="ban-refresh">REFRESH LIST</button></div>
 <div id="adm-ban-list" class="adm-list"><div class="adm-item">Open the panel to load bans.</div></div>
-<p class="adm-note">Banned players are hidden from the leaderboard and their score sync is rejected. Needs SQL v5.</p>
+<p class="adm-note">Banned players are hidden from the leaderboard and their score sync is rejected. Needs SQL v6.</p>
 </div>
 <div class="adm-sec"><h3>SAVE</h3>
 <div class="adm-row"><button data-act="save">SAVE NOW</button><button data-act="cloud">PUSH CLOUD SAVE</button><button data-act="reset" class="adm-danger">RESET LOCAL SAVE</button></div>
@@ -3335,7 +3380,7 @@ async function refreshAdmin(){
     serverAdmin=byName;
     who.textContent=(byName?"ADMIN":"NOT ADMIN")+" · "+(onlineUsername()||"PLAYER");
     who.className="adm-badge"+(byName?"":" off");
-    status.textContent=byName?"Admin by username (run SQL v5 for server-side ban).":"Not admin — button hidden.";
+    status.textContent=byName?"Admin by username (run SQL v6 for server-side ban).":"Not admin — button hidden.";
   }
   const ok=isAdmin();
   btn.hidden=!ok;
@@ -3409,7 +3454,7 @@ async function loadBanned(){
       b.addEventListener("click",()=>banPlayer(p.username,false));
       row.append(name,b);box.append(row);
     }
-  }catch(e){box.innerHTML='<div class="adm-item">Could not load bans — run SQL v5.</div>'}
+  }catch(e){box.innerHTML='<div class="adm-item">Could not load bans — run SQL v6.</div>'}
 }
 
 async function banPlayer(name,ban){
@@ -3421,7 +3466,7 @@ async function banPlayer(name,ban){
     await sbRequest("/rest/v1/rpc/admin_set_banned",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_username:name,p_banned:!!ban})});
     notify(ban?"PLAYER BANNED":"PLAYER UNBANNED",name.toUpperCase());
     await loadBanned();
-  }catch(e){notify("BAN FAILED",e&&e.message?e.message:"Run SQL v5 first")}
+  }catch(e){notify("BAN FAILED",e&&e.message?e.message:"Run SQL v6 first")}
 }
 
 /* ---------- GLOBAL weather (every player) ---------- */
@@ -3434,7 +3479,7 @@ async function setGlobalWeather(type,seconds){
       if(window.setWeather)window.setWeather(type||null,sec);
       notify("GLOBAL WEATHER",type?type.toUpperCase():"CLEARED");
       return;
-    }catch(e){notify("WEATHER FAILED",e&&e.message?e.message:"Run SQL v5 first")}
+    }catch(e){notify("WEATHER FAILED",e&&e.message?e.message:"Run SQL v6 first")}
   }
   if(window.setWeather)window.setWeather(type||null,sec);
 }
@@ -3468,7 +3513,7 @@ async function queueForTarget(kind,payload){
   try{
     await sbRequest("/rest/v1/rpc/admin_queue_action",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_username:name,p_kind:kind,p_payload:payload||{}})});
     notify("SENT",kind.toUpperCase()+" → "+name.toUpperCase());
-  }catch(e){notify("SEND FAILED",e&&e.message?e.message:"Run SQL v5 first")}
+  }catch(e){notify("SEND FAILED",e&&e.message?e.message:"Run SQL v6 first")}
 }
 
 function applyRemoteAction(a){
@@ -3485,6 +3530,28 @@ function applyRemoteAction(a){
   }else if(kind==="rebirth"){
     const n=Math.max(0,Math.floor(Number(p.rebirths)||0));
     bu.rebirths=n;saveBU();updateUI();notify("ADMIN GIFT","REBIRTH SET TO "+n);
+  }else if(kind==="trade"){
+    const remove=p.remove||null,add=p.add||null;
+    if(remove&&remove.uid!=null){
+      const idx=state.inventory.findIndex(i=>String(i.uid)===String(remove.uid));
+      if(idx>=0)state.inventory.splice(idx,1);
+    }
+    if(add&&add.id!=null){
+      const it=addInventoryItem(Math.floor(Number(add.id)));
+      if(it){
+        const muts=Array.isArray(add.mutations)?add.mutations.filter(k=>MUT_KEYS.indexOf(k)>=0):[];
+        if(muts.length)it.m=MUT_KEYS.filter(k=>muts.indexOf(k)>=0);
+        if(add.tier==="gold"||add.tier==="rainbow")it.t=add.tier;
+      }
+    }
+    if(!state.inventory.some(i=>i.uid===state.equippedUid)){
+      const first=state.inventory[0];
+      if(first){state.equippedUid=first.uid;state.equippedImage=first.id;equipInventoryItem(first.uid,false)}
+    }
+    saveGame();updateUI();
+    if(collectionPanel.open)renderCollection();
+    if(window.wxCardSync)window.wxCardSync(true);
+    notify("TRADE COMPLETE","MAXES SWAPPED · CHECK YOUR INVENTORY");
   }
 }
 
@@ -3567,6 +3634,199 @@ setInterval(()=>{refreshAdmin().catch(()=>{})},30000);
 setTimeout(()=>{pollGlobalWeather();pollAdminActions();},1800);
 setInterval(pollGlobalWeather,8000);
 setInterval(pollAdminActions,8000);
+})();
+</script>
+<script>
+/* ===== TRADE MARKET — offer MAX cards + mutations, trade by username ===== */
+(function(){
+"use strict";
+const MUTS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave"];
+const gid=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const btn=document.createElement("button");
+btn.id="trade-btn";btn.type="button";btn.textContent="TRADE";
+document.body.append(btn);
+
+const dlg=document.createElement("dialog");dlg.id="trade-panel";
+dlg.innerHTML=`
+<div class="panel-header"><h2 style="font-weight:normal;font-size:20px;margin:0">TRADE MARKET</h2><button id="trade-close" type="button" style="font:inherit;border:2px solid #111;background:#fff;padding:5px 10px;cursor:pointer">X</button></div>
+<div id="trade-tabs"><button type="button" data-tab="offers" aria-pressed="true">OFFERS</button><button type="button" data-tab="create" aria-pressed="false">CREATE OFFER</button><button type="button" data-tab="mine" aria-pressed="false">MY OFFERS</button><button id="trade-refresh" type="button">REFRESH</button></div>
+<div id="trade-msg" role="status"></div>
+<div id="trade-body"></div>`;
+document.body.append(dlg);
+
+let tab="offers",busy=false;
+
+function itemSnapshot(it){return {uid:it.uid,id:it.id,mutations:itemMutations(it).slice(),tier:itemTier(it)||null}}
+function pseudoItem(o){return {id:Number(o.id)||1,m:Array.isArray(o.mutations)?o.mutations:[],t:o.tier||undefined}}
+function snapLabel(o){const it=pseudoItem(o),muts=mutLabels(it);return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · x${itemMultiplier(it)}`+(muts.length?" · "+muts.join(", "):"")}
+function itemLine(it){return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · ${mutLabels(it).join(", ")||"NO MUTATION"}`}
+function msg(t,err){const el=gid("trade-msg");if(el){el.textContent=t||"";el.style.color=err?"#b00020":"#333"}}
+function renderTabs(){dlg.querySelectorAll("#trade-tabs button[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)))}
+function setTab(t){tab=t;renderTabs();render()}
+
+function eligibleItems(o){
+  return state.inventory.filter(it=>{
+    if(o.want_item_id&&Number(it.id)!==Number(o.want_item_id))return false;
+    const m=itemMutations(it),want=Array.isArray(o.want_mutations)?o.want_mutations:[];
+    return want.every(k=>m.includes(k));
+  });
+}
+
+function offerImage(id){
+  const img=document.createElement("img");img.src=maxSrc(Number(id)||1);img.alt="MAX";img.draggable=false;
+  img.addEventListener("error",()=>{img.style.visibility="hidden";img.alt="MAX"});
+  return img;
+}
+
+function offerCard(o){
+  const it=o.offer_item||{};
+  const card=document.createElement("div");card.className="trade-offer";
+  const info=document.createElement("div");
+  const wantMuts=Array.isArray(o.want_mutations)?o.want_mutations:[];
+  info.innerHTML=`<div class="trade-line"><b>${esc(o.seller_name||"PLAYER")}</b> offers ${esc(snapLabel(it))}</div>
+  <div class="trade-muts">MUTATIONS: ${esc((Array.isArray(it.mutations)&&it.mutations.length)?it.mutations.join(", ").toUpperCase():"NONE")}</div>
+  <div class="trade-want">WANTS: ${esc(o.want_item_id?"MAX "+o.want_item_id:"ANY MAX")}${wantMuts.length?" · "+esc(wantMuts.join(", ").toUpperCase()):""}</div>
+  ${o.note?`<div class="trade-note">"${esc(o.note)}"</div>`:""}
+  <div class="trade-act"></div>`;
+  const act=info.querySelector(".trade-act");
+  const eligible=eligibleItems(o);
+  const sel=document.createElement("select");
+  if(!eligible.length){
+    const op=document.createElement("option");op.textContent="NO MATCHING MAX";sel.append(op);sel.disabled=true;
+  }else{
+    for(const m of eligible){const op=document.createElement("option");op.value=String(m.uid);op.textContent=itemLine(m);sel.append(op)}
+  }
+  const b=document.createElement("button");b.type="button";b.textContent="ACCEPT";b.disabled=!eligible.length;
+  b.addEventListener("click",()=>acceptOffer(o,sel.value));
+  act.append(sel,b);
+  card.append(offerImage(it.id),info);
+  return card;
+}
+
+async function renderOffers(){
+  const body=gid("trade-body");
+  body.innerHTML='<div id="trade-empty">Loading offers…</div>';
+  try{
+    const rows=await sbRequest("/rest/v1/trade_offers?select=*&status=eq.open&order=created_at.desc&limit=60");
+    body.replaceChildren();
+    if(!rows||!rows.length){body.innerHTML='<div id="trade-empty">No open offers yet. Create the first one!</div>';return}
+    for(const o of rows)body.append(offerCard(o));
+  }catch(e){
+    body.innerHTML='<div id="trade-empty">Could not load offers — run the SQL setup (trade_offers).</div>';
+    msg(e&&e.message?e.message:String(e),true);
+  }
+}
+
+async function acceptOffer(o,uid){
+  if(busy)return;
+  if(!sbCurrentUser()){msg("Sign in to accept a trade.",true);return}
+  const item=state.inventory.find(i=>String(i.uid)===String(uid));
+  if(!item){msg("Pick one of your MAX cards.",true);return}
+  if(!confirm(`TRADE with ${o.seller_name||"PLAYER"}?\n\nYOU GIVE: ${itemLine(item)}\nYOU GET: ${snapLabel(o.offer_item||{})}`))return;
+  busy=true;
+  try{
+    await sbRequest("/rest/v1/rpc/trade_accept_offer",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_id:Number(o.id),p_my_item:itemSnapshot(item)})});
+    msg("Trade accepted — the cards are delivered within a few seconds.");
+    setTimeout(()=>{if(dlg.open)render()},3000);
+  }catch(e){msg(e&&e.message?e.message:"Trade failed.",true)}
+  finally{busy=false}
+}
+
+function renderCreate(){
+  const body=gid("trade-body");
+  if(!state.inventory.length){body.innerHTML='<div id="trade-empty">You have no MAX cards yet.</div>';return}
+  const ownOpts=state.inventory.map(it=>`<option value="${it.uid}">${esc(itemLine(it))}</option>`).join("");
+  const maxOpts=MAX_IDS.map(id=>`<option value="${id}">MAX ${id} · ${getMaxMeta(id).rarity}</option>`).join("");
+  const muts=MUTS.map(k=>`<label><input type="checkbox" value="${k}"> ${k.toUpperCase()}</label>`).join("");
+  body.innerHTML=`<div class="trade-form">
+    <label>YOUR MAX — what you give<select id="tr-own">${ownOpts}</select></label>
+    <label>YOU WANT — MAX card<select id="tr-want"><option value="">ANY MAX</option>${maxOpts}</select></label>
+    <div><div style="font-size:11px;margin-bottom:5px">MUTATIONS YOU WANT</div><div class="trade-mutgrid">${muts}</div></div>
+    <label>NOTE — write anything about your MAX<textarea id="tr-note" maxlength="500" placeholder="Card, mutations, what you want, anything..."></textarea></label>
+    <button id="trade-create" type="button">CREATE OFFER</button>
+  </div>`;
+  gid("trade-create").addEventListener("click",createOffer);
+}
+
+async function createOffer(){
+  if(busy)return;
+  if(!sbCurrentUser()){msg("Sign in to create an offer.",true);return}
+  const uid=gid("tr-own").value;
+  const item=state.inventory.find(i=>String(i.uid)===String(uid));
+  if(!item){msg("Pick a MAX to offer.",true);return}
+  const wantId=gid("tr-want").value?Number(gid("tr-want").value):null;
+  const muts=[...dlg.querySelectorAll(".trade-mutgrid input:checked")].map(x=>x.value);
+  const note=gid("tr-note").value.slice(0,500);
+  busy=true;
+  try{
+    await sbRequest("/rest/v1/rpc/trade_create_offer",{method:"POST",body:JSON.stringify({p_offer_item:itemSnapshot(item),p_want_item_id:wantId,p_want_mutations:muts,p_note:note})});
+    msg("Offer created.");
+    setTab("mine");
+  }catch(e){msg(e&&e.message?e.message:"Could not create offer — run the SQL setup.",true)}
+  finally{busy=false}
+}
+
+function myOfferCard(o){
+  const it=o.offer_item||{};
+  const card=document.createElement("div");card.className="trade-offer";
+  const info=document.createElement("div");
+  const wantMuts=Array.isArray(o.want_mutations)?o.want_mutations:[];
+  info.innerHTML=`<div class="trade-line">YOU OFFER ${esc(snapLabel(it))}</div>
+  <div class="trade-want">WANTS: ${esc(o.want_item_id?"MAX "+o.want_item_id:"ANY MAX")}${wantMuts.length?" · "+esc(wantMuts.join(", ").toUpperCase()):""}</div>
+  ${o.note?`<div class="trade-note">"${esc(o.note)}"</div>`:""}
+  <div class="trade-act"></div>`;
+  const b=document.createElement("button");b.type="button";b.className="trade-cancel";b.textContent="CANCEL OFFER";
+  b.addEventListener("click",()=>cancelOffer(o.id));
+  info.querySelector(".trade-act").append(b);
+  card.append(offerImage(it.id),info);
+  return card;
+}
+
+async function cancelOffer(id){
+  if(busy)return;busy=true;
+  try{
+    await sbRequest("/rest/v1/rpc/trade_cancel_offer",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_id:Number(id)})});
+    msg("Offer cancelled.");render();
+  }catch(e){msg(e&&e.message?e.message:"Could not cancel.",true)}
+  finally{busy=false}
+}
+
+async function renderMine(){
+  const body=gid("trade-body");
+  const u=sbCurrentUser();
+  if(!u){body.innerHTML='<div id="trade-empty">Sign in to see your offers.</div>';return}
+  body.innerHTML='<div id="trade-empty">Loading…</div>';
+  try{
+    const rows=await sbRequest(`/rest/v1/trade_offers?select=*&seller=eq.${encodeURIComponent(u.id)}&order=created_at.desc&limit=30`);
+    body.replaceChildren();
+    const open=(rows||[]).filter(o=>o.status==="open");
+    if(!open.length){body.innerHTML='<div id="trade-empty">You have no open offers.</div>';return}
+    for(const o of open)body.append(myOfferCard(o));
+  }catch(e){body.innerHTML='<div id="trade-empty">Could not load your offers.</div>';msg(e&&e.message?e.message:"",true)}
+}
+
+async function render(){
+  renderTabs();
+  const body=gid("trade-body");if(!body)return;
+  msg("");
+  if(tab==="offers")return renderOffers();
+  if(tab==="create")return renderCreate();
+  return renderMine();
+}
+
+btn.addEventListener("click",()=>{
+  if(document.querySelector("dialog[open]"))return;
+  renderTabs();render();
+  dlg.showModal();
+});
+gid("trade-close").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener("click",e=>{const t=e.target.closest("button[data-tab]");if(!t)return;setTab(t.dataset.tab)});
+gid("trade-refresh").addEventListener("click",()=>render());
+document.addEventListener("keydown",e=>{if(dlg.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
+setInterval(()=>{if(dlg.open&&tab==="offers")renderOffers()},15000);
 })();
 </script>
 </body>
