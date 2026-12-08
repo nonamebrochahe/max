@@ -2603,10 +2603,17 @@ async function csPush(){
   await sbRequest(`${CS_TABLE}?on_conflict=user_id`,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:id,save:lastSavedRaw||JSON.stringify(snapshot()),updated_at:new Date().toISOString()})});
   csStatus('CLOUD SAVE: SYNCED '+new Date().toLocaleTimeString());
 }
-function csSchedule(){if(!csReady||!sbCurrentUser())return;clearTimeout(csTimer);csTimer=setTimeout(()=>csPush().catch(e=>csStatus('CLOUD SAVE ERROR: '+(e.message||'failed'),true)),4000)}
+function csSchedule(){
+  if(!csReady||!sbCurrentUser())return;
+  if(csTimer)return; // already scheduled: keep the 4s cloud-save throttle
+  csTimer=setTimeout(()=>{
+    csTimer=null;
+    csPush().catch(e=>csStatus('CLOUD SAVE ERROR: '+(e.message||'failed'),true));
+  },4000);
+}
 const _saveGameCloud=saveGame;
 saveGame=function(){const r=_saveGameCloud();csSchedule();return r};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&csReady&&sbCurrentUser()){clearTimeout(csTimer);csPush().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&csReady&&sbCurrentUser()){if(csTimer){clearTimeout(csTimer);csTimer=null}csPush().catch(()=>{})}});
 console.log('CLOUD SAVE READY — sign in and your whole account progress loads.');
 
 </script>
@@ -3932,6 +3939,8 @@ function offerCard(o){
     const none=document.createElement("span");none.className="trade-pick-none";none.textContent="NO MATCHING MAX";act.append(none);
   }
   const b=document.createElement("button");b.type="button";b.textContent="ACCEPT";b.disabled=!eligible.length;
+  const me=sbCurrentUser();
+  if(me&&o.seller===me.id){b.textContent="YOUR OFFER";b.disabled=true}
   b.addEventListener("click",()=>acceptOffer(o,pickedUid));
   act.append(b);
   card.append(offerImage(it.id),info);
@@ -3943,9 +3952,11 @@ async function renderOffers(){
   body.innerHTML='<div id="trade-empty">Loading offers…</div>';
   try{
     const rows=await sbRequest("/rest/v1/trade_offers?select=*&status=eq.open&order=created_at.desc&limit=60");
+    const me=sbCurrentUser();
+    const list=(rows||[]).filter(o=>!me||o.seller!==me.id);
     body.replaceChildren();
-    if(!rows||!rows.length){body.innerHTML='<div id="trade-empty">No open offers yet. Create the first one!</div>';return}
-    for(const o of rows)body.append(offerCard(o));
+    if(!list.length){body.innerHTML='<div id="trade-empty">No open offers from other players yet. Create one!</div>';return}
+    for(const o of list)body.append(offerCard(o));
   }catch(e){
     body.innerHTML='<div id="trade-empty">Could not load offers — run the SQL setup (trade_offers).</div>';
     msg(e&&e.message?e.message:String(e),true);
@@ -4252,6 +4263,8 @@ setInterval(()=>{sync().catch(()=>{})},1800);
 </script>
 <script>
 /* the boot overlay only disappears once every game script has run */
+// AUTOSAVE: write the local save every second (cloud push is throttled to 4s).
+setInterval(()=>{try{if(typeof saveGame==="function")saveGame()}catch{}},1000);
 setTimeout(()=>{try{if(window.bootReady)window.bootReady()}catch{}},500);
 window.addEventListener("load",()=>{try{if(window.bootReady)window.bootReady()}catch{}});
 </script>
