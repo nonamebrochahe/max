@@ -741,6 +741,17 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .boot-heat #boot-wx{background:linear-gradient(180deg,rgba(255,160,80,.12),rgba(255,120,50,.2));animation:bootHeat 4s ease-in-out infinite alternate}
 @keyframes bootHeat{from{transform:translateY(4px) scaleY(.96)}to{transform:translateY(-6px) scaleY(1.04)}}
 @media(prefers-reduced-motion:reduce){#boot-cards img,#boot-wx{animation:none!important}}
+/* ============================================================
+   TABLET FIX 2 — CLICK POWER buy button above the counter
+   ============================================================ */
+@media (min-width:761px) and (max-width:1024px){
+  #shop{top:46%;z-index:18}
+  body.shop-visible #max-hud{gap:3px;padding:6px 8px}
+  body.shop-visible #max-hud #music-cover,
+  body.shop-visible #max-hud #music-title,
+  body.shop-visible #max-hud #weather-status,
+  body.shop-visible #max-hud #mutation-status{display:none}
+}
 </style>
 </head>
 <body>
@@ -758,6 +769,22 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 <script>
 (function(){
 "use strict";
+/* Safari/iPad fallback: older iOS has no <dialog>.showModal() */
+try{
+  if(!window.HTMLDialogElement){
+    Element.prototype.showModal=function(){this.setAttribute("open","");this.style.display="block";this.style.position="fixed";this.style.inset="0";this.style.margin="auto";this.style.zIndex="99998"};
+    Element.prototype.close=function(){this.removeAttribute("open");this.style.display="none"};
+  }else{
+    const proto=HTMLDialogElement.prototype;
+    if(typeof proto.showModal!=="function"){
+      proto.showModal=function(){this.setAttribute("open","");this.style.display="block";this.style.position="fixed";this.style.inset="0";this.style.margin="auto";this.style.zIndex="99998"};
+      proto.close=function(){this.removeAttribute("open");this.style.display="none"};
+    }else{
+      const orig=proto.showModal;
+      proto.showModal=function(){try{return orig.call(this)}catch(e){this.setAttribute("open","");this.style.display="block"}};
+    }
+  }
+}catch(e){}
 const KEYS=["max_click_simulator_v3","max_click_simulator_v3_backup","max_click_simulator_count","max_click_simulator_bigupdate3","max_click_simulator_admin_local"];
 function wipe(){try{for(const k of KEYS)localStorage.removeItem(k)}catch{}}
 try{
@@ -4180,6 +4207,47 @@ gid("ol-rec-toggle").addEventListener("click",()=>{
 });
 gid("ol-rec-emailbtn").addEventListener("click",changeEmail);
 gid("ol-rec-pass").addEventListener("click",changePassword);
+})();
+</script>
+<script>
+/* ===== SAME ACCOUNT · SHARED CLICKS BETWEEN DEVICES ===== */
+(function(){
+"use strict";
+if(typeof creditManualHit!=="function")return;
+let ownPending=0,base=null,lastUid=null,busy=false,remote=false;
+const _credit=creditManualHit;
+creditManualHit=function(){
+  _credit();
+  if(!remote)ownPending=Math.min(ownPending+1,5000);
+};
+async function sync(){
+  if(busy)return;
+  const u=sbCurrentUser();
+  if(!u){base=null;lastUid=null;return}
+  if(u.id!==lastUid){lastUid=u.id;base=null;ownPending=0}
+  busy=true;
+  const add=Math.max(0,Math.floor(ownPending));
+  ownPending=0;
+  try{
+    const total=Number(await sbRequest("/rest/v1/rpc/sync_shared_clicks",{method:"POST",body:JSON.stringify({p_add:add})}));
+    if(!Number.isFinite(total)){ownPending=Math.min(ownPending+add,5000);return}
+    if(base===null){base=total;return}
+    const delta=total-base;
+    if(delta<0){base=total;return}
+    base=total;
+    const outside=Math.max(0,delta-add);
+    if(outside>0){
+      const n=Math.min(outside,30);
+      remote=true;
+      for(let i=0;i<n;i++)creditManualHit();
+      remote=false;
+      try{animateHit()}catch{}
+    }
+  }catch(e){ownPending=Math.min(ownPending+add,5000)}
+  finally{busy=false}
+}
+setTimeout(()=>{sync().catch(()=>{})},1200);
+setInterval(()=>{sync().catch(()=>{})},1800);
 })();
 </script>
 <script>
