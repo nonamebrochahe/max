@@ -1567,7 +1567,7 @@ for(let i=1;i<=TOTAL_SOUNDS;i++){const a=new Audio(`click${i}.mp3`);a.preload="a
 function startBackgroundMusic(){
   if(window.__heavenlyWx)return; // HEAVENLY owns the audio during its weather
   if(!soundEnabled)return;
-  bgMusic.volume=musicVolume;
+  bgMusic.volume=window.__bgFadeIn?0:musicVolume;
   if(bgMusicStarted && !bgMusic.paused)return;
   const start=bgMusic.play();
   if(start && typeof start.catch==="function")start.then(()=>{bgMusicStarted=true}).catch(()=>{});
@@ -2973,7 +2973,7 @@ const SKY={
   snowy:["rgba(150,180,215,.5)","rgba(196,216,238,.4)","rgba(232,243,252,.3)"],
   sunny:["rgba(255,214,102,.34)","rgba(255,232,150,.24)","rgba(255,246,208,.16)"],
   heatwave:["rgba(255,146,72,.3)","rgba(255,180,104,.21)","rgba(255,220,164,.14)"],
-  heavenly:["rgba(255,252,235,.78)","rgba(255,240,185,.56)","rgba(255,222,140,.36)"],
+  heavenly:["rgba(255,253,240,.94)","rgba(255,246,206,.86)","rgba(255,234,164,.74)"],
   goldshower:["rgba(255,170,30,.46)","rgba(255,203,86,.34)","rgba(255,232,150,.26)"],
   rainbowshower:["rgba(84,146,232,.46)","rgba(172,142,236,.32)","rgba(255,192,222,.26)"]
 };
@@ -2987,21 +2987,23 @@ function drawHeavenlyBg(t,lv){
   const cx=W*.5,cy=H*.32,R=Math.max(W,H)*.95;
   bctx.globalCompositeOperation="lighter";
   const g=bctx.createRadialGradient(cx,cy,0,cx,cy,R);
-  g.addColorStop(0,`rgba(255,255,255,${.6*lv})`);
-  g.addColorStop(.3,`rgba(255,250,210,${.34*lv})`);
+  g.addColorStop(0,`rgba(255,255,255,${.95*lv})`);
+  g.addColorStop(.3,`rgba(255,250,210,${.6*lv})`);
   g.addColorStop(1,"rgba(255,230,150,0)");
   bctx.fillStyle=g;bctx.fillRect(0,0,W,H);
   bctx.save();bctx.translate(cx,cy);bctx.rotate(t*.04);
   for(let i=0;i<20;i++){
     bctx.rotate(Math.PI*2/20);
     const rg=bctx.createLinearGradient(0,0,0,R);
-    rg.addColorStop(0,`rgba(255,248,205,${.10*lv})`);
+    rg.addColorStop(0,`rgba(255,248,205,${.17*lv})`);
     rg.addColorStop(1,"rgba(255,248,205,0)");
     bctx.fillStyle=rg;
     bctx.beginPath();bctx.moveTo(-10,0);bctx.lineTo(10,0);bctx.lineTo(80,R);bctx.lineTo(-80,R);bctx.closePath();bctx.fill();
   }
   bctx.restore();
   bctx.globalCompositeOperation="source-over";
+  // soft bright wash over the whole screen (UI stays readable) for the entire weather
+  fctx.fillStyle=`rgba(255,247,214,${(.15*lv).toFixed(3)})`;fctx.fillRect(0,0,W,H);
 }
 
 /* ---------- aurora ---------- */
@@ -3379,6 +3381,7 @@ function setLook(){
     if(s.rainy)parts.push(`brightness(${(1-.1*s.rainy).toFixed(2)}) saturate(${(1+.06*s.rainy).toFixed(2)})`);
     if(s.stormy)parts.push(`brightness(${(1-.2*s.stormy).toFixed(2)}) contrast(${(1+.12*s.stormy).toFixed(2)})`);
     if(s.aurora)parts.push(`saturate(${(1+.25*s.aurora).toFixed(2)})`);
+    if(s.heavenly)parts.push(`brightness(${(1+.14*s.heavenly).toFixed(2)}) saturate(${(1+.08*s.heavenly).toFixed(2)})`);
     if(s.fog)parts.push(`saturate(${(1-.25*s.fog).toFixed(2)}) contrast(${(1-.08*s.fog).toFixed(2)}) brightness(${(1+.05*s.fog).toFixed(2)})`);
     if(s.meteor)parts.push(`contrast(${(1+.08*s.meteor).toFixed(2)}) saturate(${(1+.1*s.meteor).toFixed(2)})`);
     for(const k of ["windy","fog","rainy","frozen","stormy","meteor"])if(s[k]>.3)auras.push(AURA[k]);
@@ -3571,7 +3574,64 @@ function pickWeather(){
   for(const k of keys){r-=SCHED[k].w;if(r<0)return k}
   return keys[0];
 }
-let heavenlyAudio=null,heavenlyTimer=null;
+let heavenlyAudio=null,heavenlyTimer=null,heavenlyFadeTimer=0,heavenlyBgTimer=0;
+const HEAVENLY_FADE_IN=3,HEAVENLY_FADE_OUT=4; // seconds: choir fades in at the start and out at the end of the song
+const heavenlyFade={mode:"idle",t0:0,v0:1,len:2};
+function syncHeavenlyLen(){
+  // HEAVENLY lasts exactly as long as the choir song (same for every player: duration comes from the file)
+  const d=heavenlyAudio&&heavenlyAudio.duration;
+  if(!isFinite(d)||d<5)return;
+  const len=Math.min(Math.ceil(d),285);
+  if(SCHED.heavenly.min!==len||SCHED.heavenly.max!==len){SCHED.heavenly.min=SCHED.heavenly.max=len;try{slotCache.clear()}catch{}}
+}
+function getHeavenlyAudio(){
+  if(!heavenlyAudio){
+    heavenlyAudio=new Audio("choir.mp3");heavenlyAudio.loop=false;heavenlyAudio.preload="auto";
+    heavenlyAudio.addEventListener("loadedmetadata",syncHeavenlyLen);
+  }
+  return heavenlyAudio;
+}
+getHeavenlyAudio();
+function fadeAudio(a,to,ms,done){
+  if(!a){if(done)done();return}
+  const from=a.volume,t0=performance.now();
+  const id=setInterval(()=>{
+    const k=Math.min(1,(performance.now()-t0)/ms);
+    try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch{}
+    if(k>=1){clearInterval(id);if(done)done()}
+  },40);
+  return id;
+}
+function heavenlyFadeStep(){
+  const a=heavenlyAudio;
+  if(!a){clearInterval(heavenlyFadeTimer);heavenlyFadeTimer=0;return}
+  const now=performance.now();let v=1;
+  if(heavenlyFade.mode==="on"){
+    v=Math.min(1,(now-heavenlyFade.t0)/(HEAVENLY_FADE_IN*1000));
+    const d=a.duration;
+    if(isFinite(d)&&d>0)v=Math.min(v,Math.max(0,(d-a.currentTime)/HEAVENLY_FADE_OUT)); // fade-out near the end of the song
+    if(a.ended){heavenlyFade.mode="idle"}
+  }else if(heavenlyFade.mode==="out"){
+    v=Math.max(0,heavenlyFade.v0*(1-(now-heavenlyFade.t0)/(heavenlyFade.len*1000)));
+    if(v<=0){try{a.pause()}catch{}heavenlyFade.mode="idle"}
+  }
+  try{a.volume=Math.max(0,Math.min(1,v))}catch{}
+  if(heavenlyFade.mode==="idle"){clearInterval(heavenlyFadeTimer);heavenlyFadeTimer=0}
+}
+function heavenlyBgBack(){
+  // normal music returns with a soft fade-in after the choir is gone
+  clearTimeout(heavenlyBgTimer);
+  heavenlyBgTimer=setTimeout(()=>{
+    if(window.__heavenlyWx)return;
+    try{
+      if(typeof soundEnabled!=="undefined"&&!soundEnabled)return;
+      window.__bgFadeIn=true;
+      if(typeof startBackgroundMusic==="function")startBackgroundMusic();
+      bgMusic.volume=0;
+      fadeAudio(bgMusic,musicVolume,3000,()=>{window.__bgFadeIn=false});
+    }catch{window.__bgFadeIn=false}
+  },heavenlyFade.mode==="out"?Math.round(heavenlyFade.len*1000*.6):300);
+}
 function startWeather(type,sec){
   const s=SCHED[type],d=WEATHER_DEFS[type];if(!s)return;
   WX.type=type;WX.phase="on";WX.target=1;WX.last=type;WX.until=performance.now()+(sec||rand(s.min,s.max))*1000;WX.ls=performance.now();WX.dirty=true;
@@ -3629,22 +3689,33 @@ function buildHeavenly(f){
 function startHeavenly(){
   const f=heavenlyOverlay();
   buildHeavenly(f);
-  window.__heavenlyWx=true;
+  window.__heavenlyWx=true;clearTimeout(heavenlyBgTimer);window.__bgFadeIn=false;
   f.style.display="block";f.classList.remove("fade","soft","bg");
   clearTimeout(heavenlyTimer);
   heavenlyTimer=setTimeout(()=>{
     f.classList.add("bg");
     setTimeout(()=>{f.style.display="none";f.classList.remove("bg");f.replaceChildren()},1500);
   },2600);
-  // stop the normal background music while the choir plays
-  try{if(typeof bgMusic!=="undefined"){bgMusic.pause();if(typeof bgMusicStarted!=="undefined")bgMusicStarted=false}}catch{}
+  // normal background music fades out while the choir fades in
+  try{if(typeof bgMusic!=="undefined"){fadeAudio(bgMusic,0,1500,()=>{try{bgMusic.pause();if(typeof bgMusicStarted!=="undefined")bgMusicStarted=false;bgMusic.volume=musicVolume}catch{}})}}catch{}
   try{
-    if(!heavenlyAudio){heavenlyAudio=new Audio("choir.mp3");heavenlyAudio.loop=true;heavenlyAudio.preload="auto"}
-    heavenlyAudio.volume=1;
-    if(typeof soundEnabled==="undefined"||soundEnabled){heavenlyAudio.currentTime=0;const p=heavenlyAudio.play();if(p&&p.catch)p.catch(()=>{})}
+    const a=getHeavenlyAudio();
+    a.loop=false;a.volume=0;
+    heavenlyFade.mode="on";heavenlyFade.t0=performance.now();
+    if(typeof soundEnabled==="undefined"||soundEnabled){
+      const seek=()=>{
+        // joined late / refreshed mid-weather: continue the song where the weather clock is
+        const rem=(WX.until-performance.now())/1000,d=a.duration;
+        a.currentTime=(isFinite(d)&&rem>0&&rem<d-1)?Math.max(0,d-rem):0;
+        const p=a.play();if(p&&p.catch)p.catch(()=>{});
+      };
+      if(a.readyState>=1)seek();else{a.addEventListener("loadedmetadata",seek,{once:true});try{a.load()}catch{}}
+    }
+    clearInterval(heavenlyFadeTimer);heavenlyFadeTimer=setInterval(heavenlyFadeStep,40);
   }catch{}
 }
 function stopHeavenly(){
+  if(!window.__heavenlyWx)return; // nothing to stop (called for every non-heavenly weather too)
   window.__heavenlyWx=false;
   clearTimeout(heavenlyTimer);
   const f=document.getElementById("heavenly-white");
@@ -3652,8 +3723,15 @@ function stopHeavenly(){
     f.classList.add("bg");
     setTimeout(()=>{f.style.display="none";f.classList.remove("bg");f.replaceChildren()},1200);
   }
-  try{if(heavenlyAudio)heavenlyAudio.pause()}catch{}
-  try{if((typeof soundEnabled==="undefined"||soundEnabled)&&typeof startBackgroundMusic==="function")startBackgroundMusic()}catch{}
+  try{
+    const a=heavenlyAudio;
+    if(a&&!a.paused&&!a.ended){
+      // weather left early: choir fades out smoothly instead of cutting
+      heavenlyFade.mode="out";heavenlyFade.t0=performance.now();heavenlyFade.v0=a.volume;heavenlyFade.len=2.5;
+      if(!heavenlyFadeTimer)heavenlyFadeTimer=setInterval(heavenlyFadeStep,40);
+    }else heavenlyFade.mode="idle";
+  }catch{}
+  heavenlyBgBack();
 }
 function updateHud(now){
   // No countdowns, no chances, no "next weather" timer: only the current weather name.
