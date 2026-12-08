@@ -2215,6 +2215,21 @@ function createLeaderboardUI() {
   updateOnlineAccountUI();
 }
 function leaderboardNumber(v){const n=Number(v||0);return Number.isFinite(n)?fmtBig(Math.floor(n),true):'0'}
+// Names/flags are fetched separately from the score rows. Embedding
+// profiles(username) breaks whenever the database has more than one FK between
+// leaderboard_scores and profiles, so the leaderboard does not depend on
+// PostgREST embedding at all.
+async function sbProfileMap(ids){
+  const list=[...new Set((ids||[]).filter(Boolean))];
+  if(!list.length)return {};
+  const idsParam=list.map(encodeURIComponent).join(',');
+  const toMap=rows=>{const m={};for(const p of rows||[])if(p&&p.id)m[p.id]=p;return m};
+  try{
+    return toMap(await sbRequest(`/rest/v1/profiles?select=id,username,is_banned&id=in.(${idsParam})`));
+  }catch{
+    try{return toMap(await sbRequest(`/rest/v1/profiles?select=id,username&id=in.(${idsParam})`))}catch{return {}}
+  }
+}
 async function loadOnlineLeaderboard(){
   const body=document.getElementById('ol-rows');
   const mine=document.getElementById('ol-my-score');
@@ -2223,22 +2238,24 @@ async function loadOnlineLeaderboard(){
   try{
     const allowed=['total_max','weekly_max','rebirths','collection_count'];
     if(!allowed.includes(leaderboardMode))leaderboardMode='total_max';
-    const rows=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count,profiles(username)&order=${leaderboardMode}.desc&limit=50`);
+    const rows=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count&order=${leaderboardMode}.desc&limit=50`);
     const user=sbCurrentUser();
     let own=(rows||[]).find(r=>r.user_id===user?.id)||null;
     if(user&&!own){
-      const personal=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count,profiles(username)&user_id=eq.${encodeURIComponent(user.id)}&limit=1`);
+      const personal=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count&user_id=eq.${encodeURIComponent(user.id)}&limit=1`);
       own=personal?.[0]||null;
     }
+    const prof=await sbProfileMap((rows||[]).map(r=>r.user_id));
+    const visible=(rows||[]).filter(r=>!prof[r.user_id]?.is_banned);
     body.replaceChildren();
-    if(!rows?.length){body.innerHTML='<div class="ol-row"><span></span><span>No players yet. Be the first!</span></div>';}
+    if(!visible.length){body.innerHTML='<div class="ol-row"><span></span><span>No players yet. Be the first!</span></div>';}
     else{
-      rows.forEach((r,i)=>{
+      visible.forEach((r,i)=>{
         const row=document.createElement('div');
         row.className='ol-row'+(i<3?` ol-top ol-top${i+1}`:'')+(user?.id===r.user_id?' ol-me':'');
         row.innerHTML='<span class="ol-rank"></span><span class="ol-name"></span><span class="ol-score"></span><span class="ol-rb"></span>';
         row.children[0].textContent=i+1;
-        row.children[1].textContent=r.profiles?.username||'PLAYER';
+        row.children[1].textContent=prof[r.user_id]?.username||'PLAYER';
         const raw=Number(r[leaderboardMode]||0);
         row.children[2].textContent=leaderboardNumber(raw);
         row.children[2].title=Number.isFinite(raw)?Math.floor(raw).toLocaleString('en-US'):'';
@@ -3138,6 +3155,261 @@ if(hm&&SCHED[hm[1]])setTimeout(()=>window.setWeather(hm[1],3600),800);
 console.log("WEATHER SYSTEM READY (real-clock GMT+3 timeline) — windy / rainy / frozen / stormy / aurora / fog / meteor / goldshower / rainbowshower / snowy / sunny / heatwave. Test: setWeather('stormy') or add #weather=stormy to the URL.");
 })();
 
+</script>
+<script>
+/* ===== ADMIN PANEL — account "zazaboy" (server flag: profiles.is_admin) ===== */
+(function(){
+"use strict";
+const ADMIN_USERNAME="zazaboy";
+const LS_LOCAL="max_click_simulator_admin_local";
+const MUT_KEYS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave"];
+const MUT_LABELS={windy:"WINDY",fog:"FOGGY",rainy:"RAINY",frozen:"FROZEN",stormy:"STORMY",meteor:"METEOR",aurora:"AURORA",snowy:"SNOWY",sunny:"SUNNY",heatwave:"HEATWAVE"};
+const WX_TYPES=MUT_KEYS.concat(["goldshower","rainbowshower"]);
+let serverAdmin=false,localAdmin=false;
+try{localAdmin=localStorage.getItem(LS_LOCAL)==="1"}catch{}
+const isAdmin=()=>serverAdmin||localAdmin;
+const $id=id=>document.getElementById(id);
+
+const style=document.createElement("style");
+style.textContent=`
+#admin-btn{position:fixed;right:22px;top:80px;z-index:22;padding:9px 13px;border:3px solid #000;background:#111;color:#fff;font:inherit;font-size:12px;letter-spacing:1px;box-shadow:4px 4px 0 #000;cursor:pointer}
+#admin-btn:hover{background:#fff;color:#111}
+#admin-btn.adm-live{background:#d21f3c;border-color:#000}
+#admin-panel{width:min(760px,calc(100vw - 20px));max-height:90vh;overflow:auto;padding:18px;border:4px solid #111;background:#fff;color:#111;font-family:inherit}
+#admin-panel::backdrop{background:#000a}
+.adm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.adm-head h2{font-size:19px;margin:0;font-weight:normal;letter-spacing:1px}
+.adm-badge{font-size:10px;border:2px solid #111;padding:3px 7px;letter-spacing:1px;background:#111;color:#fff}
+.adm-badge.off{background:#fff;color:#111}
+.adm-sec{border:2px solid #111;margin:10px 0;padding:10px}
+.adm-sec h3{font-size:11px;margin:0 0 8px;letter-spacing:1px;background:#111;color:#fff;display:inline-block;padding:3px 8px}
+.adm-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+.adm-row button{font:inherit;font-size:11px;padding:7px 9px;border:2px solid #111;background:#fff;color:#111;cursor:pointer}
+.adm-row button:hover{background:#111;color:#fff}
+.adm-row button.adm-danger{border-color:#b00020;color:#b00020}
+.adm-row button.adm-danger:hover{background:#b00020;color:#fff}
+.adm-row input,.adm-row select{font:inherit;font-size:12px;padding:6px;border:2px solid #111;background:#fff;color:#111;min-width:0}
+.adm-row input[type=number]{width:140px}
+.adm-note{font-size:10px;color:#555;line-height:1.5;margin:6px 0 0}
+.adm-list{max-height:150px;overflow:auto;border:2px solid #111;margin-top:6px}
+.adm-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid #ddd;font-size:11px}
+.adm-item:last-child{border-bottom:0}
+.adm-item button{font:inherit;font-size:10px;padding:3px 7px;border:2px solid #111;background:#fff;cursor:pointer}
+.adm-item button:hover{background:#111;color:#fff}
+@media(max-width:760px){#admin-btn{right:12px;top:56px;font-size:10px;padding:7px 9px}#admin-panel{padding:12px}}
+`;
+document.head.append(style);
+
+const btn=document.createElement("button");
+btn.id="admin-btn";btn.type="button";btn.textContent="ADMIN";
+document.body.append(btn);
+
+const dlg=document.createElement("dialog");
+dlg.id="admin-panel";
+const mutButtons=MUT_KEYS.map(k=>`<button type="button" data-mut="${k}">${MUT_LABELS[k]}</button>`).join("");
+const wxOptions=WX_TYPES.map(k=>`<option value="${k}">${k.toUpperCase()}</option>`).join("");
+dlg.innerHTML=`
+<div class="adm-head"><h2>ADMIN PANEL</h2><span id="adm-who" class="adm-badge off">NOT SIGNED IN</span><button id="adm-close" type="button" style="font:inherit;border:2px solid #111;background:#fff;padding:5px 10px;cursor:pointer">X</button></div>
+<div id="adm-status" class="adm-note">Checking admin rights…</div>
+<div class="adm-sec"><h3>MAX · CLICKS</h3>
+<div class="adm-row"><input id="adm-amount" type="number" min="1" step="any" value="1000000"><button data-act="give">GIVE MAX</button><button data-act="give10">GIVE x10</button><button data-act="set">SET BALANCE</button><button data-act="maxout">MAX OUT</button></div>
+<div class="adm-row"><button data-act="rain">MAX RAIN</button><button data-act="clickpower">+100 CLICK POWER</button><button data-act="rp">+100 RP</button><button data-act="perks">MAX ALL PERKS</button><button data-act="achievements">UNLOCK ALL ACHIEVEMENTS</button></div>
+</div>
+<div class="adm-sec"><h3>REBIRTH</h3>
+<div class="adm-row"><input id="adm-rebirths" type="number" min="0" step="1" value="25"><button data-act="rb-set">SET REBIRTHS</button><button data-act="rb1">+1</button><button data-act="rb10">+10</button><button data-act="rb0">RESET TO 0</button></div>
+</div>
+<div class="adm-sec"><h3>WEATHER</h3>
+<div class="adm-row"><select id="adm-weather">${wxOptions}</select><input id="adm-wx-sec" type="number" min="10" step="10" value="120"><button data-act="wx">START</button><button data-act="wx-stop">STOP WEATHER</button></div>
+<p class="adm-note">Manual weather is local to this browser; the live timeline stays global.</p>
+</div>
+<div class="adm-sec"><h3>MUTATIONS · EQUIPPED MAX</h3>
+<div class="adm-row">${mutButtons}</div>
+<div class="adm-row"><button data-act="mut-all">ALL MUTATIONS</button><button data-act="mut-clear">CLEAR ALL</button><select id="adm-tier"><option value="">NO TIER</option><option value="gold">GOLD x5</option><option value="rainbow">RAINBOW x10</option></select><button data-act="tier">SET TIER</button></div>
+</div>
+<div class="adm-sec"><h3>CARDS</h3>
+<div class="adm-row"><input id="adm-card" type="number" min="1" step="1" value="14" placeholder="MAX id"><button data-act="give-card">GIVE CARD</button><button data-act="give-moon">MOON BLUE</button><button data-act="give-all">GIVE ALL CARDS</button></div>
+</div>
+<div class="adm-sec"><h3>ACCOUNTS · BAN</h3>
+<div class="adm-row"><input id="adm-ban-name" type="text" maxlength="20" placeholder="username"><button data-act="ban">BAN</button><button data-act="unban">UNBAN</button><button data-act="ban-refresh">REFRESH LIST</button></div>
+<div id="adm-ban-list" class="adm-list"><div class="adm-item">Open the panel to load bans.</div></div>
+<p class="adm-note">Banned players are hidden from the leaderboard and their score sync is rejected. Needs SQL v4.</p>
+</div>
+<div class="adm-sec"><h3>SAVE</h3>
+<div class="adm-row"><button data-act="save">SAVE NOW</button><button data-act="cloud">PUSH CLOUD SAVE</button><button data-act="reset" class="adm-danger">RESET LOCAL SAVE</button></div>
+</div>`;
+document.body.append(dlg);
+
+function num(id){const el=$id(id);const v=Number(el&&el.value);return Number.isFinite(v)?v:0}
+function rbNow(){return Math.max(0,Math.floor(Number(bu.rebirths)||0))}
+
+async function refreshAdmin(){
+  const who=$id("adm-who"),status=$id("adm-status");
+  const u=sbCurrentUser();
+  if(!u){
+    serverAdmin=false;
+    who.textContent=localAdmin?"LOCAL ADMIN":"NOT SIGNED IN";
+    who.className="adm-badge"+(localAdmin?"":" off");
+    status.textContent=localAdmin?"Local admin unlocked. Sign in as zazaboy for server admin (ban/unban).":"Sign in as zazaboy for server admin.";
+    return;
+  }
+  const byName=(onlineUsername()||"").toLowerCase()===ADMIN_USERNAME;
+  try{
+    const rows=await sbRequest(`/rest/v1/profiles?select=is_admin,is_banned&id=eq.${encodeURIComponent(u.id)}&limit=1`);
+    const row=(rows&&rows[0])||{};
+    serverAdmin=!!row.is_admin||byName;
+    who.textContent=(row.is_admin?"SERVER ADMIN":"LOCAL ADMIN")+" · "+(onlineUsername()||"PLAYER");
+    who.className="adm-badge";
+    status.textContent=row.is_banned
+      ?"THIS ACCOUNT IS BANNED — leaderboard submission is disabled."
+      :(row.is_admin?"Admin rights OK (profiles.is_admin = true).":"Not admin in DB — sign in with zazaboy or run SQL v4.");
+  }catch(e){
+    serverAdmin=byName;
+    who.textContent="LOCAL ADMIN · "+(onlineUsername()||"PLAYER");
+    who.className="adm-badge off";
+    status.textContent="profiles.is_admin / is_banned missing — run SQL v4. Ban/unban needs it.";
+  }
+  btn.classList.toggle("adm-live",isAdmin());
+}
+
+function applyMut(keys,tier,clear){
+  const it=equippedItem();
+  if(!it){notify("NO MAX EQUIPPED","EQUIP A MAX FIRST");return}
+  if(clear){delete it.m;delete it.t}
+  else{
+    const set=new Set(itemMutations(it));
+    for(const k of keys||[])if(MUT_KEYS.indexOf(k)>=0)set.add(k);
+    it.m=MUT_KEYS.filter(k=>set.has(k));
+    if(tier!==undefined){if(tier)it.t=tier;else delete it.t}
+  }
+  saveGame();
+  if(window.wxCardSync)window.wxCardSync(true);
+  updateUI();
+  if(collectionPanel.open)renderCollection();
+  notify("MUTATION",mutLabels(it).join(" · ")||"CLEARED");
+}
+
+function unlockAllAchievements(){
+  const got=new Set(state.achievementClaims);
+  let gained=0;
+  for(const a of ACHIEVEMENTS){
+    if(got.has(a[0]))continue;
+    got.add(a[0]);state.achievementClaims.push(a[0]);
+    const g=Math.min(a[4],LIMIT-state.balance);
+    if(g>0){state.balance+=g;state.total=plus(state.total,g);gained+=g}
+  }
+  checkShopUnlocks();saveGame();updateUI();
+  if(panel.open)renderAchievements();
+  checkAchievements(true);
+  notify("ACHIEVEMENTS","ALL UNLOCKED · +"+(typeof fmtBig==="function"?fmtBig(gained,true):gained)+" MAX");
+}
+
+function maxAllPerks(){
+  bu.rp=Math.max(bu.rp|0,999);
+  for(const k of PERKS)bu.perks[k.id]=k.max;
+  saveBU();updatePerkBtn();updateUI();
+  if(perkPanel.open)renderPerks();
+  notify("PERKS","ALL PERKS MAXED · 999 RP");
+}
+
+function addCard(id){
+  id=Math.floor(Number(id));
+  if(!MAX_IDS.includes(id)){notify("CARD","INVALID MAX ID");return false}
+  const item=addInventoryItem(id);
+  if(!item){notify("CARD","COULD NOT ADD");return false}
+  saveGame();updateUI();
+  if(collectionPanel.open)renderCollection();
+  notify("CARD ADDED","MAX "+id);
+  return true;
+}
+
+async function loadBanned(){
+  const box=$id("adm-ban-list");if(!box)return;
+  if(!sbCurrentUser()){box.innerHTML='<div class="adm-item">Sign in to see bans.</div>';return}
+  box.innerHTML='<div class="adm-item">Loading…</div>';
+  try{
+    const rows=await sbRequest("/rest/v1/profiles?select=id,username&is_banned=eq.true&order=username.asc&limit=100");
+    box.replaceChildren();
+    if(!rows||!rows.length){box.innerHTML='<div class="adm-item">No banned players.</div>';return}
+    for(const p of rows){
+      const row=document.createElement("div");row.className="adm-item";
+      const name=document.createElement("span");name.textContent=p.username||"PLAYER";
+      const b=document.createElement("button");b.type="button";b.textContent="UNBAN";
+      b.addEventListener("click",()=>banPlayer(p.username,false));
+      row.append(name,b);box.append(row);
+    }
+  }catch(e){box.innerHTML='<div class="adm-item">Could not load bans — run SQL v4.</div>'}
+}
+
+async function banPlayer(name,ban){
+  name=String(name||"").trim();
+  if(!name){notify("BAN","ENTER A USERNAME");return}
+  if(name.toLowerCase()===ADMIN_USERNAME){notify("BAN","THE ADMIN CANNOT BE BANNED");return}
+  if(!sbCurrentUser()){notify("BAN","SIGN IN FIRST");return}
+  try{
+    await sbRequest("/rest/v1/rpc/admin_set_banned",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_username:name,p_banned:!!ban})});
+    notify(ban?"PLAYER BANNED":"PLAYER UNBANNED",name.toUpperCase());
+    await loadBanned();
+  }catch(e){notify("BAN FAILED",e&&e.message?e.message:"Run SQL v4 first")}
+}
+
+btn.addEventListener("click",()=>{
+  if(!isAdmin()){
+    const code=(prompt("ADMIN PASSWORD (username)")||"").trim().toLowerCase();
+    if(code!==ADMIN_USERNAME){notify("ACCESS DENIED","WRONG ADMIN PASSWORD");return}
+    localAdmin=true;
+    try{localStorage.setItem(LS_LOCAL,"1")}catch{}
+    notify("ADMIN UNLOCKED","LOCAL ADMIN MODE");
+  }
+  refreshAdmin().catch(()=>{});
+  loadBanned().catch(()=>{});
+  if(!dlg.open)dlg.showModal();
+});
+$id("adm-close").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+document.addEventListener("keydown",e=>{if(dlg.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
+
+dlg.addEventListener("click",async e=>{
+  const mut=e.target.closest("button[data-mut]");
+  if(mut){applyMut([mut.dataset.mut]);return}
+  const b=e.target.closest("button[data-act]");
+  if(!b)return;
+  const act=b.dataset.act;
+  try{
+    if(act==="give"){const a=num("adm-amount");if(a>0)creditBonus(a)}
+    else if(act==="give10"){creditBonus(Math.max(1,state.balance*9))}
+    else if(act==="set"){state.balance=Math.min(LIMIT,Math.max(0,num("adm-amount")));state.total=Math.max(state.total,state.balance);checkShopUnlocks();saveGame();updateUI()}
+    else if(act==="maxout"){state.balance=LIMIT;state.total=LIMIT;checkShopUnlocks();saveGame();updateUI()}
+    else if(act==="rain"){startRain()}
+    else if(act==="clickpower"){state.clickLevel+=100;saveGame();updateUI()}
+    else if(act==="rp"){bu.rp=(bu.rp|0)+100;saveBU();updatePerkBtn()}
+    else if(act==="perks"){maxAllPerks()}
+    else if(act==="achievements"){unlockAllAchievements()}
+    else if(act==="rb-set"){bu.rebirths=Math.max(0,Math.floor(num("adm-rebirths")));saveBU();updateUI();notify("REBIRTH","SET TO "+bu.rebirths)}
+    else if(act==="rb1"){bu.rebirths=rbNow()+1;saveBU();updateUI()}
+    else if(act==="rb10"){bu.rebirths=rbNow()+10;saveBU();updateUI()}
+    else if(act==="rb0"){bu.rebirths=0;saveBU();updateUI()}
+    else if(act==="wx"){const t=$id("adm-weather").value;if(window.setWeather)window.setWeather(t,Math.max(10,num("adm-wx-sec")))}
+    else if(act==="wx-stop"){if(window.setWeather)window.setWeather(null)}
+    else if(act==="mut-all"){applyMut(MUT_KEYS)}
+    else if(act==="mut-clear"){applyMut([],undefined,true)}
+    else if(act==="tier"){applyMut([],$id("adm-tier").value||null)}
+    else if(act==="give-card"){addCard($id("adm-card").value)}
+    else if(act==="give-moon"){addCard(SPECIAL_ID)}
+    else if(act==="give-all"){const owned=new Set(state.inventory.map(i=>i.id));let added=0;for(const id of MAX_IDS){if(owned.has(id))continue;if(addInventoryItem(id))added++}saveGame();updateUI();if(collectionPanel.open)renderCollection();notify("CARDS",added+" ADDED")}
+    else if(act==="ban"){await banPlayer($id("adm-ban-name").value,true)}
+    else if(act==="unban"){await banPlayer($id("adm-ban-name").value,false)}
+    else if(act==="ban-refresh"){await loadBanned()}
+    else if(act==="save"){saveGame();notify("SAVE","SAVED")}
+    else if(act==="cloud"){if(typeof csPush==="function"){await csPush();notify("CLOUD","PUSHED")}else notify("CLOUD","NOT READY")}
+    else if(act==="reset"){if(confirm("[ADMIN] Delete ALL local progress on this browser?")){try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(BACKUP_KEY);localStorage.removeItem(OLD_STORAGE_KEY);localStorage.removeItem("max_click_simulator_bigupdate3")}catch{}location.reload()}}
+  }catch(err){notify("ADMIN ERROR",err&&err.message?err.message:String(err))}
+});
+
+window.adminPanel=()=>{if(!isAdmin())return "ADMIN LOCKED";refreshAdmin().catch(()=>{});loadBanned().catch(()=>{});if(!dlg.open)dlg.showModal();return "ADMIN PANEL OPEN"};
+btn.classList.toggle("adm-live",isAdmin());
+setTimeout(()=>{refreshAdmin().catch(()=>{})},1500);
+setInterval(()=>{refreshAdmin().catch(()=>{})},12000);
+})();
 </script>
 </body>
 </html>
