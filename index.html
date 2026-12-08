@@ -679,6 +679,18 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .trade-form textarea{min-height:80px;resize:vertical}
 .trade-mutgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px;border:2px solid #111;padding:8px}
 .trade-mutgrid label{flex-direction:row;align-items:center;gap:6px;font-size:11px;display:flex}
+.trade-pick-label{font-size:11px;margin:2px 0 4px}
+.trade-pick-note{font-size:10px;color:#555;margin:4px 0 2px;line-height:1.4;overflow-wrap:anywhere}
+.trade-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;border:2px solid #111;padding:6px;max-height:230px;overflow:auto;background:#fff}
+.trade-pick-grid.mini{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));border:0;padding:0;max-height:none;flex:1 1 100%}
+.trade-tile{position:relative;aspect-ratio:1;border:2px solid #111;background:#fff;padding:0;overflow:hidden;cursor:pointer;min-width:0}
+.trade-tile img{width:100%;height:100%;object-fit:contain;display:block;background:#fff;pointer-events:none}
+.trade-tile:hover{box-shadow:3px 3px 0 #111}
+.trade-tile.sel{outline:3px solid #111;outline-offset:-1px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #111}
+.trade-tile.any{display:grid;place-items:center;font:inherit;font-size:11px;background:#111;color:#fff;letter-spacing:1px}
+.trade-tile.any.sel{outline-color:#d21f3c;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #d21f3c}
+.trade-tile-badge{position:absolute;left:0;right:0;bottom:0;background:#111;color:#fff;font-size:8px;line-height:1.2;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trade-pick-none{font-size:11px;color:#8a0b1d;flex:1 1 100%}
 #trade-create{font:inherit;font-size:13px;padding:11px;border:3px solid #111;background:#111;color:#fff;cursor:pointer}
 #trade-create:hover{background:#fff;color:#111}
 #trade-empty{font-size:12px;color:#555;padding:12px 0}
@@ -689,6 +701,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   #trade-panel{padding:12px}
   .trade-offer{grid-template-columns:62px 1fr;gap:7px}
   .trade-offer img{width:62px;height:62px}
+  .trade-pick-grid{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));max-height:200px}
 }
 @media (min-width:761px) and (max-width:1024px){
   #trade-btn{left:14px;top:338px;width:190px;font-size:11px;padding:7px}
@@ -3656,7 +3669,7 @@ dlg.innerHTML=`
 <div id="trade-body"></div>`;
 document.body.append(dlg);
 
-let tab="offers",busy=false;
+let tab="offers",busy=false,trOwnUid=null,trWantId=null;
 
 function itemSnapshot(it){return {uid:it.uid,id:it.id,mutations:itemMutations(it).slice(),tier:itemTier(it)||null}}
 function pseudoItem(o){return {id:Number(o.id)||1,m:Array.isArray(o.mutations)?o.mutations:[],t:o.tier||undefined}}
@@ -3680,6 +3693,35 @@ function offerImage(id){
   return img;
 }
 
+// Visual picker that looks exactly like the inventory grid (image tiles).
+function buildGrid(items,selectedKey,onSelect,opts){
+  opts=opts||{};
+  const key=opts.key||(it=>it.uid);
+  const grid=document.createElement("div");
+  grid.className="trade-pick-grid"+(opts.mini?" mini":"");
+  for(const it of items){
+    const tile=document.createElement("button");
+    tile.type="button";
+    tile.className="trade-tile"+(String(key(it))===String(selectedKey)?" sel":"");
+    tile.title=opts.caption?opts.caption(it):itemLine(it);
+    const img=document.createElement("img");
+    img.src=maxSrc(Number(it.id)||1);img.alt="MAX "+it.id;img.draggable=false;img.loading="lazy";
+    img.addEventListener("error",()=>{img.style.visibility="hidden"});
+    tile.append(img);
+    const badge=document.createElement("span");
+    badge.className="trade-tile-badge";
+    badge.textContent=opts.badge?opts.badge(it):"";
+    if(badge.textContent)tile.append(badge);
+    tile.addEventListener("click",()=>{
+      grid.querySelectorAll(".trade-tile").forEach(x=>x.classList.remove("sel"));
+      tile.classList.add("sel");
+      onSelect(it);
+    });
+    grid.append(tile);
+  }
+  return grid;
+}
+
 function offerCard(o){
   const it=o.offer_item||{};
   const card=document.createElement("div");card.className="trade-offer";
@@ -3692,15 +3734,16 @@ function offerCard(o){
   <div class="trade-act"></div>`;
   const act=info.querySelector(".trade-act");
   const eligible=eligibleItems(o);
-  const sel=document.createElement("select");
-  if(!eligible.length){
-    const op=document.createElement("option");op.textContent="NO MATCHING MAX";sel.append(op);sel.disabled=true;
+  let pickedUid=eligible.length?eligible[0].uid:null;
+  if(eligible.length){
+    const grid=buildGrid(eligible,pickedUid,it=>{pickedUid=it.uid},{key:it=>it.uid,mini:true,badge:it=>"x"+itemMultiplier(it)});
+    act.append(grid);
   }else{
-    for(const m of eligible){const op=document.createElement("option");op.value=String(m.uid);op.textContent=itemLine(m);sel.append(op)}
+    const none=document.createElement("span");none.className="trade-pick-none";none.textContent="NO MATCHING MAX";act.append(none);
   }
   const b=document.createElement("button");b.type="button";b.textContent="ACCEPT";b.disabled=!eligible.length;
-  b.addEventListener("click",()=>acceptOffer(o,sel.value));
-  act.append(sel,b);
+  b.addEventListener("click",()=>acceptOffer(o,pickedUid));
+  act.append(b);
   card.append(offerImage(it.id),info);
   return card;
 }
@@ -3737,31 +3780,58 @@ async function acceptOffer(o,uid){
 function renderCreate(){
   const body=gid("trade-body");
   if(!state.inventory.length){body.innerHTML='<div id="trade-empty">You have no MAX cards yet.</div>';return}
-  const ownOpts=state.inventory.map(it=>`<option value="${it.uid}">${esc(itemLine(it))}</option>`).join("");
-  const maxOpts=MAX_IDS.map(id=>`<option value="${id}">MAX ${id} · ${getMaxMeta(id).rarity}</option>`).join("");
-  const muts=MUTS.map(k=>`<label><input type="checkbox" value="${k}"> ${k.toUpperCase()}</label>`).join("");
-  body.innerHTML=`<div class="trade-form">
-    <label>YOUR MAX — what you give<select id="tr-own">${ownOpts}</select></label>
-    <label>YOU WANT — MAX card<select id="tr-want"><option value="">ANY MAX</option>${maxOpts}</select></label>
-    <div><div style="font-size:11px;margin-bottom:5px">MUTATIONS YOU WANT</div><div class="trade-mutgrid">${muts}</div></div>
-    <label>NOTE — write anything about your MAX<textarea id="tr-note" maxlength="500" placeholder="Card, mutations, what you want, anything..."></textarea></label>
-    <button id="trade-create" type="button">CREATE OFFER</button>
-  </div>`;
-  gid("trade-create").addEventListener("click",createOffer);
+  trOwnUid=state.inventory[0].uid;
+  trWantId=null;
+  body.replaceChildren();
+  const form=document.createElement("div");form.className="trade-form";
+
+  const ownLabel=document.createElement("div");ownLabel.className="trade-pick-label";ownLabel.textContent="YOUR MAX — pick the card you give";
+  const ownInfo=document.createElement("div");ownInfo.className="trade-pick-note";ownInfo.textContent=itemLine(state.inventory[0]);
+  const ownGrid=buildGrid(state.inventory,trOwnUid,it=>{trOwnUid=it.uid;ownInfo.textContent=itemLine(it)},{key:it=>it.uid,badge:it=>"x"+itemMultiplier(it)});
+  form.append(ownLabel,ownGrid,ownInfo);
+
+  const wantLabel=document.createElement("div");wantLabel.className="trade-pick-label";wantLabel.textContent="YOU WANT — pick a MAX card (or ANY)";
+  const wantInfo=document.createElement("div");wantInfo.className="trade-pick-note";wantInfo.textContent="ANY MAX";
+  const wantGrid=buildGrid(MAX_IDS.map(id=>({id})),null,it=>{trWantId=it.id;wantInfo.textContent=`MAX ${it.id} · ${getMaxMeta(it.id).rarity}`},{key:it=>it.id});
+  const anyTile=document.createElement("button");
+  anyTile.type="button";anyTile.className="trade-tile any sel";anyTile.textContent="ANY";
+  anyTile.addEventListener("click",()=>{
+    trWantId=null;wantInfo.textContent="ANY MAX";
+    wantGrid.querySelectorAll(".trade-tile").forEach(x=>x.classList.remove("sel"));
+    anyTile.classList.add("sel");
+  });
+  wantGrid.prepend(anyTile);
+  form.append(wantLabel,wantGrid,wantInfo);
+
+  const mutBox=document.createElement("div");
+  mutBox.innerHTML=`<div class="trade-pick-label">MUTATIONS YOU WANT</div><div class="trade-mutgrid">${MUTS.map(k=>`<label><input type="checkbox" value="${k}"> ${k.toUpperCase()}</label>`).join("")}</div>`;
+  form.append(mutBox);
+
+  const noteLabel=document.createElement("label");
+  noteLabel.textContent="NOTE — write anything about your MAX";
+  const note=document.createElement("textarea");
+  note.id="tr-note";note.maxLength=500;note.placeholder="Card, mutations, what you want, anything...";
+  noteLabel.append(note);
+  form.append(noteLabel);
+
+  const create=document.createElement("button");
+  create.id="trade-create";create.type="button";create.textContent="CREATE OFFER";
+  create.addEventListener("click",createOffer);
+  form.append(create);
+
+  body.append(form);
 }
 
 async function createOffer(){
   if(busy)return;
   if(!sbCurrentUser()){msg("Sign in to create an offer.",true);return}
-  const uid=gid("tr-own").value;
-  const item=state.inventory.find(i=>String(i.uid)===String(uid));
+  const item=state.inventory.find(i=>String(i.uid)===String(trOwnUid));
   if(!item){msg("Pick a MAX to offer.",true);return}
-  const wantId=gid("tr-want").value?Number(gid("tr-want").value):null;
   const muts=[...dlg.querySelectorAll(".trade-mutgrid input:checked")].map(x=>x.value);
-  const note=gid("tr-note").value.slice(0,500);
+  const note=gid("tr-note")?gid("tr-note").value.slice(0,500):"";
   busy=true;
   try{
-    await sbRequest("/rest/v1/rpc/trade_create_offer",{method:"POST",body:JSON.stringify({p_offer_item:itemSnapshot(item),p_want_item_id:wantId,p_want_mutations:muts,p_note:note})});
+    await sbRequest("/rest/v1/rpc/trade_create_offer",{method:"POST",body:JSON.stringify({p_offer_item:itemSnapshot(item),p_want_item_id:trWantId,p_want_mutations:muts,p_note:note})});
     msg("Offer created.");
     setTab("mine");
   }catch(e){msg(e&&e.message?e.message:"Could not create offer — run the SQL setup.",true)}
