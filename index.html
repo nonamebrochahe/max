@@ -796,14 +796,17 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #hatch-stage.hatching .hatch-extra-egg{animation:eggShakeReliable 2.25s ease-in-out forwards!important}
 #hatch-stage.revealed .hatch-extra-egg{display:none}
 /* SECRET HEAVENLY */
-#heavenly-white{position:fixed;inset:0;z-index:99990;overflow:hidden;pointer-events:none;opacity:1;background:radial-gradient(circle at 50% 38%,#ffffff 0%,#fffdf4 38%,#ffeec0 72%,#ffe08a 100%);transition:opacity 1.4s ease}
-#heavenly-white.soft{opacity:.82}
+#heavenly-white{position:fixed;inset:0;z-index:99990;overflow:hidden;pointer-events:none;opacity:1;background:radial-gradient(circle at 50% 38%,#ffffff 0%,#fffdf4 32%,#ffeec0 66%,#ffe08a 100%);transition:opacity 1.4s ease}
+#heavenly-white.soft{opacity:.94}
 #heavenly-white.fade{opacity:0}
-#heavenly-white .h-glow{position:absolute;inset:-25%;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,1),rgba(255,250,220,.85) 32%,rgba(255,226,150,.45) 58%,transparent 78%);mix-blend-mode:screen;animation:hBreathe 2.8s ease-in-out infinite alternate}
-@keyframes hBreathe{from{transform:scale(.96);opacity:.75}to{transform:scale(1.06);opacity:1}}
-#heavenly-white .h-rays{position:absolute;left:50%;top:34%;width:220vmax;height:220vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.6) 0deg 5deg,rgba(255,255,255,0) 5deg 17deg);mix-blend-mode:screen;opacity:.55;animation:hSpin 36s linear infinite}
+#heavenly-white .h-scene{position:absolute;inset:-6%;animation:hQuake .85s steps(2,end) infinite;will-change:transform}
+@keyframes hQuake{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(3px,-2px) rotate(.2deg)}40%{transform:translate(-2px,3px) rotate(-.2deg)}60%{transform:translate(2px,2px) rotate(.1deg)}80%{transform:translate(-3px,-1px) rotate(-.15deg)}100%{transform:translate(0,0)}}
+#heavenly-white .h-glow{position:absolute;inset:-25%;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,1),rgba(255,250,220,.9) 30%,rgba(255,226,150,.5) 56%,transparent 78%);mix-blend-mode:screen;animation:hBreathe 2.8s ease-in-out infinite alternate}
+@keyframes hBreathe{from{transform:scale(.96);opacity:.8}to{transform:scale(1.06);opacity:1}}
+#heavenly-white .h-rays{position:absolute;left:50%;top:34%;width:220vmax;height:220vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.7) 0deg 5deg,rgba(255,255,255,0) 5deg 17deg);mix-blend-mode:screen;opacity:.6;animation:hSpin 30s linear infinite,hRayPulse 2.2s ease-in-out infinite alternate}
 @keyframes hSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-#heavenly-white .h-angel{position:absolute;font-size:var(--s,42px);line-height:1;filter:drop-shadow(0 0 18px #fff9d0) drop-shadow(0 0 7px #ffe27a);opacity:0;animation:hFly var(--d,7s) linear infinite;animation-delay:var(--delay,0s);will-change:transform}
+@keyframes hRayPulse{from{opacity:.35}to{opacity:.85}}
+#heavenly-white .h-angel{position:absolute;width:var(--s,42px);height:auto;color:#fffbe8;filter:drop-shadow(0 0 18px #fff9d0) drop-shadow(0 0 7px #ffe27a);opacity:0;animation:hFly var(--d,7s) linear infinite;animation-delay:var(--delay,0s);will-change:transform}
 @keyframes hFly{0%{transform:translate(0,0) rotate(-8deg) scale(.85);opacity:0}12%{opacity:.95}85%{opacity:.95}100%{transform:translate(var(--tx,10vw),var(--ty,-32vh)) rotate(12deg) scale(1.1);opacity:0}}
 #heavenly-white .h-feather{position:absolute;top:-6%;color:#fff8d2;text-shadow:0 0 10px #ffdf8a;animation:hFall var(--d,5s) linear infinite;animation-delay:var(--delay,0s)}
 @keyframes hFall{0%{transform:translateY(-8vh) rotate(0);opacity:0}12%{opacity:.95}100%{transform:translateY(112vh) rotate(380deg);opacity:0}}
@@ -1561,6 +1564,7 @@ setMusicVolume(musicVolume*100,false);
 let bgMusicStarted=false;
 for(let i=1;i<=TOTAL_SOUNDS;i++){const a=new Audio(`click${i}.mp3`);a.preload="auto";templates[i]=a;if(audioCtx){fetch(`click${i}.mp3`).then(r=>{if(!r.ok)throw Error("Audio unavailable");return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).then(b=>{buffers[i]=b}).catch(()=>{})}}
 function startBackgroundMusic(){
+  if(window.__heavenlyWx)return; // HEAVENLY owns the audio during its weather
   if(!soundEnabled)return;
   bgMusic.volume=musicVolume;
   if(bgMusicStarted && !bgMusic.paused)return;
@@ -3559,12 +3563,28 @@ function heavenlyOverlay(){
   if(!f){f=document.createElement("div");f.id="heavenly-white";f.setAttribute("aria-hidden","true");document.body.append(f)}
   return f;
 }
+function makeAngelSvg(){
+  const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 64 64");
+  svg.setAttribute("aria-hidden","true");
+  const mk=(tag,attrs)=>{const e=document.createElementNS(ns,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+  svg.append(
+    mk("ellipse",{cx:32,cy:8,rx:9,ry:2.4,fill:"none",stroke:"currentColor","stroke-width":1.6,opacity:.9}),
+    mk("circle",{cx:32,cy:17,r:6,fill:"currentColor"}),
+    mk("path",{d:"M32 24C27 29 23 37 21 50L27 46L32 55L37 46L43 50C41 37 37 29 32 24Z",fill:"currentColor"}),
+    mk("path",{d:"M29 27C19 19 8 21 3 31C11 31 18 34 25 41Z",fill:"currentColor",opacity:.9}),
+    mk("path",{d:"M35 27C45 19 56 21 61 31C53 31 46 34 39 41Z",fill:"currentColor",opacity:.9})
+  );
+  return svg;
+}
 function buildHeavenly(f){
   f.replaceChildren();
-  const glow=document.createElement("div");glow.className="h-glow";f.append(glow);
-  const rays=document.createElement("div");rays.className="h-rays";f.append(rays);
+  const scene=document.createElement("div");scene.className="h-scene";f.append(scene);
+  const glow=document.createElement("div");glow.className="h-glow";scene.append(glow);
+  const rays=document.createElement("div");rays.className="h-rays";scene.append(rays);
   for(let i=0;i<16;i++){
-    const a=document.createElement("span");a.className="h-angel";a.textContent="👼";
+    const a=makeAngelSvg();a.classList.add("h-angel");
     a.style.left=(-8+Math.random()*116)+"%";
     a.style.top=(32+Math.random()*62)+"%";
     a.style.setProperty("--s",(26+Math.random()*42).toFixed(0)+"px");
@@ -3572,7 +3592,7 @@ function buildHeavenly(f){
     a.style.setProperty("--delay",(-Math.random()*9).toFixed(2)+"s");
     a.style.setProperty("--tx",(-18+Math.random()*36).toFixed(1)+"vw");
     a.style.setProperty("--ty",(-25-Math.random()*35).toFixed(1)+"vh");
-    f.append(a);
+    scene.append(a);
   }
   for(let i=0;i<26;i++){
     const p=document.createElement("span");p.className="h-feather";p.textContent="✦";
@@ -3580,12 +3600,13 @@ function buildHeavenly(f){
     p.style.fontSize=(7+Math.random()*12).toFixed(0)+"px";
     p.style.setProperty("--d",(4+Math.random()*5).toFixed(2)+"s");
     p.style.setProperty("--delay",(-Math.random()*6).toFixed(2)+"s");
-    f.append(p);
+    scene.append(p);
   }
 }
 function startHeavenly(){
   const f=heavenlyOverlay();
   buildHeavenly(f);
+  window.__heavenlyWx=true;
   f.style.display="block";f.classList.remove("fade","soft");
   clearTimeout(heavenlyTimer);
   setTimeout(()=>{if(f.style.display!=="none")f.classList.add("soft")},650);
@@ -3602,6 +3623,7 @@ function startHeavenly(){
   }catch{}
 }
 function stopHeavenly(){
+  window.__heavenlyWx=false;
   try{if(heavenlyAudio)heavenlyAudio.pause()}catch{}
   try{if((typeof soundEnabled==="undefined"||soundEnabled)&&typeof startBackgroundMusic==="function")startBackgroundMusic()}catch{}
 }
