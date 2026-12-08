@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Max Click Simulator 99</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="boot-screen">
+  <div id="boot-wx" aria-hidden="true"></div>
+  <div id="boot-cards" aria-hidden="true"></div>
+  <div id="boot-center">
+    <h1 id="boot-title">MAX CLICKER 99</h1>
+    <div id="boot-bar"><span id="boot-fill"></span></div>
+    <div id="boot-sub">LOADING…</div>
+    <div id="boot-tip">CLICK MAX · GET MAX</div>
+    <button id="boot-reset" type="button" hidden>RESET SAVE</button>
+  </div>
+</div>
+<script src="js/boot.js"></script>
+<div id="top-controls">
+  <button id="sound-button" class="control-button" type="button" aria-pressed="true">SOUND: ON</button>
+  <button id="achievements-button" class="control-button" type="button">ACHIEVEMENTS</button>
+  <button id="collection-button" class="control-button" type="button">INVENTORY</button>
+  <button id="settings-button" class="control-button" type="button">SETTINGS</button>
+</div>
+<div id="stage"><div id="max-frame">
+  <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
+</div></div>
+<div id="max-hud"><img id="music-cover" src="music1.jpg" alt="Now playing" draggable="false" title="Right-click / long-press: SKIP"><span id="music-title"></span><span id="power-income">+1 MAX/click</span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
+<div id="music-menu" hidden><button id="music-skip" type="button">SKIP ▶▶</button></div>
+<div id="combo">COMBO: x0</div>
+<aside id="egg-offer" hidden aria-label="Limited Rainbow Egg offer">
+  <button id="egg-buy" type="button" aria-label="Buy Rainbow Max Egg">
+    <img id="egg-ad" src="rainbowmaxeggad.png" alt="Rainbow Max Egg" draggable="false"><span id="egg-ad-fallback" hidden>RAINBOW<br>MAX EGG</span>
+    <span id="egg-price" class="egg-buy-caption"></span>
+  </button><span id="egg-expiry"></span><div id="egg-time-track"><div id="egg-time-fill"></div></div>
+</aside>
+<div id="shop" hidden>
+<button id="auto-buy-toggle" type="button" aria-pressed="false">AUTO BUY: OFF</button>
+<div id="auto-slot" hidden><div id="shop-card" class="shop-card"><div id="shop-title" class="shop-title"></div><div id="shop-description" class="shop-description"></div><label class="buy-amount-row" for="auto-amount">BUY AMOUNT <input id="auto-amount" class="buy-amount" type="text" value="" placeholder="99" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Auto Clicker buy amount" title="Enter a whole number or MAX"></label><button id="buy-button" class="buy-button" type="button"></button></div></div>
+<div id="power-slot" hidden><div id="power-card" class="shop-card power-shop-card"><div id="power-title" class="shop-title"></div><div id="power-description" class="shop-description"></div><label class="buy-amount-row" for="power-amount">AMOUNT <input id="power-amount" class="buy-amount" type="text" value="" placeholder="99" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Click Power buy amount" title="Enter a whole number or MAX"><button id="power-max" class="amt-max" type="button" aria-pressed="false" title="Toggle MAX / 1">MAX</button></label><button id="power-buy" class="buy-button power-buy-button" type="button"></button></div></div>
+</div>
+<div id="notification" role="status"><div id="notification-title"></div><div id="notification-text"></div></div>
+<dialog id="settings-panel" class="egg-dialog" aria-labelledby="settings-title">
+  <div class="panel-header"><h2 id="settings-title">SETTINGS</h2><button id="close-settings" type="button" aria-label="Close settings">X</button></div>
+  <div class="settings-body">
+    <label id="music-volume-control" for="music-volume"><span>MUSIC</span><input id="music-volume" type="range" min="0" max="100" step="1" value="18" aria-label="Music volume"><span id="music-volume-value">18%</span></label>
+    <label id="sfx-volume-control" for="sfx-volume"><span>SFX</span><input id="sfx-volume" type="range" min="0" max="100" step="1" value="70" aria-label="Sound effects volume"><span id="sfx-volume-value">70%</span></label>
+    <button id="auto-equip-toggle" class="settings-toggle" type="button" aria-pressed="false">AUTO EQUIP NEW MAX: OFF</button>
+    <button id="weather-fx-toggle" class="settings-toggle" type="button" aria-pressed="true">WEATHER EFFECTS: ON</button>
+    <button id="abbrev-toggle" class="settings-toggle" type="button" aria-pressed="true">SHORT NUMBERS (K/M/B/T/Qa): ON</button>
+  </div>
+  <p class="collection-note">Music and sound effects have separate volumes. SOUND: ON/OFF (M) mutes everything.</p>
+</dialog>
+<dialog id="achievements-panel" aria-labelledby="achievements-title">
+  <div class="panel-header"><h2 id="achievements-title">ACHIEVEMENTS</h2><button id="close-achievements" type="button" aria-label="Close achievements">X</button></div>
+  <div id="achievement-summary">0 / 0 UNLOCKED</div><div id="progress-bar"><div id="progress-fill"></div></div>
+  <div id="statistics">
+    <div class="stat-row"><span>TOTAL MAX:</span><span id="stat-total">0</span></div>
+    <div class="stat-row"><span>MANUAL CLICKS:</span><span id="stat-manual">0</span></div>
+    <div class="stat-row"><span>AUTO CLICKS:</span><span id="stat-auto">0</span></div>
+    <div class="stat-row"><span>BEST COMBO:</span><span id="stat-combo">0</span></div>
+    <div class="stat-row"><span>AUTO CLICKER:</span><span id="stat-level">NONE</span></div>
+    <div class="stat-row"><span>CLICK POWER:</span><span id="stat-power">1 MAX/click</span></div>
+  </div>
+  <div class="save-tools"><button id="save-now" type="button">SAVE NOW</button><button id="export-save" type="button">EXPORT SAVE</button><button id="import-save" type="button">IMPORT SAVE</button><input id="save-file" type="file" accept=".json,application/json" hidden></div>
+  <p class="save-hint">SPACE: CLICK · A: ACHIEVEMENTS · C: INVENTORY · M: SOUND</p>
+  <div id="achievement-list"></div>
+</dialog>
+<dialog id="collection-panel" class="egg-dialog" aria-labelledby="collection-title">
+  <div class="panel-header"><h2 id="collection-title">INVENTORY</h2><button id="close-collection" type="button" aria-label="Close inventory">X</button></div>
+  <div id="collection-grid"></div>
+  <p class="collection-note" id="collection-note">Click to equip. Right-click or long-press for SELL / DELETE.</p>
+  <div id="inventory-context-menu" hidden role="menu" aria-label="MAX item actions">
+    <div id="inventory-context-title">MAX ITEM</div>
+    <button id="inventory-context-equip" type="button" role="menuitem">EQUIP</button>
+    <button id="inventory-context-sell" type="button" role="menuitem">SELL</button>
+    <button id="inventory-context-delete" type="button" role="menuitem">DELETE</button>
+    <button id="inventory-context-cancel" type="button" role="menuitem">CANCEL</button>
+  </div>
+</dialog>
+<dialog id="egg-panel" class="egg-dialog" aria-labelledby="hatch-title">
+  <div id="hatch-darken" aria-hidden="true"></div>
+  <div id="hatch-stars" aria-hidden="true"></div>
+  <div id="hatch-vignette" aria-hidden="true"></div>
+  <div id="hatch-flash" aria-hidden="true"></div>
+  <div id="hatch-stage">
+    <div id="hatch-glow" aria-hidden="true"></div><div id="hatch-shell-pieces" aria-hidden="true"></div>
+    <div id="hatch-shockwave" aria-hidden="true"></div>
+    <img id="hatch-egg" src="rainbowmaxegg.png" alt="Rainbow Egg" draggable="false">
+    <span id="hatch-fallback" hidden aria-hidden="true">🥚</span>
+    <svg id="hatch-cracks" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 3 L46 18 L54 27 L45 39 L53 48 L42 61 L49 72 L43 89 M46 18 L32 23 L37 35 L24 43 M54 27 L68 19 L64 34 L78 43 M53 48 L69 55 L63 68 L78 77 M42 61 L27 58 L20 72 L32 82"/>
+    </svg>
+    <div id="hatch-result" hidden></div>
+  </div>
+  <div id="hatch-title" role="status"></div>
+  <div id="hatch-detail"></div>
+  <div id="hatch-actions"><button id="hatch-close" type="button" hidden>CONTINUE</button><button id="hatch-equip" type="button" hidden>EQUIP</button></div>
+</dialog>
+<script src="js/game.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/trade.js"></script>
+<script src="js/account.js"></script>
+<script src="js/shared-clicks.js"></script>
+<script src="js/boot-ready.js"></script>
+</body>
+</html>
