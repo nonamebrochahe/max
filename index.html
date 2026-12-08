@@ -752,6 +752,37 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   body.shop-visible #max-hud #weather-status,
   body.shop-visible #max-hud #mutation-status{display:none}
 }
+/* ============================================================
+   EGG: TRIPLE OPEN + AUTO EGG
+   ============================================================ */
+#egg-auto-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+#auto-egg-toggle{font:inherit;font-size:11px;padding:8px 10px;border:2px solid #111;background:#fff;color:#111;cursor:pointer}
+#auto-egg-toggle[aria-pressed="true"]{background:#111;color:#fff}
+#auto-egg-type{font:inherit;font-size:11px;padding:8px;border:2px solid #111;background:#fff;color:#111}
+.egg-row-buttons{display:flex;flex-direction:column;gap:4px;min-width:130px}
+.egg-row-buy.triple{background:#111;color:#fff}
+.egg-row-buy.triple:not(:disabled):hover{background:#fff;color:#111}
+#hatch-result.multi{width:min(92%,560px)}
+#hatch-multi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+#hatch-multi img{width:100%;height:auto;display:block;border:2px solid #111;background:#fff}
+@media(max-width:600px){#hatch-multi{grid-template-columns:repeat(2,minmax(0,1fr))}.egg-row-buttons{width:100%;flex-direction:row;min-width:0}.egg-row-buttons .egg-row-buy{flex:1}}
+/* ============================================================
+   INVENTORY RARITY COLOURS (COMMON / RARE / EPIC / ... / SECRET)
+   ============================================================ */
+.collection-rarity-chip.r-common{background:#ececec;color:#111}
+.collection-rarity-chip.r-uncommon{background:#c9f7d0;color:#0b3d1d}
+.collection-rarity-chip.r-rare{background:#bcd8fb;color:#0a2f66}
+.collection-rarity-chip.r-epic{background:#e3c4ff;color:#3d0a66}
+.collection-rarity-chip.r-legendary{background:#ffe08a;color:#5a3a00}
+.collection-rarity-chip.r-mythic{background:#ffb3c1;color:#5a0016}
+.collection-rarity-chip.r-secret{background:linear-gradient(90deg,#ffb3c1,#fff3a8,#b5f5d4,#b8dcff,#e3c4ff);background-size:300% 100%;color:#111;animation:secretChip 3s linear infinite}
+@keyframes secretChip{0%{background-position:0% 0}100%{background-position:300% 0}}
+/* ============================================================
+   FIRST EDITION yellow flag (first 3 owners of a card)
+   ============================================================ */
+.fe-flag{position:absolute;top:-10px;right:-8px;z-index:7;background:#f5c518;color:#111;border:2px solid #111;font-size:8px;line-height:1;padding:3px 5px;transform:rotate(8deg);box-shadow:2px 2px 0 #111;pointer-events:none;white-space:nowrap;font-weight:bold;letter-spacing:.5px}
+.fe-flag::before{content:"";position:absolute;left:-7px;top:50%;width:8px;height:2px;background:#111;transform:translateY(-50%)}
+.collection-picture .fe-flag{top:2px;right:2px;font-size:6px;padding:2px 3px;transform:rotate(6deg);box-shadow:1px 1px 0 #111;border-width:1px}
 </style>
 </head>
 <body>
@@ -945,10 +976,12 @@ const SFX_VOLUME_STORAGE_KEY = "max_click_simulator_sfx_volume";
 const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
 const COMMON_IMAGES = [1,2,3];
 const SPECIAL_ID = 14; // MOON BLUE special card -> maxspecialcard1.png (no colour in the png, colour comes from CSS effects)
+const SLY_ID = 35;    // SECRET SLY card -> sly1.png (1 in 1,000,000 clicks)
 const GOLD_EXTRA_IDS=Array.from({length:17},(_,i)=>i+15); // max15.png ... max31.png: drop them next to the HTML and they join the Gold Egg
-const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID,...GOLD_EXTRA_IDS,32,33,34]; // 32-34 = new eggs-only MAX (max32.jpg, max33.png, max34.png)
+const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID,SLY_ID,...GOLD_EXTRA_IDS,32,33,34]; // 32-34 = new eggs-only MAX (max32.jpg, max33.png, max34.png)
 const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks.
 const SPECIAL_CHANCE = 1/134000; // MOON BLUE special: 1 in 134,000 manual clicks.
+const SLY_CHANCE = 1/1000000; // SECRET SLY: 1 in 1,000,000 manual clicks (x100 multiplier).
 const LEGENDARY_MUTATION_CHANCE = 0.01; // 1% of mutation drops are MAX10.
 const EGG_CHANCE=.008, EGG_LIFETIME=30000, EGG_PITY=400, EGG_MIN_CLICKS=150, EGG_PRICE=100000;
 const EGG_DELAY_MIN=300000, EGG_DELAY_MAX=600000;
@@ -960,7 +993,10 @@ const EGGS={
     pool:[{id:11,weight:60},{id:12,weight:30},{id:13,weight:10}]},
   gold:{shop:true,label:"GOLD EGG",fallback:"GOLD<br>EGG",price:250000,offerWeight:20,ad:"goldegg.png",egg:"goldegg.png",
     // GOLD pool never contains the Rainbow Egg MAX (11-13). Extra MAX files max15..max31 are added automatically if they exist (see GOLD_EXTRA_IDS).
-    pool:[{id:33,weight:30},{id:34,weight:10},{id:32,weight:14},{id:9,weight:23},{id:10,weight:23}]}
+    pool:[{id:33,weight:30},{id:34,weight:10},{id:32,weight:14},{id:9,weight:23},{id:10,weight:23}]},
+  red:{shop:true,label:"RED EGG",fallback:"RED<br>EGG",price:20000000,offerWeight:6,ad:"redegg.png",egg:"redegg.png",
+    // Very expensive top-tier egg: MAX 21/22/23/25 are MYTHIC x8+; Moon Blue (14) is the ultra-rare x25 chase card.
+    pool:[{id:21,weight:26},{id:22,weight:26},{id:23,weight:22},{id:25,weight:22},{id:14,weight:4},{id:34,weight:6}]}
 };
 const GOLD_EXTRA_WEIGHT=12;
 const IMG_OK={}; // filled by the preloader below: which extra images really exist
@@ -1001,11 +1037,17 @@ const MAX_META={
   11:{rarity:"RARE",multiplier:1.5,sellValue:1500},
   12:{rarity:"EPIC",multiplier:2,sellValue:5000},
   13:{rarity:"LEGENDARY",multiplier:3,sellValue:15000},
-  14:{rarity:"1/134K",multiplier:10,sellValue:500000},
+  14:{rarity:"SECRET",multiplier:25,sellValue:500000},
+  // RED EGG SECRET/MYTHIC cards — minimum x8 multipliers
+  21:{rarity:"MYTHIC",multiplier:8,sellValue:250000},
+  22:{rarity:"MYTHIC",multiplier:8,sellValue:250000},
+  23:{rarity:"MYTHIC",multiplier:8,sellValue:250000},
+  25:{rarity:"MYTHIC",multiplier:8,sellValue:250000},
   // 15-31 (optional extra Gold Egg MAX): generic LEGENDARY stats, see below
   32:{rarity:"EPIC",multiplier:2.5,sellValue:3000},        // SILVER EGG
   33:{rarity:"LEGENDARY",multiplier:4,sellValue:40000},   // GOLD EGG
-  34:{rarity:"MYTHIC",multiplier:6,sellValue:120000}      // GOLD EGG (rarest)
+  34:{rarity:"MYTHIC",multiplier:6,sellValue:120000},     // GOLD EGG (rarest)
+  35:{rarity:"SECRET",multiplier:100,sellValue:5000000}   // SECRET SLY (1 in 1,000,000 clicks)
 };
 function getMaxMeta(id){return MAX_META[id]||(id>=15&&id<=31?{rarity:"LEGENDARY",multiplier:3.5,sellValue:20000}:{rarity:"COMMON",multiplier:1,sellValue:25})}
 // ===== WEATHER MUTATIONS =====
@@ -1041,14 +1083,50 @@ function cleanMutations(raw){
   return WEATHER_ORDER.filter(k=>out.includes(k)).length===out.length?out:out;
 }
 function itemMutations(item){return item&&Array.isArray(item.m)?item.m:[]}
+const FE_IDS=[14,21,22,23,25];
+const FE_MULT=2;
 function itemMutMult(item){let m=1;for(const k of itemMutations(item))m*=WEATHER_DEFS[k].mult;const t=itemTier(item);if(t)m*=TIER_DEFS[t].mult;return Math.round(m*100)/100}
-function itemMultiplier(item){return Math.round(getMaxMeta(item.id).multiplier*itemMutMult(item)*100)/100}
+function itemMultiplier(item){const fe=item&&item.fe?FE_MULT:1;return Math.round(getMaxMeta(item.id).multiplier*itemMutMult(item)*fe*100)/100}
+function updateFeFlag(){
+  const visual=$("max-visual"),it=equippedItem();
+  if(!visual)return;
+  let f=$("fe-flag");
+  if(!it||!it.fe){if(f)f.remove();return}
+  if(!f){f=document.createElement("span");f.id="fe-flag";f.className="fe-flag";f.textContent="FIRST EDITION";visual.append(f)}
+}
+async function assignFirstEdition(inv){
+  if(!inv||!FE_IDS.includes(inv.id)||inv.fe||!sbCurrentUser())return;
+  try{
+    const slot=Number(await sbRequest("/rest/v1/rpc/claim_first_edition",{method:"POST",body:JSON.stringify({p_max_id:inv.id})}));
+    if(slot>0){inv.fe=slot;saveGame();updateUI();if(collectionPanel.open)renderCollection();updateFeFlag()}
+  }catch{}
+}
+async function syncFirstEditions(){
+  if(!sbCurrentUser())return;
+  try{
+    const rows=await sbRequest("/rest/v1/rpc/my_first_editions",{method:"POST",body:"{}"});
+    const map={};for(const r of rows||[])map[Number(r.max_id)]=Number(r.slot);
+    let changed=false;
+    for(const id of FE_IDS){
+      const owned=state.inventory.filter(i=>i.id===id);
+      if(!owned.length)continue;
+      if(map[id]){
+        if(owned.some(i=>i.fe))continue;
+        owned[0].fe=map[id];changed=true;
+      }else{
+        const slot=Number(await sbRequest("/rest/v1/rpc/claim_first_edition",{method:"POST",body:JSON.stringify({p_max_id:id})}));
+        if(slot>0){owned[0].fe=slot;map[id]=slot;changed=true}
+      }
+    }
+    if(changed){saveGame();updateUI();if(collectionPanel.open)renderCollection();updateFeFlag()}
+  }catch{}
+}
 function itemSellValue(item){return Math.floor(getMaxMeta(item.id).sellValue*itemMutMult(item))}
 function fmtMult(n){return String(Math.round(n*100)/100)}
 function mutWarn(item){const m=mutLabels(item);return m.length?`\n\nThis MAX has permanent mutations: ${m.join(", ")}`:""}
 function equippedItem(){return state.inventory.find(i=>i.uid===state.equippedUid)||null}
 function equippedMultiplier(){const it=equippedItem();return it?itemMultiplier(it):getMaxMeta(currentImage).multiplier}
-const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpeg"};
+const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpeg",35:"sly1.png"};
 function maxSrc(id){return MAX_FILES[id]||`max${id}.png`}
 const EGG_MAXES=EGGS.rainbow.pool;
 const LIMIT = Number.MAX_VALUE; // practically no cap (was MAX_SAFE_INTEGER ~9Qa)
@@ -1168,6 +1246,7 @@ function paintHit(){
   tag.textContent="";
   if(window.wxCardSync)window.wxCardSync();
   maxButton.setAttribute("aria-label",currentImage?`Click MAX ${currentImage}`:"Click MAX");
+  updateFeFlag();
 }
 function previewManualReward(){
   let reward=BigInt(getClickPower())*BigInt(HIT_MULTIPLIER[state.nextHit])*BigInt(Math.round(equippedMultiplier()*100))/100n;
@@ -1286,7 +1365,7 @@ function maybeMutateMax(){
     if(special){
       if(autoEquipNew)equipInventoryItem(special.uid,false);
       saveGame();
-      notify("MOON BLUE SPECIAL!","MAX SPECIAL · 1 / 134,000 · ADDED TO INVENTORY");
+      notify("SECRET MAX!","MOON BLUE · 1 / 134,000 · ADDED TO INVENTORY");
       if(collectionPanel.open)renderCollection();
       return true;
     }
@@ -1301,6 +1380,17 @@ function maybeMutateMax(){
   if(collectionPanel.open)renderCollection();
   return true;
 }
+function maybeRollSlyMax(){
+  if(Math.random()>=SLY_CHANCE)return false;
+  const item=addInventoryItem(SLY_ID);
+  if(!item)return false;
+  if(autoEquipNew)equipInventoryItem(item.uid,false);
+  saveGame();
+  notify("SECRET MAX!","SLY · 1 / 1,000,000 · x100 · ADDED TO INVENTORY");
+  if(collectionPanel.open)renderCollection();
+  return true;
+}
+
 function rollWeatherMutation(){
   const w=window.wxActiveType&&window.wxActiveType();if(!w)return false;
   const item=equippedItem();if(!item)return false;
@@ -1715,6 +1805,7 @@ function clickMax(){
   comboTimer=setTimeout(()=>{combo=0;lastClick=null;soundIndex=1;comboDisplay.classList.remove("visible")},COMBO_WINDOW);
   creditManualHit();
   if(maybeMutateMax())playRareCue("rainbow");
+  if(maybeRollSlyMax())playRareCue("rainbow");
   rollWeatherMutation();
   animateHit();
 }
@@ -1780,7 +1871,7 @@ window.addEventListener("storage",e=>{
 });
 // Rainbow Egg: repeatable rainbow MAX drops; save each copy before animation.
 const collectionPanel=$("collection-panel"),eggPanel=$("egg-panel"),eggOffer=$("egg-offer"),eggBuy=$("egg-buy");
-let hatching=false,hatchId=null,hatchUid=null,hatchTimer=null;
+let hatching=false,hatchId=null,hatchUid=null,hatchIds=[],hatchTimer=null;
 let nextEggAt=Date.now()+eggDelay();
 // Never pop an old offer immediately when opening the game.
 state.eggOfferUntil=0;state.eggMisses=0;
@@ -1872,7 +1963,8 @@ function renderCollection(){
     const picture=document.createElement("span");picture.className="collection-picture"+(item.id===SPECIAL_ID?" moon":"");picture.append(collectibleImage(item.id));
     // MOON BLUE card: same colour layer as the big card, full-size in the thumbnail.
     if(item.id===SPECIAL_ID){const fx=document.createElement("span");fx.className="moon-fx";fx.setAttribute("aria-hidden","true");picture.append(fx)}
-    const rarity=document.createElement("span");rarity.className="collection-rarity-chip";rarity.textContent=String(meta.rarity);picture.append(rarity);
+    const rarity=document.createElement("span");rarity.className="collection-rarity-chip r-"+String(meta.rarity).toLowerCase().replace(/[^a-z0-9]+/g,"-");rarity.textContent=String(meta.rarity);picture.append(rarity);
+    if(item.fe){const fe=document.createElement("span");fe.className="fe-flag";fe.textContent="FIRST EDITION";picture.append(fe)}
     const muts=itemMutations(item);
     if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;for(const k of muts){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");picture.append(fx)}}
     const tier=itemTier(item);
@@ -1927,11 +2019,20 @@ function buildEggShellPieces(type){
   }
 }
 function showHatchResult(){
-  const item=hatchId!==null?{id:hatchId}:null;if(!item||!eggPanel.open)return;
+  if(!eggPanel.open)return;
+  const ids=hatchIds.length?hatchIds.slice():(hatchId!==null?[hatchId]:[]);
+  if(!ids.length)return;
   const stage=$("hatch-stage");stage.classList.remove("hatching");stage.classList.add("revealed");
   $("egg-panel").classList.remove("hatch-cinematic");$("egg-panel").classList.add("hatch-revealed");
   $("hatch-egg").hidden=true;$("hatch-fallback").hidden=true;
-  const result=$("hatch-result");result.replaceChildren(collectibleImage(item.id));result.hidden=false;
+  const result=$("hatch-result");result.replaceChildren();
+  result.classList.toggle("multi",ids.length>1);
+  if(ids.length>1){
+    const grid=document.createElement("div");grid.id="hatch-multi";
+    for(const id of ids)grid.append(collectibleImage(id));
+    result.append(grid);
+  }else result.append(collectibleImage(ids[0]));
+  result.hidden=false;
   const revealedMax=result.querySelector("img");
   if(revealedMax){
     const bounceRevealed=()=>revealedMax.animate([
@@ -1944,22 +2045,34 @@ function showHatchResult(){
     if(revealedMax.complete&&revealedMax.naturalWidth)requestAnimationFrame(bounceRevealed);
     else revealedMax.addEventListener("load",()=>requestAnimationFrame(bounceRevealed),{once:true});
   }
-  const meta=getMaxMeta(item.id);
-  $("hatch-title").textContent=`MAX ${item.id} DISCOVERED!`;
-  $("hatch-detail").textContent=`${meta.rarity} · ADDED TO INVENTORY`;
+  if(ids.length>1){
+    $("hatch-title").textContent=`${ids.length} MAX DISCOVERED!`;
+    $("hatch-detail").textContent=ids.map(id=>`MAX ${id}`).join(" · ");
+  }else{
+    const meta=getMaxMeta(ids[0]);
+    $("hatch-title").textContent=`MAX ${ids[0]} DISCOVERED!`;
+    $("hatch-detail").textContent=`${meta.rarity} · ADDED TO INVENTORY`;
+  }
   $("hatch-close").hidden=false;$("hatch-equip").hidden=false;hatching=false;
 }
-function buyEgg(shopType){
+function buyEgg(shopType,count=1){
   if(hatching||eggPanel.open||collectionPanel.open||panel.open)return;
   const fromShop=typeof shopType==="string"&&EGGS[shopType]&&EGGS[shopType].shop;
   syncGame();const hatchType=fromShop?shopType:"rainbow",E=EGGS[hatchType],cost=eggPrice(hatchType);
-  if(state.balance<cost||!eggAvailable(hatchType).length||(!fromShop&&state.eggOfferUntil<=Date.now())){renderEggOffer();if(typeof renderEggShop==="function")renderEggShop();return}
-  const item=rollCollectible(hatchType);if(!item)return;
-  // Commit currency and collectible in a single snapshot; a reload cannot lose a purchased MAX.
-  state.balance-=cost;const inventoryItem=addInventoryItem(item.id);if(!fromShop){state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay()}hatchId=item.id;hatchUid=inventoryItem.uid;hatching=true;
+  count=Math.max(1,Math.floor(Number(count)||1));
+  if(state.balance<cost*count||!eggAvailable(hatchType).length||(!fromShop&&state.eggOfferUntil<=Date.now())){renderEggOffer();if(typeof renderEggShop==="function")renderEggShop();return}
+  const items=[];for(let i=0;i<count;i++){const it=rollCollectible(hatchType);if(it)items.push(it)}
+  if(!items.length)return;
+  // Commit currency and collectibles in a single snapshot; a reload cannot lose a purchased MAX.
+  state.balance-=cost*items.length;
+  const invs=items.map(it=>addInventoryItem(it.id));
+  const uids=invs.map(inv=>inv?inv.uid:null);
+  for(const inv of invs)if(inv)assignFirstEdition(inv);
+  if(!fromShop){state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay()}
+  hatchIds=items.map(it=>it.id);hatchId=hatchIds[0];hatchUid=uids[0];hatching=true;
   saveGame();updateUI();playRareCue("rainbow");
   {const he=$("hatch-egg");he.alt=E.label;if(he.getAttribute("src")!==E.egg)he.src=E.egg}
-  $("hatch-result").hidden=true;$("hatch-result").replaceChildren();$("hatch-egg").hidden=$("hatch-egg").complete&&!$("hatch-egg").naturalWidth;$("hatch-fallback").hidden=!$("hatch-egg").hidden;
+  $("hatch-result").hidden=true;$("hatch-result").classList.remove("multi");$("hatch-result").replaceChildren();$("hatch-egg").hidden=$("hatch-egg").complete&&!$("hatch-egg").naturalWidth;$("hatch-fallback").hidden=!$("hatch-egg").hidden;
   $("hatch-title").textContent="";
   $("hatch-detail").textContent="";
   $("hatch-close").hidden=true;$("hatch-equip").hidden=true;
@@ -1991,11 +2104,11 @@ $("hatch-equip").addEventListener("click",()=>{
 });
 eggPanel.addEventListener("cancel",e=>{if(hatching)e.preventDefault()});
 eggPanel.addEventListener("close",()=>{
-  clearTimeout(hatchTimer);hatching=false;hatchId=null;hatchUid=null;
+  clearTimeout(hatchTimer);hatching=false;hatchId=null;hatchUid=null;hatchIds=[];
   eggPanel.classList.remove("hatch-cinematic","hatch-revealed");
   $("hatch-stage").classList.remove("hatching","revealed");
   $("hatch-shell-pieces").classList.remove("breaking");$("hatch-shell-pieces").replaceChildren();
-  $("hatch-egg").hidden=false;$("hatch-egg").style.visibility="visible";$("hatch-fallback").hidden=false;$("hatch-result").hidden=true;$("hatch-result").replaceChildren();
+  $("hatch-egg").hidden=false;$("hatch-egg").style.visibility="visible";$("hatch-fallback").hidden=false;$("hatch-result").hidden=true;$("hatch-result").classList.remove("multi");$("hatch-result").replaceChildren();
   $("hatch-title").textContent="";$("hatch-detail").textContent="";
   renderEggOffer();
   if(hatchRewardEquipped){
@@ -2232,14 +2345,14 @@ document.addEventListener("keydown",e=>{if(perkPanel.open&&[" ","a","c","m"].inc
 setInterval(updatePerkBtn,500);updatePerkBtn();
 // ===== EGG SHOP: Silver + Gold eggs are always for sale. The Rainbow Egg only comes as the limited offer. =====
 const eggShop=document.createElement("dialog");eggShop.id="egg-shop";eggShop.className="egg-dialog";
-eggShop.innerHTML='<div class="panel-header"><h2>EGG SHOP</h2><button id="close-egg-shop" type="button" aria-label="Close egg shop">X</button></div><div id="egg-shop-list"></div><p class="collection-note">Silver and Gold Eggs are always for sale. The Rainbow Egg only shows up as a limited offer.</p>';
+eggShop.innerHTML='<div class="panel-header"><h2>EGG SHOP</h2><button id="close-egg-shop" type="button" aria-label="Close egg shop">X</button></div><div id="egg-auto-bar"><button id="auto-egg-toggle" type="button" aria-pressed="false">AUTO EGG: OFF</button><select id="auto-egg-type" aria-label="Auto egg type"><option value="cheapest">CHEAPEST</option><option value="silver">SILVER</option><option value="gold">GOLD</option><option value="offer">LIMITED OFFER</option></select></div><div id="egg-shop-list"></div><p class="collection-note">Silver and Gold Eggs are always for sale. The Rainbow Egg only shows up as a limited offer. BUY x3 opens three eggs at once.</p>';
 document.body.append(eggShop);
 const eggShopBtn=document.createElement("button");eggShopBtn.id="egg-shop-btn";eggShopBtn.type="button";eggShopBtn.textContent="EGG SHOP";document.body.append(eggShopBtn);
 function renderEggShop(){
   const list=$("egg-shop-list");if(!list)return;
   const keys=Object.keys(EGGS).filter(k=>EGGS[k].shop);
   // Rebuild only when something visible changed, so a click is never lost to a re-render.
-  const sig=keys.map(k=>k+":"+eggPrice(k)+":"+(state.balance>=eggPrice(k))+":"+eggPool(k).length).join("|");
+  const sig=keys.map(k=>k+":"+eggPrice(k)+":"+(state.balance>=eggPrice(k))+":"+(state.balance>=eggPrice(k)*3)+":"+eggPool(k).length).join("|");
   if(list.dataset.sig===sig)return;list.dataset.sig=sig;
   list.replaceChildren();
   for(const k of keys){
@@ -2252,7 +2365,11 @@ function renderEggShop(){
     const btn=document.createElement("button");btn.type="button";btn.className="egg-row-buy";
     btn.textContent=`BUY · ${fmtBig(cost,true)} MAX`;btn.disabled=state.balance<cost;
     btn.addEventListener("click",()=>{eggShop.close();buyEgg(k)});
-    row.append(img,info,btn);list.append(row);
+    const btn3=document.createElement("button");btn3.type="button";btn3.className="egg-row-buy triple";
+    btn3.textContent=`BUY x3 · ${fmtBig(cost*3,true)} MAX`;btn3.disabled=state.balance<cost*3;
+    btn3.addEventListener("click",()=>{eggShop.close();buyEgg(k,3)});
+    const btnWrap=document.createElement("div");btnWrap.className="egg-row-buttons";btnWrap.append(btn,btn3);
+    row.append(img,info,btnWrap);list.append(row);
   }
 }
 eggShopBtn.addEventListener("click",()=>{if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open||settingsPanel.open||hatching)return;$("egg-shop-list").dataset.sig="";renderEggShop();eggShop.showModal()});
@@ -2260,6 +2377,40 @@ $("close-egg-shop").addEventListener("click",()=>eggShop.close());
 eggShop.addEventListener("click",e=>{if(e.target!==eggShop)return;const r=eggShop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)eggShop.close()});
 document.addEventListener("keydown",e=>{if(eggShop.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
 setInterval(()=>{if(eggShop.open)renderEggShop()},400);
+
+/* ---------- AUTO EGG ---------- */
+const AUTO_EGG_KEY="max_click_simulator_auto_egg";
+const AUTO_EGG_TYPE_KEY="max_click_simulator_auto_egg_type";
+let autoEgg=read(AUTO_EGG_KEY)==="on";
+let autoEggType=read(AUTO_EGG_TYPE_KEY)||"cheapest";
+function paintAutoEgg(){
+  const b=$("auto-egg-toggle");if(!b)return;
+  b.setAttribute("aria-pressed",String(autoEgg));
+  b.textContent="AUTO EGG: "+(autoEgg?"ON":"OFF");
+  const s=$("auto-egg-type");if(s)s.value=autoEggType;
+}
+function autoEggTypeNow(){
+  if(autoEggType==="offer")return state.eggOfferUntil>Date.now()?eggType:null;
+  if(autoEggType==="silver"||autoEggType==="gold")return autoEggType;
+  const keys=Object.keys(EGGS).filter(k=>EGGS[k].shop);
+  keys.sort((a,b)=>eggPrice(a)-eggPrice(b));
+  return keys[0]||null;
+}
+function autoHatchTick(){
+  if(!autoEgg||hatching||eggPanel.open||collectionPanel.open||panel.open)return;
+  const type=autoEggTypeNow();if(!type)return;
+  const cost=eggPrice(type);
+  if(state.balance<cost)return;
+  const item=rollCollectible(type);if(!item)return;
+  state.balance-=cost;const invItem=addInventoryItem(item.id);if(invItem)assignFirstEdition(invItem);
+  if(autoEggType==="offer"||!EGGS[type].shop){state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay()}
+  saveGame();updateUI();
+  notify("AUTO EGG",`MAX ${item.id} · ${getMaxMeta(item.id).rarity}`);
+}
+$("auto-egg-toggle").addEventListener("click",()=>{autoEgg=!autoEgg;write(AUTO_EGG_KEY,autoEgg?"on":"off");paintAutoEgg()});
+$("auto-egg-type").addEventListener("change",e=>{autoEggType=e.target.value;write(AUTO_EGG_TYPE_KEY,autoEggType)});
+paintAutoEgg();
+setInterval(autoHatchTick,5000);
 console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 
 // ===== ONLINE LEADERBOARD (Supabase) =====
@@ -3702,7 +3853,7 @@ function applyRemoteAction(a){
     if(amt>0){creditBonus(amt);notify("ADMIN GIFT",`+${fmtBig(amt,true)} MAX`)}
   }else if(kind==="card"){
     const id=Math.floor(Number(p.id));
-    if(MAX_IDS.includes(id)){addInventoryItem(id);saveGame();updateUI();if(collectionPanel.open)renderCollection();notify("ADMIN GIFT","MAX "+id+" ADDED")}
+    if(MAX_IDS.includes(id)){const inv=addInventoryItem(id);if(inv)assignFirstEdition(inv);saveGame();updateUI();if(collectionPanel.open)renderCollection();notify("ADMIN GIFT","MAX "+id+" ADDED")}
   }else if(kind==="mutation"){
     applyMut(Array.isArray(p.mutations)?p.mutations:[],p.tier===undefined?undefined:(p.tier||null));
   }else if(kind==="rebirth"){
@@ -3720,6 +3871,7 @@ function applyRemoteAction(a){
         const muts=Array.isArray(add.mutations)?add.mutations.filter(k=>MUT_KEYS.indexOf(k)>=0):[];
         if(muts.length)it.m=MUT_KEYS.filter(k=>muts.indexOf(k)>=0);
         if(add.tier==="gold"||add.tier==="rainbow")it.t=add.tier;
+        if(Number(add.fe)>0)it.fe=Number(add.fe);else assignFirstEdition(it);
       }
     }
     if(!state.inventory.some(i=>i.uid===state.equippedUid)){
@@ -3847,7 +3999,7 @@ function ensureImages(ids){
   })));
 }
 
-function itemSnapshot(it){return {uid:it.uid,id:it.id,mutations:itemMutations(it).slice(),tier:itemTier(it)||null}}
+function itemSnapshot(it){return {uid:it.uid,id:it.id,mutations:itemMutations(it).slice(),tier:itemTier(it)||null,fe:it.fe||0}}
 function pseudoItem(o){return {id:Number(o.id)||1,m:Array.isArray(o.mutations)?o.mutations:[],t:o.tier||undefined}}
 function snapLabel(o){const it=pseudoItem(o),muts=mutLabels(it);return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · x${itemMultiplier(it)}`+(muts.length?" · "+muts.join(", "):"")}
 function itemLine(it){return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · ${mutLabels(it).join(", ")||"NO MUTATION"}`}
@@ -4265,6 +4417,8 @@ setInterval(()=>{sync().catch(()=>{})},1800);
 /* the boot overlay only disappears once every game script has run */
 // AUTOSAVE: write the local save every second (cloud push is throttled to 4s).
 setInterval(()=>{try{if(typeof saveGame==="function")saveGame()}catch{}},1000);
+setTimeout(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()}catch{}},3000);
+setInterval(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()}catch{}},30000);
 setTimeout(()=>{try{if(window.bootReady)window.bootReady()}catch{}},500);
 window.addEventListener("load",()=>{try{if(window.bootReady)window.bootReady()}catch{}});
 </script>
