@@ -782,6 +782,10 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
    ============================================================ */
 .fe-flag{position:absolute;top:4px;right:4px;z-index:7;background:#f5c518;color:#111;border:2px solid #111;font-size:8px;line-height:1;padding:3px 5px;pointer-events:none;white-space:nowrap;font-weight:bold;letter-spacing:.5px}
 .collection-picture .fe-flag{top:2px;right:2px;font-size:6px;padding:2px 3px;border-width:1px}
+/* trade fallbacks for cards whose image file is missing (e.g. SLY) */
+.trade-tile-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:3px;background:#fff;color:#111;font-size:10px;font-weight:bold;line-height:1.2}
+.trade-img-fallback{display:grid;place-items:center;width:82px;height:82px;border:2px solid #111;background:#fff;font-size:11px;text-align:center;font-weight:bold}
+@media(max-width:760px){.trade-img-fallback{width:62px;height:62px;font-size:9px}}
 </style>
 </head>
 <body>
@@ -4052,7 +4056,10 @@ function eligibleItems(o){
 
 function offerImage(id){
   const img=document.createElement("img");img.src=maxSrc(Number(id)||1);img.alt="MAX";img.draggable=false;
-  img.addEventListener("error",()=>{img.style.visibility="hidden";img.alt="MAX"});
+  img.addEventListener("error",()=>{
+    const fb=document.createElement("span");fb.className="trade-img-fallback";fb.textContent="MAX "+id;
+    img.replaceWith(fb);
+  });
   return img;
 }
 
@@ -4069,7 +4076,11 @@ function buildGrid(items,selectedKey,onSelect,opts){
     tile.title=opts.caption?opts.caption(it):itemLine(it);
     const img=document.createElement("img");
     img.src=maxSrc(Number(it.id)||1);img.alt="MAX "+it.id;img.draggable=false;img.loading="lazy";
-    img.addEventListener("error",()=>{img.style.visibility="hidden";if(opts.hideOnError)tile.remove()});
+    img.addEventListener("error",()=>{
+      if(opts.hideOnError){tile.remove();return}
+      const fb=document.createElement("span");fb.className="trade-tile-fallback";fb.textContent="MAX "+it.id;
+      img.replaceWith(fb);
+    });
     tile.append(img);
     const chips=makeChips(itemMutations(it),itemTier(it));
     if(chips)tile.append(chips);
@@ -4155,7 +4166,7 @@ async function renderCreate(){
   if(!state.inventory.length){body.innerHTML='<div id="trade-empty">You have no MAX cards yet.</div>';return}
   body.innerHTML='<div id="trade-empty">Loading cards…</div>';
   await ensureImages(MAX_IDS);
-  const wantIds=MAX_IDS.filter(id=>imgOK[id]!==false);
+  const wantIds=MAX_IDS.filter(id=>imgOK[id]!==false||id===SLY_ID);
   trOwnUid=state.inventory[0].uid;
   trWantId=null;
   body.replaceChildren();
@@ -4168,7 +4179,7 @@ async function renderCreate(){
 
   const wantLabel=document.createElement("div");wantLabel.className="trade-pick-label";wantLabel.textContent="YOU WANT — pick a MAX card (or ANY)";
   const wantInfo=document.createElement("div");wantInfo.className="trade-pick-note";wantInfo.textContent="ANY MAX";
-  const wantGrid=buildGrid(wantIds.map(id=>({id})),null,it=>{trWantId=it.id;wantInfo.textContent=`MAX ${it.id} · ${getMaxMeta(it.id).rarity}`},{key:it=>it.id,hideOnError:true});
+  const wantGrid=buildGrid(wantIds.map(id=>({id})),null,it=>{trWantId=it.id;wantInfo.textContent=`MAX ${it.id} · ${getMaxMeta(it.id).rarity}`},{key:it=>it.id});
   const anyTile=document.createElement("button");
   anyTile.type="button";anyTile.className="trade-tile any sel";anyTile.textContent="ANY";
   anyTile.addEventListener("click",()=>{
