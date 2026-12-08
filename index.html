@@ -639,6 +639,14 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   #max-hud{max-width:calc(100vw - 180px)}
   #music-title{max-width:150px}
   #counter{font-size:clamp(18px,5vw,24px)}
+  /* The CLICK POWER shop card was slipping underneath the MAX counter.
+     While the shop is open the HUD becomes compact, and the shop sits above it. */
+  #shop{bottom:100px}
+  body.shop-visible #max-hud{gap:3px;padding:6px 0}
+  body.shop-visible #max-hud #music-cover,
+  body.shop-visible #max-hud #music-title,
+  body.shop-visible #max-hud #weather-status,
+  body.shop-visible #max-hud #mutation-status{display:none}
 }
 </style>
 </head>
@@ -1466,6 +1474,11 @@ function collectAuto(now=Date.now(),force=false,animate=false){
 }
 function startAuto(){clearInterval(autoTimer);autoTimer=null;if(!isAutoEnabled())return;autoTimer=setInterval(()=>collectAuto(Date.now(),false,true),100)}
 document.addEventListener("visibilitychange",()=>collectAuto(Date.now(),true));
+// Closing the browser/window must also stop the music.
+function stopMusicOnExit(){try{bgMusic.pause();bgMusicStarted=false}catch{}}
+window.addEventListener("pagehide",stopMusicOnExit);
+window.addEventListener("beforeunload",stopMusicOnExit);
+document.addEventListener("freeze",stopMusicOnExit);
 window.addEventListener("pagehide",()=>{collectAuto(Date.now(),true);if(saveWarning)saveGame()});
 window.addEventListener("pageshow",()=>collectAuto());
 window.addEventListener("focus",()=>{collectAuto();if(soundEnabled)startBackgroundMusic()});
@@ -3209,13 +3222,13 @@ console.log("WEATHER SYSTEM READY (real-clock GMT+3 timeline) — windy / rainy 
 (function(){
 "use strict";
 const ADMIN_USERNAME="zazaboy";
-const LS_LOCAL="max_click_simulator_admin_local";
 const MUT_KEYS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave"];
 const MUT_LABELS={windy:"WINDY",fog:"FOGGY",rainy:"RAINY",frozen:"FROZEN",stormy:"STORMY",meteor:"METEOR",aurora:"AURORA",snowy:"SNOWY",sunny:"SUNNY",heatwave:"HEATWAVE"};
 const WX_TYPES=MUT_KEYS.concat(["goldshower","rainbowshower"]);
-let serverAdmin=false,localAdmin=false;
-try{localAdmin=localStorage.getItem(LS_LOCAL)==="1"}catch{}
-const isAdmin=()=>serverAdmin||localAdmin;
+// Only the signed-in "zazaboy" account (or profiles.is_admin) may ever see the button.
+let serverAdmin=false,wxSig="";
+const isAdmin=()=>serverAdmin;
+try{localStorage.removeItem("max_click_simulator_admin_local")}catch{}
 const $id=id=>document.getElementById(id);
 
 const style=document.createElement("style");
@@ -3249,12 +3262,13 @@ style.textContent=`
 document.head.append(style);
 
 const btn=document.createElement("button");
-btn.id="admin-btn";btn.type="button";btn.textContent="ADMIN";
+btn.id="admin-btn";btn.type="button";btn.textContent="ADMIN";btn.hidden=true;
 document.body.append(btn);
 
 const dlg=document.createElement("dialog");
 dlg.id="admin-panel";
 const mutButtons=MUT_KEYS.map(k=>`<button type="button" data-mut="${k}">${MUT_LABELS[k]}</button>`).join("");
+const targetMutOpts=MUT_KEYS.map(k=>`<option value="${k}">${MUT_LABELS[k]}</option>`).join("");
 const wxOptions=WX_TYPES.map(k=>`<option value="${k}">${k.toUpperCase()}</option>`).join("");
 dlg.innerHTML=`
 <div class="adm-head"><h2>ADMIN PANEL</h2><span id="adm-who" class="adm-badge off">NOT SIGNED IN</span><button id="adm-close" type="button" style="font:inherit;border:2px solid #111;background:#fff;padding:5px 10px;cursor:pointer">X</button></div>
@@ -3268,7 +3282,7 @@ dlg.innerHTML=`
 </div>
 <div class="adm-sec"><h3>WEATHER</h3>
 <div class="adm-row"><select id="adm-weather">${wxOptions}</select><input id="adm-wx-sec" type="number" min="10" step="10" value="120"><button data-act="wx">START</button><button data-act="wx-stop">STOP WEATHER</button></div>
-<p class="adm-note">Manual weather is local to this browser; the live timeline stays global.</p>
+<p class="adm-note">Weather is set GLOBALLY: every signed-in player gets the same weather until the timer ends.</p>
 </div>
 <div class="adm-sec"><h3>MUTATIONS · EQUIPPED MAX</h3>
 <div class="adm-row">${mutButtons}</div>
@@ -3277,10 +3291,15 @@ dlg.innerHTML=`
 <div class="adm-sec"><h3>CARDS</h3>
 <div class="adm-row"><input id="adm-card" type="number" min="1" step="1" value="14" placeholder="MAX id"><button data-act="give-card">GIVE CARD</button><button data-act="give-moon">MOON BLUE</button><button data-act="give-all">GIVE ALL CARDS</button></div>
 </div>
+<div class="adm-sec"><h3>GIVE TO PLAYER · TYPE USERNAME</h3>
+<div class="adm-row"><input id="adm-target" type="text" maxlength="20" placeholder="username"><button data-act="t-max">GIVE MAX</button><button data-act="t-card">GIVE CARD</button><button data-act="t-rb">SET REBIRTH</button></div>
+<div class="adm-row"><select id="adm-target-mut">${targetMutOpts}</select><button data-act="t-mut">GIVE MUTATION</button><button data-act="t-allmut">ALL MUTATIONS</button><button data-act="t-gold">GOLD x5</button><button data-act="t-rainbow">RAINBOW x10</button></div>
+<p class="adm-note">Uses the amount / rebirth / card id from the fields above. The target player receives it the next time their game polls (they must be signed in).</p>
+</div>
 <div class="adm-sec"><h3>ACCOUNTS · BAN</h3>
 <div class="adm-row"><input id="adm-ban-name" type="text" maxlength="20" placeholder="username"><button data-act="ban">BAN</button><button data-act="unban">UNBAN</button><button data-act="ban-refresh">REFRESH LIST</button></div>
 <div id="adm-ban-list" class="adm-list"><div class="adm-item">Open the panel to load bans.</div></div>
-<p class="adm-note">Banned players are hidden from the leaderboard and their score sync is rejected. Needs SQL v4.</p>
+<p class="adm-note">Banned players are hidden from the leaderboard and their score sync is rejected. Needs SQL v5.</p>
 </div>
 <div class="adm-sec"><h3>SAVE</h3>
 <div class="adm-row"><button data-act="save">SAVE NOW</button><button data-act="cloud">PUSH CLOUD SAVE</button><button data-act="reset" class="adm-danger">RESET LOCAL SAVE</button></div>
@@ -3295,9 +3314,11 @@ async function refreshAdmin(){
   const u=sbCurrentUser();
   if(!u){
     serverAdmin=false;
-    who.textContent=localAdmin?"LOCAL ADMIN":"NOT SIGNED IN";
-    who.className="adm-badge"+(localAdmin?"":" off");
-    status.textContent=localAdmin?"Local admin unlocked. Sign in as zazaboy for server admin (ban/unban).":"Sign in as zazaboy for server admin.";
+    who.textContent="NOT SIGNED IN";
+    who.className="adm-badge off";
+    status.textContent="Sign in with the zazaboy account — the ADMIN button is hidden for everyone else.";
+    btn.hidden=true;
+    if(dlg.open)dlg.close();
     return;
   }
   const byName=(onlineUsername()||"").toLowerCase()===ADMIN_USERNAME;
@@ -3305,18 +3326,21 @@ async function refreshAdmin(){
     const rows=await sbRequest(`/rest/v1/profiles?select=is_admin,is_banned&id=eq.${encodeURIComponent(u.id)}&limit=1`);
     const row=(rows&&rows[0])||{};
     serverAdmin=!!row.is_admin||byName;
-    who.textContent=(row.is_admin?"SERVER ADMIN":"LOCAL ADMIN")+" · "+(onlineUsername()||"PLAYER");
-    who.className="adm-badge";
+    who.textContent=(row.is_admin?"DB ADMIN":"ADMIN")+" · "+(onlineUsername()||"PLAYER");
+    who.className="adm-badge"+(serverAdmin?"":" off");
     status.textContent=row.is_banned
       ?"THIS ACCOUNT IS BANNED — leaderboard submission is disabled."
-      :(row.is_admin?"Admin rights OK (profiles.is_admin = true).":"Not admin in DB — sign in with zazaboy or run SQL v4.");
+      :(serverAdmin?"Admin rights OK. This panel is visible only to you.":"Not admin — button hidden.");
   }catch(e){
     serverAdmin=byName;
-    who.textContent="LOCAL ADMIN · "+(onlineUsername()||"PLAYER");
-    who.className="adm-badge off";
-    status.textContent="profiles.is_admin / is_banned missing — run SQL v4. Ban/unban needs it.";
+    who.textContent=(byName?"ADMIN":"NOT ADMIN")+" · "+(onlineUsername()||"PLAYER");
+    who.className="adm-badge"+(byName?"":" off");
+    status.textContent=byName?"Admin by username (run SQL v5 for server-side ban).":"Not admin — button hidden.";
   }
-  btn.classList.toggle("adm-live",isAdmin());
+  const ok=isAdmin();
+  btn.hidden=!ok;
+  btn.classList.toggle("adm-live",ok);
+  if(!ok&&dlg.open)dlg.close();
 }
 
 function applyMut(keys,tier,clear){
@@ -3385,7 +3409,7 @@ async function loadBanned(){
       b.addEventListener("click",()=>banPlayer(p.username,false));
       row.append(name,b);box.append(row);
     }
-  }catch(e){box.innerHTML='<div class="adm-item">Could not load bans — run SQL v4.</div>'}
+  }catch(e){box.innerHTML='<div class="adm-item">Could not load bans — run SQL v5.</div>'}
 }
 
 async function banPlayer(name,ban){
@@ -3397,17 +3421,84 @@ async function banPlayer(name,ban){
     await sbRequest("/rest/v1/rpc/admin_set_banned",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_username:name,p_banned:!!ban})});
     notify(ban?"PLAYER BANNED":"PLAYER UNBANNED",name.toUpperCase());
     await loadBanned();
-  }catch(e){notify("BAN FAILED",e&&e.message?e.message:"Run SQL v4 first")}
+  }catch(e){notify("BAN FAILED",e&&e.message?e.message:"Run SQL v5 first")}
+}
+
+/* ---------- GLOBAL weather (every player) ---------- */
+async function setGlobalWeather(type,seconds){
+  const sec=Math.max(10,Math.floor(Number(seconds)||120));
+  if(sbCurrentUser()){
+    try{
+      await sbRequest("/rest/v1/rpc/admin_set_weather",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_type:type||null,p_seconds:sec})});
+      wxSig=type||"";
+      if(window.setWeather)window.setWeather(type||null,sec);
+      notify("GLOBAL WEATHER",type?type.toUpperCase():"CLEARED");
+      return;
+    }catch(e){notify("WEATHER FAILED",e&&e.message?e.message:"Run SQL v5 first")}
+  }
+  if(window.setWeather)window.setWeather(type||null,sec);
+}
+
+async function pollGlobalWeather(){
+  try{
+    const rows=await sbRequest("/rest/v1/weather_state?select=type,until&id=eq.1&limit=1");
+    const row=rows&&rows[0];
+    if(!row||Date.parse(row.until)<=Date.now()){
+      if(wxSig){wxSig="";if(window.setWeather)window.setWeather(null)}
+      return;
+    }
+    if(row.type===wxSig)return;
+    wxSig=row.type;
+    const sec=Math.max(15,Math.round((Date.parse(row.until)-Date.now())/1000));
+    if(window.setWeather)window.setWeather(row.type,sec);
+  }catch{}
+}
+
+/* ---------- GIVE THINGS TO OTHER PLAYERS (by username) ---------- */
+function targetMutationPayload(mutations){
+  const tier=($id("adm-tier")&&$id("adm-tier").value)||"";
+  const payload={mutations:mutations};
+  if(tier)payload.tier=tier;
+  return payload;
+}
+async function queueForTarget(kind,payload){
+  const name=(($id("adm-target")&&$id("adm-target").value)||"").trim();
+  if(!name){notify("GIVE TO PLAYER","TYPE A USERNAME");return}
+  if(!sbCurrentUser()){notify("GIVE TO PLAYER","SIGN IN FIRST");return}
+  try{
+    await sbRequest("/rest/v1/rpc/admin_queue_action",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_username:name,p_kind:kind,p_payload:payload||{}})});
+    notify("SENT",kind.toUpperCase()+" → "+name.toUpperCase());
+  }catch(e){notify("SEND FAILED",e&&e.message?e.message:"Run SQL v5 first")}
+}
+
+function applyRemoteAction(a){
+  if(!a)return;
+  const kind=String(a.kind||""),p=a.payload||{};
+  if(kind==="max"){
+    const amt=Math.max(0,Number(p.amount)||0);
+    if(amt>0){creditBonus(amt);notify("ADMIN GIFT",`+${fmtBig(amt,true)} MAX`)}
+  }else if(kind==="card"){
+    const id=Math.floor(Number(p.id));
+    if(MAX_IDS.includes(id)){addInventoryItem(id);saveGame();updateUI();if(collectionPanel.open)renderCollection();notify("ADMIN GIFT","MAX "+id+" ADDED")}
+  }else if(kind==="mutation"){
+    applyMut(Array.isArray(p.mutations)?p.mutations:[],p.tier===undefined?undefined:(p.tier||null));
+  }else if(kind==="rebirth"){
+    const n=Math.max(0,Math.floor(Number(p.rebirths)||0));
+    bu.rebirths=n;saveBU();updateUI();notify("ADMIN GIFT","REBIRTH SET TO "+n);
+  }
+}
+
+async function pollAdminActions(){
+  if(!sbCurrentUser())return;
+  try{
+    const acts=await sbRequest("/rest/v1/rpc/claim_my_actions",{method:"POST",headers:{Prefer:"return=representation"},body:"{}"});
+    if(!Array.isArray(acts))return;
+    for(const a of acts)applyRemoteAction(a);
+  }catch{}
 }
 
 btn.addEventListener("click",()=>{
-  if(!isAdmin()){
-    const code=(prompt("ADMIN PASSWORD (username)")||"").trim().toLowerCase();
-    if(code!==ADMIN_USERNAME){notify("ACCESS DENIED","WRONG ADMIN PASSWORD");return}
-    localAdmin=true;
-    try{localStorage.setItem(LS_LOCAL,"1")}catch{}
-    notify("ADMIN UNLOCKED","LOCAL ADMIN MODE");
-  }
+  if(!isAdmin())return; // button is hidden for non-admins; double-check anyway
   refreshAdmin().catch(()=>{});
   loadBanned().catch(()=>{});
   if(!dlg.open)dlg.showModal();
@@ -3436,14 +3527,21 @@ dlg.addEventListener("click",async e=>{
     else if(act==="rb1"){bu.rebirths=rbNow()+1;saveBU();updateUI()}
     else if(act==="rb10"){bu.rebirths=rbNow()+10;saveBU();updateUI()}
     else if(act==="rb0"){bu.rebirths=0;saveBU();updateUI()}
-    else if(act==="wx"){const t=$id("adm-weather").value;if(window.setWeather)window.setWeather(t,Math.max(10,num("adm-wx-sec")))}
-    else if(act==="wx-stop"){if(window.setWeather)window.setWeather(null)}
+    else if(act==="wx"){await setGlobalWeather($id("adm-weather").value,Math.max(10,num("adm-wx-sec")))}
+    else if(act==="wx-stop"){await setGlobalWeather(null,0)}
     else if(act==="mut-all"){applyMut(MUT_KEYS)}
     else if(act==="mut-clear"){applyMut([],undefined,true)}
     else if(act==="tier"){applyMut([],$id("adm-tier").value||null)}
     else if(act==="give-card"){addCard($id("adm-card").value)}
     else if(act==="give-moon"){addCard(SPECIAL_ID)}
     else if(act==="give-all"){const owned=new Set(state.inventory.map(i=>i.id));let added=0;for(const id of MAX_IDS){if(owned.has(id))continue;if(addInventoryItem(id))added++}saveGame();updateUI();if(collectionPanel.open)renderCollection();notify("CARDS",added+" ADDED")}
+    else if(act==="t-max"){await queueForTarget("max",{amount:num("adm-amount")})}
+    else if(act==="t-card"){await queueForTarget("card",{id:Math.floor(num("adm-card"))})}
+    else if(act==="t-rb"){await queueForTarget("rebirth",{rebirths:Math.max(0,Math.floor(num("adm-rebirths")))})}
+    else if(act==="t-mut"){await queueForTarget("mutation",targetMutationPayload([$id("adm-target-mut").value]))}
+    else if(act==="t-allmut"){await queueForTarget("mutation",targetMutationPayload(MUT_KEYS))}
+    else if(act==="t-gold"){await queueForTarget("mutation",{mutations:[],tier:"gold"})}
+    else if(act==="t-rainbow"){await queueForTarget("mutation",{mutations:[],tier:"rainbow"})}
     else if(act==="ban"){await banPlayer($id("adm-ban-name").value,true)}
     else if(act==="unban"){await banPlayer($id("adm-ban-name").value,false)}
     else if(act==="ban-refresh"){await loadBanned()}
@@ -3454,9 +3552,21 @@ dlg.addEventListener("click",async e=>{
 });
 
 window.adminPanel=()=>{if(!isAdmin())return "ADMIN LOCKED";refreshAdmin().catch(()=>{});loadBanned().catch(()=>{});if(!dlg.open)dlg.showModal();return "ADMIN PANEL OPEN"};
-btn.classList.toggle("adm-live",isAdmin());
-setTimeout(()=>{refreshAdmin().catch(()=>{})},1500);
-setInterval(()=>{refreshAdmin().catch(()=>{})},12000);
+
+// The button starts hidden and only ever appears for the zazaboy account.
+btn.hidden=true;
+setTimeout(()=>{refreshAdmin().catch(()=>{})},700);
+let adminUid=null;
+setInterval(()=>{
+  const uid=sbCurrentUser()?.id||null;
+  if(uid!==adminUid){adminUid=uid;refreshAdmin().catch(()=>{})}
+},1000);
+setInterval(()=>{refreshAdmin().catch(()=>{})},30000);
+
+// Global admin weather + gifts for other players (works for every signed-in player).
+setTimeout(()=>{pollGlobalWeather();pollAdminActions();},1800);
+setInterval(pollGlobalWeather,8000);
+setInterval(pollAdminActions,8000);
 })();
 </script>
 </body>
