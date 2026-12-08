@@ -529,7 +529,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @media(prefers-reduced-motion:reduce){#wx-card *,#collection-grid .mut-fx,#wx-aura{animation:none!important}}
 #collection-grid .mut-fx.snowy{background:radial-gradient(2px 2px at 20% 25%,#fff,transparent),radial-gradient(2px 2px at 70% 40%,#fff,transparent),radial-gradient(2px 2px at 45% 75%,#fff,transparent),linear-gradient(180deg,rgba(220,238,255,.35),rgba(200,225,250,.15))}
 #collection-grid .mut-fx.sunny{background:radial-gradient(circle at 80% 15%,rgba(255,230,120,.75),transparent 55%)}
-#collection-grid .mut-fx.heatwave{background:linear-gradient(180deg,rgba(255,110,50,.1),rgba(255,70,30,.38));animation:wxFogBreath 3s ease-in-out infinite alternate}
+#collection-grid .mut-fx.heatwave{background:linear-gradient(180deg,rgba(255,180,110,.16),rgba(255,128,56,.3));animation:wxFogBreath 3s ease-in-out infinite alternate}
 /* HUD + combo: transparent so the weather shows through, with a halo for readability */
 #max-hud,#combo{background:transparent!important;box-shadow:none!important}
 #max-hud,#combo{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
@@ -1866,25 +1866,38 @@ function popFx(el,gain){
 }
 // ===== BIG UPDATE 4: REBIRTH =====
 // Reset MAX + Click Power. Keep inventory, achievements, stats. Gain a permanent +50% per rebirth and a starting bonus.
-const REBIRTH_MAX=25;
+// NO LEVEL CAP: rebirth stays available forever. From level 26 on the price grows on a
+// gentle polynomial curve (instead of 2^n) so it can never overflow to Infinity.
+const REBIRTH_TIERS=25;
 if(!Number.isFinite(bu.rebirths))bu.rebirths=0;
-function rebirthMult(){try{return 1+0.5*(bu.rebirths||0)}catch{return 1}}
-function rebirthCost(){return 50000*Math.pow(2,bu.rebirths)}
+bu.rebirths=Math.max(0,Math.floor(Number(bu.rebirths)||0));
+function rebirthMult(){try{const n=Math.max(0,Number(bu.rebirths)||0);return 1+0.5*Math.min(n,1e300)}catch{return 1}}
+function rebirthCost(){
+  const n=Math.max(0,Math.floor(Number(bu.rebirths)||0));
+  if(n<=REBIRTH_TIERS)return 50000*Math.pow(2,n);
+  const base=50000*Math.pow(2,REBIRTH_TIERS),k=n-REBIRTH_TIERS;
+  return Math.min(LIMIT*.5,base*Math.pow(1+k,.6));
+}
+// Compact multiplier text so a huge rebirth count cannot blow up the button layout.
+const rbMultShort=v=>v<1e6?String(Math.round(v*10)/10):v.toExponential(2).replace("e+","e");
 const fmt=n=>fmtBig(n,true);
 const rbBtn=document.createElement("button");rbBtn.id="rebirth-btn";rbBtn.type="button";document.body.append(rbBtn);
 const rbFlash=document.createElement("div");rbFlash.id="rebirth-flash";document.body.append(rbFlash);
 function updateRebirth(){
-  const maxed=bu.rebirths>=REBIRTH_MAX,cost=rebirthCost();
-  rbBtn.disabled=maxed||state.balance<cost||panel.open||collectionPanel.open||eggPanel.open;
-  rbBtn.innerHTML=maxed?`REBIRTH ${bu.rebirths} · MAX LEVEL<br>x${rebirthMult().toFixed(1)} MAX`
-    :`REBIRTH ${bu.rebirths} · x${rebirthMult().toFixed(1)}<br>`+(state.balance>=cost?`CLICK TO REBIRTH → x${(rebirthMult()+.5).toFixed(1)}`:`NEED ${fmt(cost)} MAX`);
+  const cost=rebirthCost();
+  rbBtn.disabled=state.balance<cost||panel.open||collectionPanel.open||eggPanel.open;
+  rbBtn.innerHTML=`REBIRTH ${bu.rebirths} · x${rbMultShort(rebirthMult())}<br>`+(state.balance>=cost?`CLICK TO REBIRTH → x${rbMultShort(rebirthMult()+.5)}`:`NEED ${fmt(cost)} MAX`);
 }
 function doRebirth(){
   collectAuto(Date.now(),true);
   const cost=rebirthCost();
-  if(bu.rebirths>=REBIRTH_MAX||state.balance<cost)return;
-  const next=bu.rebirths+1,start=(100+100*perk("start"))*next;
-  if(!confirm(`REBIRTH ${next}?\n\nYou LOSE: all MAX and Click Power upgrades.\nYou KEEP: inventory, achievements, stats.\nYou GET: permanent x${(1+.5*next).toFixed(1)} MAX per click + ${fmt(start)} starting MAX.`))return;
+  if(!Number.isFinite(cost)||state.balance<cost)return;
+  const next=bu.rebirths+1;
+  const headStart=(100+100*perk("start"))*next;
+  // Past the old level-25 wall you keep half of the MAX you had. Without it the
+  // reset would leave nothing to climb back with and the chain would dead-end.
+  const start=Math.floor(Math.max(headStart,next>REBIRTH_TIERS?state.balance*.5:0));
+  if(!confirm(`REBIRTH ${next}?\n\nYou LOSE: all MAX and Click Power upgrades.\nYou KEEP: inventory, achievements, stats.\nYou GET: permanent x${rbMultShort(1+.5*next)} MAX per click + ${fmt(start)} starting MAX.`))return;
   bu.rebirths=next;bu.rp=(bu.rp|0)+1;saveBU();
   state.balance=start;state.total=plus(state.total,start);
   state.clickLevel=0;state.clickOffer=0;state.eggOfferUntil=0;state.eggMisses=0;
@@ -1892,7 +1905,7 @@ function doRebirth(){
   checkShopUnlocks();saveGame();updateUI();
   if(sbCurrentUser()) syncOnlineScore();
   rbFlash.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:1100,easing:"ease-out"});
-  notify("REBIRTH!",`LEVEL ${next} · x${rebirthMult().toFixed(1)} PERMANENT`);
+  notify("REBIRTH!",`LEVEL ${next} · x${rbMultShort(rebirthMult())} PERMANENT`);
   if([1,3,5,10].includes(next)){const g=1000*next;setTimeout(()=>{creditBonus(g);notify("REBIRTH MILESTONE",`+${fmt(g)} MAX`)},3000)}
   updateRebirth();
 }
@@ -1901,7 +1914,7 @@ rbBtn.addEventListener("click",doRebirth);
 const _updateUI=updateUI;
 updateUI=function(){
   _updateUI();
-  $("power-income").textContent=`+${Math.floor(getClickPower()*equippedMultiplier()*rebirthMult()*clickPerkMult())} MAX/click`;
+  $("power-income").textContent=`+${fmtBig(getClickPower()*equippedMultiplier()*rebirthMult()*clickPerkMult(),true)} MAX/click`;
   updateRebirth();
 };
 setInterval(updateRebirth,400);updateUI();
@@ -2426,7 +2439,7 @@ const SKY={
   meteor:["rgba(4,6,22,.93)","rgba(10,14,40,.86)","rgba(22,24,56,.72)"],
   snowy:["rgba(150,180,215,.5)","rgba(196,216,238,.4)","rgba(232,243,252,.3)"],
   sunny:["rgba(255,214,102,.34)","rgba(255,232,150,.24)","rgba(255,246,208,.16)"],
-  heatwave:["rgba(255,120,50,.42)","rgba(255,160,80,.3)","rgba(255,214,150,.2)"],
+  heatwave:["rgba(255,146,72,.3)","rgba(255,180,104,.21)","rgba(255,220,164,.14)"],
   goldshower:["rgba(255,170,30,.46)","rgba(255,203,86,.34)","rgba(255,232,150,.26)"],
   rainbowshower:["rgba(84,146,232,.46)","rgba(172,142,236,.32)","rgba(255,192,222,.26)"]
 };
@@ -2955,18 +2968,45 @@ function frameLoop(){
 }
 
 function drawSun(t,dt,lv,hot){
+  const cx=W*.82,cy=H*.14,base=Math.min(W,H),hue=hot?"255,146,78":"255,226,130";
+  // Soft glow + a clean disc. The old rotating sun rays are gone for good: they
+  // read as hard laser bars and looked broken over the UI.
   bctx.globalCompositeOperation="lighter";
-  const cx=W*.82,cy=H*.14,R=Math.max(W,H)*(hot?1.1:.9),c=hot?"255,110,40":"255,226,120";
-  const g=bctx.createRadialGradient(cx,cy,0,cx,cy,R);
-  g.addColorStop(0,`rgba(${c},${.5*lv})`);g.addColorStop(.35,`rgba(${c},${.16*lv})`);g.addColorStop(1,`rgba(${c},0)`);
-  bctx.fillStyle=g;bctx.fillRect(0,0,W,H);
-  for(let i=0;i<6;i++){
-    bctx.save();bctx.translate(cx,cy);bctx.rotate(.55+i*.22+Math.sin(t*.3+i)*.05);
-    const rg=bctx.createLinearGradient(0,0,0,R);rg.addColorStop(0,`rgba(${c},${.22*lv})`);rg.addColorStop(1,`rgba(${c},0)`);
-    bctx.fillStyle=rg;bctx.fillRect(-14-i*4,0,28+i*8,R);bctx.restore();
-  }
+  const halo=bctx.createRadialGradient(cx,cy,0,cx,cy,base*(hot?.8:.66));
+  halo.addColorStop(0,`rgba(${hue},${(hot?.28:.32)*lv})`);
+  halo.addColorStop(.42,`rgba(${hue},${(hot?.08:.09)*lv})`);
+  halo.addColorStop(1,`rgba(${hue},0)`);
+  bctx.fillStyle=halo;bctx.fillRect(0,0,W,H);
+  const r=base*(hot?.042:.045);
+  const disc=bctx.createRadialGradient(cx-r*.28,cy-r*.28,r*.06,cx,cy,r);
+  disc.addColorStop(0,`rgba(255,255,${hot?232:250},${.95*lv})`);
+  disc.addColorStop(.5,`rgba(${hot?"255,206,132":"255,240,178"},${.72*lv})`);
+  disc.addColorStop(1,`rgba(${hue},0)`);
+  bctx.fillStyle=disc;bctx.beginPath();bctx.arc(cx,cy,r,0,TAU);bctx.fill();
   bctx.globalCompositeOperation="source-over";
-  if(hot){fctx.fillStyle=`rgba(255,120,50,${.05*lv*(.6+.4*Math.sin(t*2))})`;fctx.fillRect(0,0,W,H)}
+  if(hot)drawHeatHaze(t,lv);
+}
+// HEATWAVE: shimmering heat bands rising from the ground instead of orange ray bars.
+function drawHeatHaze(t,lv){
+  fctx.save();
+  fctx.globalCompositeOperation="lighter";
+  fctx.lineCap="round";
+  const bands=14;
+  for(let i=0;i<bands;i++){
+    const p=(i+1)/bands,y=H*(.42+.58*p);
+    const a=lv*(.028+.062*p)*(.65+.35*Math.sin(t*(1.1+.5*p)+i*1.9));
+    if(a<=.003)continue;
+    const amp=2+10*p,wl=.006+.006*p,ph=t*(1.5+.7*p)+i*2.1;
+    fctx.beginPath();
+    for(let x=-24;x<=W+24;x+=24){const yy=y+Math.sin(x*wl+ph)*amp;if(x===-24)fctx.moveTo(x,yy);else fctx.lineTo(x,yy)}
+    fctx.strokeStyle=`rgba(255,206,150,${a.toFixed(3)})`;
+    fctx.lineWidth=1.2+2.8*p;
+    fctx.stroke();
+  }
+  const vg=fctx.createLinearGradient(0,H*.55,0,H);
+  vg.addColorStop(0,"rgba(255,140,60,0)");vg.addColorStop(1,`rgba(255,118,42,${(.1*lv).toFixed(3)})`);
+  fctx.fillStyle=vg;fctx.fillRect(0,H*.55,W,H*.45);
+  fctx.restore();
 }
 /* ---------- scheduler ---------- */
 function pickWeather(){
