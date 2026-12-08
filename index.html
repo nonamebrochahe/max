@@ -527,6 +527,9 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #collection-grid .mut-chip{font-size:8px;line-height:1;padding:2px 3px;border:1px solid #111;color:#111;background:var(--c,#fff);font-weight:bold}
 
 @media(prefers-reduced-motion:reduce){#wx-card *,#collection-grid .mut-fx,#wx-aura{animation:none!important}}
+#collection-grid .mut-fx.snowy{background:radial-gradient(2px 2px at 20% 25%,#fff,transparent),radial-gradient(2px 2px at 70% 40%,#fff,transparent),radial-gradient(2px 2px at 45% 75%,#fff,transparent),linear-gradient(180deg,rgba(220,238,255,.35),rgba(200,225,250,.15))}
+#collection-grid .mut-fx.sunny{background:radial-gradient(circle at 80% 15%,rgba(255,230,120,.75),transparent 55%)}
+#collection-grid .mut-fx.heatwave{background:linear-gradient(180deg,rgba(255,110,50,.1),rgba(255,70,30,.38));animation:wxFogBreath 3s ease-in-out infinite alternate}
 /* HUD + combo: transparent so the weather shows through, with a halo for readability */
 #max-hud,#combo{background:transparent!important;box-shadow:none!important}
 #max-hud,#combo{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
@@ -751,7 +754,7 @@ function getMaxMeta(id){return MAX_META[id]||(id>=15&&id<=31?{rarity:"LEGENDARY"
 // ===== WEATHER MUTATIONS =====
 // A mutation can only be rolled while its own weather is active, on the EQUIPPED MAX, once per type.
 // Mutations are permanent, stack by multiplication, and a MAX can hold all five.
-const WEATHER_ORDER=["windy","fog","rainy","frozen","stormy","meteor","aurora"];
+const WEATHER_ORDER=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave"];
 const WEATHER_DEFS={
   windy: {label:"WINDY", chance:.005, mult:1.25,color:"#5fd1b8",chip:"#b8f1e4"},
   rainy: {label:"RAINY", chance:.004, mult:1.5, color:"#4f8fd9",chip:"#bcd8fb"},
@@ -760,6 +763,9 @@ const WEATHER_DEFS={
   aurora:{label:"AURORA",chance:.0005,mult:3,   color:"#3ff0a0",chip:"#c4ffe4"},
   fog:   {label:"FOGGY", chance:.0045,mult:1.4, color:"#9fb3c8",chip:"#dfe8f1"},
   meteor:{label:"METEOR",chance:.001, mult:2.5, color:"#ff8a3d",chip:"#ffd9b8"},
+  snowy:   {label:"SNOWY",   chance:.0035,mult:1.6,color:"#cfe8ff",chip:"#eaf5ff"},
+  sunny:   {label:"SUNNY",   chance:.0045,mult:1.3,color:"#ffd34d",chip:"#fff0a8"},
+  heatwave:{label:"HEATWAVE",chance:.002, mult:2.2,color:"#ff6a3d",chip:"#ffc2a8"},
   // SHOWERS: they do not roll a normal mutation, they roll a permanent GOLD / RAINBOW tier (see TIER_DEFS).
   goldshower:   {label:"GOLDEN SHOWER", chance:.003, mult:5,  tier:"gold",   color:"#e2ac20",chip:"#ffe08a"},
   rainbowshower:{label:"RAINBOW SHOWER",chance:.0015,mult:10, tier:"rainbow",color:"#af65ff",chip:"#e3c4ff"}
@@ -1902,6 +1908,7 @@ setInterval(updateRebirth,400);updateUI();
 // ===== BIG UPDATE 5: REBIRTH PERKS (spend 1 RP per rebirth) =====
 if(!bu.perks||typeof bu.perks!=="object")bu.perks={};
 if(!Number.isFinite(bu.rp))bu.rp=0;
+if(bu.perks.forecast){let r=0;for(let i=0;i<(bu.perks.forecast|0);i++)r+=2+i;bu.rp+=r;delete bu.perks.forecast;saveBU()} // old WEATHER WATCH refunded
 function perk(id){try{return (bu.perks[id])|0}catch{return 0}}
 const PERKS=[
  {id:"lucky",name:"LUCKY CHARM",max:10,desc:"+0.25% Lucky Click chance per level"},
@@ -1914,7 +1921,7 @@ const PERKS=[
  {id:"autoboost",name:"AUTO BOOST",max:5,base:2,desc:"+10% Auto Clicker income, per level"},
  {id:"mutant",name:"MUTANT MAGNET",max:5,base:2,desc:"+20% mutation MAX drop chance, per level"},
  {id:"storm",name:"STORM CHASER",max:5,base:2,desc:"+20% weather mutation chance, per level"},
- {id:"forecast",name:"WEATHER WATCH",max:5,base:2,desc:"Weather arrives 10% sooner, per level"}
+ {id:"wxview",name:"WEATHER FORECAST",max:1,fixed:10,desc:"Unlocks the FORECAST button next to SIGN IN: every upcoming weather for the next 24 hours, in GMT+3 (Türkiye) time."}
 ];
 const perkPanel=document.createElement("dialog");perkPanel.id="perk-panel";perkPanel.className="egg-dialog";
 perkPanel.innerHTML='<div class="panel-header"><h2><img class="rp-icon" src="rp.png" alt="" draggable="false" onerror="this.remove()"> REBIRTH PERKS</h2><button id="close-perks" type="button" aria-label="Close perks">X</button></div><p id="perk-rp" style="font-size:13px;margin:14px 0"></p><p id="perk-summary"></p><div id="perk-list"></div><p class="collection-note">You earn 1 RP for every rebirth. Perks are permanent.</p>';
@@ -2025,9 +2032,12 @@ async function sbRequest(path, options={}) {
   return sbReadResponse(response);
 }
 function sbSaveSession(session) {
+  const prevId = sbSession?.user?.id;
   sbSession = session;
+  if (!session) csReady = false;
   try { if(session) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(session)); else localStorage.removeItem(SB_SESSION_KEY); } catch {}
   updateOnlineAccountUI();
+  if (session?.user?.id && session.user.id !== prevId) setTimeout(() => { try { csPull(); } catch {} }, 0);
 }
 async function sbRestoreSession() {
   if (!sbSession) return;
@@ -2260,8 +2270,52 @@ async function syncOnlineScore(){
 const _saveGameWithOnline = saveGame;
 saveGame = function(){const result=_saveGameWithOnline();scheduleOnlineScoreSync();return result};
 createLeaderboardUI();
-sbRestoreSession().then(()=>updateOnlineAccountUI()).catch(()=>{});
+sbRestoreSession().then(()=>{updateOnlineAccountUI();if(sbCurrentUser())csPull()}).catch(()=>{});
 console.log('ONLINE LEADERBOARD UI READY — separate SIGN UP / SIGN IN with refreshable Supabase sessions.');
+
+// ===== CLOUD SAVE: signing in loads everything saved on that account; progress is uploaded automatically =====
+// Needs the public.game_saves table + RLS policies from supabase_cloud_save.sql (run it once in the Supabase SQL editor).
+var csReady=false,csTimer=null;
+const CS_TABLE='/rest/v1/game_saves';
+function csStatus(t,err){const row=document.getElementById('ol-account-row');if(!row)return;let el=document.getElementById('cs-status');if(!el){el=document.createElement('div');el.id='cs-status';el.style.cssText='font-size:11px;margin-top:6px';row.after(el)}el.textContent=t;el.style.color=err?'#b00020':'#333'}
+function applyCloudRaw(raw,parsed){
+  syncGame();
+  const revision=state.revision;
+  state=loadGame(raw);
+  Object.assign(bu,{q:-1,base:0,done:0,daily:'',streak:0,boss:0,lucky:0,rebirths:0,rp:0,perks:{}});
+  if(parsed.bigUpdate&&typeof parsed.bigUpdate==='object'&&!Array.isArray(parsed.bigUpdate))Object.assign(bu,parsed.bigUpdate);
+  if(!bu.perks||typeof bu.perks!=='object')bu.perks={};
+  saveBU();restoreMaxImage();
+  state.revision=Math.max(state.revision,revision);
+  unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);
+  updateUI();renderAchievements();updateRebirth();updatePerkBtn();
+}
+async function csPull(){
+  const id=sbCurrentUser()?.id;if(!id)return;
+  csReady=false;
+  try{
+    const rows=await sbRequest(`${CS_TABLE}?select=save&user_id=eq.${encodeURIComponent(id)}&limit=1`);
+    const saved=rows?.[0]?.save,raw=typeof saved==='string'?saved:(saved?JSON.stringify(saved):''),parsed=raw?parseSave(raw):null;
+    if(parsed){
+      try{localStorage.setItem('max_click_simulator_pre_cloud_backup',lastSavedRaw||'')}catch{}
+      applyCloudRaw(raw,parsed);csReady=true;
+      csStatus('CLOUD SAVE: LOADED '+new Date().toLocaleTimeString());
+      notify('CLOUD SAVE LOADED','EVERYTHING ON YOUR ACCOUNT IS BACK');
+    }else{
+      csReady=true;await csPush();notify('CLOUD SAVE CREATED','YOUR PROGRESS IS NOW ON YOUR ACCOUNT');
+    }
+  }catch(e){console.warn('Cloud load failed',e);csStatus('CLOUD SAVE ERROR: '+(e.message||'failed')+' (run the SQL setup)',true)}
+}
+async function csPush(){
+  const id=sbCurrentUser()?.id;if(!csReady||!id)return;
+  await sbRequest(`${CS_TABLE}?on_conflict=user_id`,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:id,save:lastSavedRaw||JSON.stringify(snapshot()),updated_at:new Date().toISOString()})});
+  csStatus('CLOUD SAVE: SYNCED '+new Date().toLocaleTimeString());
+}
+function csSchedule(){if(!csReady||!sbCurrentUser())return;clearTimeout(csTimer);csTimer=setTimeout(()=>csPush().catch(e=>csStatus('CLOUD SAVE ERROR: '+(e.message||'failed'),true)),4000)}
+const _saveGameCloud=saveGame;
+saveGame=function(){const r=_saveGameCloud();csSchedule();return r};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&csReady&&sbCurrentUser()){clearTimeout(csTimer);csPush().catch(()=>{})}});
+console.log('CLOUD SAVE READY — sign in and your whole account progress loads.');
 
 </script>
 <script>
@@ -2281,13 +2335,17 @@ const SCHED={
   rainy: {w:26,min:70,max:120,txt:"#2a64b8"},
   frozen:{w:20,min:60,max:100,txt:"#1d86b8"},
   stormy:{w:16,min:50,max:85, txt:"#5a45c9"},
-  aurora:{w:10,min:60,max:100,txt:"#128a5c"},
   fog:   {w:22,min:60,max:100,txt:"#5d7388"},
-  meteor:{w:8, min:50,max:85, txt:"#ff9a4d"},
-  goldshower:{w:6,min:50,max:80,txt:"#b8860b"},
-  rainbowshower:{w:4,min:45,max:70,txt:"#c23fb0"}
+  snowy: {w:18,min:70,max:120,txt:"#3b7fb5"},
+  sunny: {w:18,min:70,max:120,txt:"#c08a00"},
+  heatwave:{w:10,min:60,max:100,txt:"#d2491f"},
+  // RARE: aurora < meteor in rarity order  aurora (rare) > goldshower (rarer) > rainbowshower (rarest)
+  meteor:{w:5,  min:50,max:85, txt:"#ff9a4d"},
+  aurora:{w:6,  min:60,max:100,txt:"#128a5c"},
+  goldshower:{w:2.5,min:50,max:80,txt:"#b8860b"},
+  rainbowshower:{w:.7,min:45,max:70,txt:"#c23fb0"}
 };
-const WX={type:null,phase:"clear",level:0,target:0,until:0,nextAt:performance.now()+rand(12000,28000),pending:null,wind:0,gust:.4,last:null,ls:0,dirty:false,cardOn:false};
+const WX={manual:false,sid:0,type:null,phase:"clear",level:0,target:0,until:0,nextAt:performance.now()+rand(12000,28000),pending:null,wind:0,gust:.4,last:null,ls:0,dirty:false,cardOn:false};
 
 /* ---------- DOM ---------- */
 const back=document.createElement("canvas");back.id="wx-back";
@@ -2316,9 +2374,9 @@ function gust(t){return clamp(.5+.5*(Math.sin(t*.55)*.55+Math.sin(t*1.27+1.7)*.3
 
 /* ---------- clouds ---------- */
 const PAL={gold:{hi:[255,246,205],lo:[214,170,80]},light:{hi:[255,255,255],lo:[176,190,206]},mid:{hi:[178,188,200],lo:[92,104,120]},dark:{hi:[98,104,124],lo:[22,26,40]},ice:{hi:[255,255,255],lo:[184,210,236]}};
-const WX_PAL={windy:"light",rainy:"mid",frozen:"ice",stormy:"dark",aurora:"dark",fog:"light",meteor:"dark",goldshower:"gold",rainbowshower:"light"};
-const CLOUD_SPEED={windy:70,rainy:22,frozen:12,stormy:48,aurora:5,fog:9,meteor:0,goldshower:16,rainbowshower:14};
-const CLOUD_ALPHA={windy:.6,rainy:.95,frozen:.75,stormy:1,aurora:0,fog:.5,meteor:0,goldshower:.62,rainbowshower:.55};
+const WX_PAL={windy:"light",rainy:"mid",frozen:"ice",stormy:"dark",aurora:"dark",fog:"light",meteor:"dark",goldshower:"gold",rainbowshower:"light",snowy:"ice",sunny:"light",heatwave:"light"};
+const CLOUD_SPEED={windy:70,rainy:22,frozen:12,stormy:48,aurora:5,fog:9,meteor:0,goldshower:16,rainbowshower:14,snowy:10,sunny:0,heatwave:0};
+const CLOUD_ALPHA={windy:.6,rainy:.95,frozen:.75,stormy:1,aurora:0,fog:.5,meteor:0,goldshower:.62,rainbowshower:.55,snowy:.7,sunny:0,heatwave:0};
 const cloudSets={};
 function makeCloud(p,seed){
   const c=document.createElement("canvas");c.width=640;c.height=300;const g=c.getContext("2d");const r=rng(seed);
@@ -2366,6 +2424,9 @@ const SKY={
   aurora:["rgba(2,5,20,.95)","rgba(5,14,38,.9)","rgba(8,24,46,.8)"],
   fog:["rgba(188,199,210,.55)","rgba(206,215,224,.5)","rgba(226,232,238,.42)"],
   meteor:["rgba(4,6,22,.93)","rgba(10,14,40,.86)","rgba(22,24,56,.72)"],
+  snowy:["rgba(150,180,215,.5)","rgba(196,216,238,.4)","rgba(232,243,252,.3)"],
+  sunny:["rgba(255,214,102,.34)","rgba(255,232,150,.24)","rgba(255,246,208,.16)"],
+  heatwave:["rgba(255,120,50,.42)","rgba(255,160,80,.3)","rgba(255,214,150,.2)"],
   goldshower:["rgba(255,170,30,.46)","rgba(255,203,86,.34)","rgba(255,232,150,.26)"],
   rainbowshower:["rgba(84,146,232,.46)","rgba(172,142,236,.32)","rgba(255,192,222,.26)"]
 };
@@ -2876,7 +2937,7 @@ function frameLoop(){
     bctx.clearRect(0,0,W,H);fctx.clearRect(0,0,W,H);
     if(lv>.004&&type){
       drawSky(lv,type);
-      if(type==="aurora")drawAurora(t,dt,lv);else drawClouds(dt,lv,type);
+      if(type==="aurora")drawAurora(t,dt,lv);else if(type==="sunny"||type==="heatwave")drawSun(t,dt,lv,type==="heatwave");else drawClouds(dt,lv,type);
       if(type==="rainy"||type==="stormy")drawRain(dt,lv,type==="stormy");
       if(type==="frozen"){drawSnow(t,dt,lv);fctx.globalAlpha=clamp(lv,0,1)*.9;fctx.drawImage(frost,0,0,W,H);fctx.globalAlpha=1;drawGlints(dt,lv)}
       if(type==="windy"||type==="stormy")drawWind(t,dt,lv,type==="stormy");
@@ -2886,12 +2947,27 @@ function frameLoop(){
       if(type==="meteor")drawMeteors(t,dt,lv);
       if(type==="goldshower")drawGoldShower(t,dt,lv);
       if(type==="rainbowshower")drawRainbowShower(t,dt,lv);
+      if(type==="snowy")drawSnow(t,dt,lv);
     }
     applyCard(t);
   }catch(e){errors++;console.warn("weather fx error",e)}
   if(needLoop())raf=requestAnimationFrame(frameLoop);else endLoop();
 }
 
+function drawSun(t,dt,lv,hot){
+  bctx.globalCompositeOperation="lighter";
+  const cx=W*.82,cy=H*.14,R=Math.max(W,H)*(hot?1.1:.9),c=hot?"255,110,40":"255,226,120";
+  const g=bctx.createRadialGradient(cx,cy,0,cx,cy,R);
+  g.addColorStop(0,`rgba(${c},${.5*lv})`);g.addColorStop(.35,`rgba(${c},${.16*lv})`);g.addColorStop(1,`rgba(${c},0)`);
+  bctx.fillStyle=g;bctx.fillRect(0,0,W,H);
+  for(let i=0;i<6;i++){
+    bctx.save();bctx.translate(cx,cy);bctx.rotate(.55+i*.22+Math.sin(t*.3+i)*.05);
+    const rg=bctx.createLinearGradient(0,0,0,R);rg.addColorStop(0,`rgba(${c},${.22*lv})`);rg.addColorStop(1,`rgba(${c},0)`);
+    bctx.fillStyle=rg;bctx.fillRect(-14-i*4,0,28+i*8,R);bctx.restore();
+  }
+  bctx.globalCompositeOperation="source-over";
+  if(hot){fctx.fillStyle=`rgba(255,120,50,${.05*lv*(.6+.4*Math.sin(t*2))})`;fctx.fillRect(0,0,W,H)}
+}
 /* ---------- scheduler ---------- */
 function pickWeather(){
   const keys=Object.keys(SCHED).filter(k=>k!==WX.last);let r=Math.random()*keys.reduce((s,k)=>s+SCHED[k].w,0);
@@ -2915,20 +2991,96 @@ function updateHud(now){
   if(wxStatus.textContent!==txt){wxStatus.textContent=txt;wxStatus.style.color=col}
 }
 function tick(){
-  const now=performance.now();stepLevel(now);
+  const now=performance.now(),ms=Date.now();stepLevel(now);
+  const cur=window.wxNow(ms);
   if(WX.phase==="clear"){
     if(WX.pending){const p=WX.pending;WX.pending=null;startWeather(p.type,p.sec)}
-    else if(now>=WX.nextAt)startWeather(pickWeather());
-  }else if(WX.phase==="on"&&now>=WX.until)endWeather();
+    else if(!WX.manual&&cur&&cur.end-ms>4000){startWeather(cur.type,(cur.end-ms)/1000);WX.sid=cur.start}
+  }else if(WX.phase==="on"){
+    if(WX.manual){if(now>=WX.until){WX.manual=false;endWeather()}}
+    else if(!cur||cur.start!==WX.sid)endWeather();
+  }
   if(WX.dirty&&!raf){WX.dirty=false;window.wxCardSync(true)}
   updateHud(now);
 }
 window.wxActiveType=()=>WX.phase==="on"&&WX.level>=.55?WX.type:null;
 window.setWeather=function(type,sec){
-  if(!type){if(WX.phase==="on")endWeather();return}
+  if(!type){WX.manual=false;if(WX.phase==="on")endWeather();return}
+  WX.manual=true;
   if(!SCHED[type])return console.warn("weather types:",Object.keys(SCHED).join(", "));
   if(WX.phase==="clear")startWeather(type,sec);else{WX.pending={type,sec};endWeather()}
 };
+
+/* ---------- GLOBAL WEATHER TIMELINE: real clock, GMT+3, identical for every player, survives F5 ---------- */
+const TZ_OFF=3*3600e3,SLOT=300e3; // Türkiye has no DST: GMT+3 all year. One 5-minute slot = at most one weather.
+const RARE=new Set(["aurora","meteor","goldshower","rainbowshower"]);
+const TIER_TXT={windy:"COMMON",rainy:"COMMON",fog:"COMMON",snowy:"COMMON",sunny:"COMMON",frozen:"UNCOMMON",stormy:"UNCOMMON",heatwave:"UNCOMMON",meteor:"RARE",aurora:"RARE",goldshower:"VERY RARE",rainbowshower:"RAREST"};
+const slotCache=new Map();
+function istParts(ms){const d=new Date(ms+TZ_OFF);return{h:d.getUTCHours(),m:d.getUTCMinutes(),dow:d.getUTCDay(),day:Math.floor((ms+TZ_OFF)/864e5)}}
+function slotInfo(i){const p=istParts(i*SLOT),mod=p.h*60+p.m,wk=p.dow>=1&&p.dow<=5;return{win:wk&&mod>=760&&mod<810,morn:mod>=360&&mod<720}} // RARE HOUR Mon-Fri 12:40-13:30 · MORNING 06:00-12:00
+function slotWx(i){
+  if(slotCache.has(i))return slotCache.get(i);
+  const r=rng((Math.imul(i,2654435761)^0x9E3779B9)|0);r();r();
+  const f=slotInfo(i);let out=null;
+  if(r()<(f.win?1:f.morn?.85:.7)){
+    const mult=f.win?12:f.morn?3:.4,keys=Object.keys(SCHED),w=keys.map(k=>SCHED[k].w*(RARE.has(k)?mult:1));
+    let x=r()*w.reduce((a,b)=>a+b,0),type=keys[keys.length-1];
+    for(let j=0;j<keys.length;j++){x-=w[j];if(x<0){type=keys[j];break}}
+    const sc=SCHED[type],dur=Math.round(sc.min+r()*(sc.max-sc.min)),off=Math.floor(r()*(SLOT/1000-dur));
+    out={type,start:i*SLOT+off*1000,end:i*SLOT+(off+dur)*1000,win:f.win,morn:f.morn};
+  }
+  slotCache.set(i,out);if(slotCache.size>800)slotCache.delete(slotCache.keys().next().value);
+  return out;
+}
+window.wxNow=ms=>{const e=slotWx(Math.floor(ms/SLOT));return e&&ms>=e.start&&ms<e.end?e:null};
+function wxUpcoming(ms,hours){const out=[],i0=Math.floor(ms/SLOT),n=Math.ceil(hours*3600e3/SLOT);for(let i=i0;i<=i0+n;i++){const e=slotWx(i);if(e&&e.end>ms)out.push(e)}return out}
+
+/* ---------- FORECAST (unlocked with the WEATHER FORECAST perk, 10 RP) ---------- */
+const fcStyle=document.createElement("style");
+fcStyle.textContent=`#wx-fc-btn{position:fixed;bottom:22px;z-index:16;min-width:0;padding:9px 14px;font-size:13px;white-space:nowrap}
+#wx-fc-list{max-height:48vh;overflow:auto;margin:10px 0;border:2px solid #111}
+.fc-day{position:sticky;top:0;background:#111;color:#fff;padding:5px 9px;font-size:11px;letter-spacing:1px}
+.fc-row{display:grid;grid-template-columns:112px 1fr auto;gap:8px;padding:7px 9px;font-size:12px;border-bottom:1px solid #ddd;align-items:center}
+.fc-row.now{background:#fff6c9;font-weight:bold}.fc-row.rare b{color:#7a1fc2}.fc-row.win{box-shadow:inset 4px 0 0 #e2ac20}
+.fc-tag{font-size:10px;border:1px solid #111;padding:2px 5px}.fc-tag.t-rare{background:#c4ffe4}.fc-tag.t-veryrare{background:#ffe08a}
+.fc-tag.t-rarest{background:linear-gradient(90deg,#ffb3c1,#fff3a8,#b5f5d4,#b8dcff,#e3c4ff)}
+#wx-fc-info{font-size:11px;line-height:1.6;margin:12px 0 8px}#wx-fc-rare{margin-bottom:0}`;
+document.head.append(fcStyle);
+const fcDlg=document.createElement("dialog");fcDlg.id="wx-forecast";fcDlg.className="egg-dialog";
+fcDlg.innerHTML=`<div class="panel-header"><h2>WEATHER FORECAST</h2><button id="wx-fc-close" type="button" aria-label="Close forecast">X</button></div><p id="wx-fc-info"></p><button id="wx-fc-rare" class="settings-toggle" type="button" aria-pressed="false">SHOW: ALL WEATHER</button><div id="wx-fc-list"></div><p class="collection-note">All times are GMT+3 (Türkiye), the same weather for every player. MORNINGS (06:00-12:00) bring more rare weather, and the RARE HOUR on weekdays (Mon-Fri 12:40-13:30) is when Aurora, Meteor and the Showers spread.</p>`;
+document.body.append(fcDlg);
+const fcBtn=document.createElement("button");fcBtn.id="wx-fc-btn";fcBtn.className="control-button";fcBtn.type="button";fcBtn.textContent="FORECAST";fcBtn.title="Weather forecast (GMT+3)";fcBtn.hidden=true;document.body.append(fcBtn);
+const pad2=n=>String(n).padStart(2,"0");
+const hhmm=ms=>{const p=istParts(ms);return pad2(p.h)+":"+pad2(p.m)};
+const hhmmss=ms=>{const d=new Date(ms+TZ_OFF);return pad2(d.getUTCHours())+":"+pad2(d.getUTCMinutes())+":"+pad2(d.getUTCSeconds())};
+const dmy=ms=>{const d=new Date(ms+TZ_OFF);return pad2(d.getUTCDate())+"."+pad2(d.getUTCMonth()+1)};
+function fmtIn(ms){const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m ${s%60}s`:`${s}s`}
+let fcRare=false,fcSig="";
+function renderFc(){
+  const ms=Date.now(),all=wxUpcoming(ms,24),f=slotInfo(Math.floor(ms/SLOT)),nr=all.find(e=>RARE.has(e.type)&&e.start>ms);
+  $("wx-fc-info").innerHTML=`NOW: ${hhmmss(ms)} GMT+3`+(f.win?"<br><b>RARE HOUR IS ACTIVE!</b>":f.morn?"<br>MORNING: rare weather is more likely":"")+(nr?`<br>NEXT RARE: <b>${WEATHER_DEFS[nr.type].label}</b> in ${fmtIn(nr.start-ms)} (${hhmm(nr.start)})`:"<br>No rare weather in the next 24 hours.");
+  const list=all.filter(e=>!fcRare||RARE.has(e.type)),sig=list.map(e=>e.start+(ms>=e.start?"L":"")).join()+fcRare;
+  if(sig===fcSig)return;fcSig=sig;
+  const today=istParts(ms).day;let html="",day=null;
+  for(const e of list){
+    const d=istParts(e.start).day;
+    if(d!==day){day=d;html+=`<div class="fc-day">${d===today?"TODAY":d===today+1?"TOMORROW":"LATER"} · ${dmy(e.start)}</div>`}
+    const live=ms>=e.start;
+    html+=`<div class="fc-row${live?" now":""}${RARE.has(e.type)?" rare":""}${e.win?" win":""}"><span>${hhmm(e.start)} - ${hhmm(e.end)}</span><b>${WEATHER_DEFS[e.type].label}${live?" · LIVE":""}</b><span class="fc-tag t-${TIER_TXT[e.type].toLowerCase().replace(" ","")}">${TIER_TXT[e.type]}</span></div>`;
+  }
+  $("wx-fc-list").innerHTML=html||'<div class="fc-row"><span>-</span><b>Nothing scheduled</b></div>';
+}
+function placeFc(){
+  const own=perk("wxview")>0;fcBtn.hidden=!own;if(!own)return;
+  const a=document.getElementById("ol-account-btn");
+  if(a){const r=a.getBoundingClientRect();fcBtn.style.left=(r.right+8)+"px";fcBtn.style.bottom=Math.max(8,innerHeight-r.bottom)+"px"}else fcBtn.style.left="150px";
+}
+fcBtn.addEventListener("click",()=>{if(document.querySelector("dialog[open]"))return;fcSig="";renderFc();fcDlg.showModal()});
+$("wx-fc-close").addEventListener("click",()=>fcDlg.close());
+$("wx-fc-rare").addEventListener("click",e=>{fcRare=!fcRare;e.target.setAttribute("aria-pressed",String(fcRare));e.target.textContent=fcRare?"SHOW: RARE ONLY":"SHOW: ALL WEATHER";fcSig="";renderFc()});
+fcDlg.addEventListener("click",e=>{if(e.target!==fcDlg)return;const r=fcDlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fcDlg.close()});
+document.addEventListener("keydown",e=>{if(fcDlg.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
+setInterval(()=>{placeFc();if(fcDlg.open)renderFc()},1000);placeFc();addEventListener("resize",placeFc);
 
 /* ---------- settings toggle ---------- */
 const fxBtn=$("weather-fx-toggle");
@@ -2943,7 +3095,7 @@ window.wxCardSync(true);
 setInterval(tick,250);tick();
 const hm=location.hash.match(/weather=(\w+)/);
 if(hm&&SCHED[hm[1]])setTimeout(()=>window.setWeather(hm[1],3600),800);
-console.log("WEATHER SYSTEM READY — windy / rainy / frozen / stormy / aurora / fog / meteor / goldshower / rainbowshower. Test: setWeather('stormy') or add #weather=stormy to the URL.");
+console.log("WEATHER SYSTEM READY (real-clock GMT+3 timeline) — windy / rainy / frozen / stormy / aurora / fog / meteor / goldshower / rainbowshower / snowy / sunny / heatwave. Test: setWeather('stormy') or add #weather=stormy to the URL.");
 })();
 
 </script>
