@@ -759,6 +759,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #auto-egg-toggle{font:inherit;font-size:11px;padding:8px 10px;border:2px solid #111;background:#fff;color:#111;cursor:pointer}
 #auto-egg-toggle[aria-pressed="true"]{background:#111;color:#fff}
 #auto-egg-type{font:inherit;font-size:11px;padding:8px;border:2px solid #111;background:#fff;color:#111}
+#auto-egg-status{font-size:10px;color:#555;line-height:1.3}
 .egg-row-buttons{display:flex;flex-direction:column;gap:4px;min-width:130px}
 .egg-row-buy.triple{background:#111;color:#fff}
 .egg-row-buy.triple:not(:disabled):hover{background:#fff;color:#111}
@@ -794,6 +795,12 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #hatch-stage .hatch-extra-egg.right{right:3%}
 #hatch-stage.hatching .hatch-extra-egg{animation:eggShakeReliable 2.25s ease-in-out forwards!important}
 #hatch-stage.revealed .hatch-extra-egg{display:none}
+/* SECRET HEAVENLY */
+#heavenly-white{position:fixed;inset:0;background:#fff;z-index:99990;opacity:1;transition:opacity 1.6s ease;pointer-events:auto}
+#heavenly-white.fade{opacity:0}
+#wx-card .wx-holy{inset:0;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),rgba(255,244,190,.35) 55%,transparent 80%);mix-blend-mode:screen;animation:wxHoly 3s ease-in-out infinite alternate}
+@keyframes wxHoly{from{opacity:.45}to{opacity:.9}}
+#collection-grid .mut-fx.heavenly{background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.9),rgba(255,244,190,.28) 60%,transparent 80%);animation:wxHoly 3s ease-in-out infinite alternate}
 </style>
 </head>
 <body>
@@ -1064,7 +1071,7 @@ function getMaxMeta(id){return MAX_META[id]||(id>=15&&id<=31?{rarity:"LEGENDARY"
 // ===== WEATHER MUTATIONS =====
 // A mutation can only be rolled while its own weather is active, on the EQUIPPED MAX, once per type.
 // Mutations are permanent, stack by multiplication, and a MAX can hold all five.
-const WEATHER_ORDER=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave"];
+const WEATHER_ORDER=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","heavenly"];
 const WEATHER_DEFS={
   windy: {label:"WINDY", chance:.005, mult:1.25,color:"#5fd1b8",chip:"#b8f1e4"},
   rainy: {label:"RAINY", chance:.004, mult:1.5, color:"#4f8fd9",chip:"#bcd8fb"},
@@ -1076,6 +1083,8 @@ const WEATHER_DEFS={
   snowy:   {label:"SNOWY",   chance:.0035,mult:1.6,color:"#cfe8ff",chip:"#eaf5ff"},
   sunny:   {label:"SUNNY",   chance:.0045,mult:1.3,color:"#ffd34d",chip:"#fff0a8"},
   heatwave:{label:"HEATWAVE",chance:.002, mult:2.2,color:"#ff6a3d",chip:"#ffc2a8"},
+  // SECRET WEATHER: ultra rare, never shows in the forecast, x50 mutation.
+  heavenly:{label:"HEAVENLY",chance:1,mult:50,color:"#fff6c9",chip:"#ffffff"},
   // SHOWERS: they do not roll a normal mutation, they roll a permanent GOLD / RAINBOW tier (see TIER_DEFS).
   goldshower:   {label:"GOLDEN SHOWER", chance:.003, mult:5,  tier:"gold",   color:"#e2ac20",chip:"#ffe08a"},
   rainbowshower:{label:"RAINBOW SHOWER",chance:.0015,mult:10, tier:"rainbow",color:"#af65ff",chip:"#e3c4ff"}
@@ -1986,12 +1995,26 @@ function removeInventoryItem(uid,mode){
   if(mode==="sell")checkAchievements();
   return true;
 }
+function refreshEquippedCards(){
+  const grid=$("collection-grid");if(!grid)return;
+  for(const el of grid.querySelectorAll(".collection-card")){
+    const uid=Number(el.dataset.uid);
+    const on=uid===state.equippedUid;
+    el.classList.toggle("equipped",on);
+    el.setAttribute("aria-pressed",String(on));
+    const pic=el.querySelector(".collection-picture");
+    if(!pic)continue;
+    let check=pic.querySelector(".inventory-check");
+    if(on&&!check){check=document.createElement("span");check.className="inventory-check";check.textContent="✓";pic.append(check)}
+    else if(!on&&check)check.remove();
+  }
+}
 function renderCollection(){
   closeInventoryMenu();const grid=$("collection-grid");grid.replaceChildren();
   const counts=new Map();for(const item of state.inventory)counts.set(item.id,(counts.get(item.id)||0)+1);
   for(const item of state.inventory){
     const meta=getMaxMeta(item.id),equipped=item.uid===state.equippedUid;
-    const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"")+(item.id===SPECIAL_ID?" moon-item":"");
+    const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"")+(item.id===SPECIAL_ID?" moon-item":"");button.dataset.uid=String(item.uid);
     button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${mutLabels(item).length?", "+mutLabels(item).join(" ")+" mutation":""}${equipped?", equipped":""}. Right-click for actions.`);
     const picture=document.createElement("span");picture.className="collection-picture"+(item.id===SPECIAL_ID?" moon":"");picture.append(collectibleImage(item.id));
     // MOON BLUE card: same colour layer as the big card, full-size in the thumbnail.
@@ -2008,7 +2031,8 @@ function renderCollection(){
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
     button.addEventListener("click",()=>{
       if(button.dataset.longPress==="true"){button.dataset.longPress="false";return}
-      syncGame();if(equipInventoryItem(item.uid,true)){renderCollection();notify("EQUIPPED",`MAX ${item.id}`)}
+      if(item.uid===state.equippedUid)return; // already equipped: do not restart the effect loops
+      syncGame();if(equipInventoryItem(item.uid,true)){refreshEquippedCards();notify("EQUIPPED",`MAX ${item.id}`)}
     });
     button.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();openInventoryMenu(item.uid,e.clientX,e.clientY)});
     let longPressTimer=null;
@@ -2130,7 +2154,7 @@ function buyEgg(shopType,count=1){
   setTimeout(()=>{if(eggPanel.open&&hatching){$("hatch-egg").style.visibility="hidden";shellLayer.classList.add("breaking")}},1250);
   hatchTimer=setTimeout(showHatchResult,reducedMotion.matches?150:2450);
 }
-$("inventory-context-equip").addEventListener("click",()=>{const uid=contextItemUid;closeInventoryMenu();if(uid!==null&&equipInventoryItem(uid,true)){renderCollection();updateUI()}});
+$("inventory-context-equip").addEventListener("click",()=>{const uid=contextItemUid;closeInventoryMenu();if(uid!==null&&uid!==state.equippedUid&&equipInventoryItem(uid,true)){refreshEquippedCards();updateUI()}});
 $("inventory-context-sell").addEventListener("click",()=>{const uid=contextItemUid;if(uid===null)return;const item=state.inventory.find(entry=>entry.uid===uid);if(item&&itemHasMut(item)&&!confirm(`Sell MAX ${item.id}?${mutWarn(item)}`)){closeInventoryMenu();return}removeInventoryItem(uid,"sell")});
 $("inventory-context-delete").addEventListener("click",()=>{const uid=contextItemUid;if(uid===null)return;const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;if(confirm(`Delete MAX ${item.id} permanently?${mutWarn(item)}`))removeInventoryItem(uid,"delete");else closeInventoryMenu()});
 $("inventory-context-cancel").addEventListener("click",closeInventoryMenu);
@@ -2390,7 +2414,7 @@ document.addEventListener("keydown",e=>{if(perkPanel.open&&[" ","a","c","m"].inc
 setInterval(updatePerkBtn,500);updatePerkBtn();
 // ===== EGG SHOP: Silver + Gold eggs are always for sale. The Rainbow Egg only comes as the limited offer. =====
 const eggShop=document.createElement("dialog");eggShop.id="egg-shop";eggShop.className="egg-dialog";
-eggShop.innerHTML='<div class="panel-header"><h2>EGG SHOP</h2><button id="close-egg-shop" type="button" aria-label="Close egg shop">X</button></div><div id="egg-auto-bar"><button id="auto-egg-toggle" type="button" aria-pressed="false">AUTO EGG: OFF</button><select id="auto-egg-type" aria-label="Auto egg type"><option value="cheapest">CHEAPEST</option><option value="silver">SILVER</option><option value="gold">GOLD</option><option value="offer">LIMITED OFFER</option></select></div><div id="egg-shop-list"></div><p class="collection-note">Silver and Gold Eggs are always for sale. The Rainbow Egg only shows up as a limited offer. BUY x3 opens three eggs at once.</p>';
+eggShop.innerHTML='<div class="panel-header"><h2>EGG SHOP</h2><button id="close-egg-shop" type="button" aria-label="Close egg shop">X</button></div><div id="egg-auto-bar"><button id="auto-egg-toggle" type="button" aria-pressed="false">AUTO EGG: OFF</button><select id="auto-egg-type" aria-label="Auto egg type"><option value="cheapest">CHEAPEST</option><option value="silver">SILVER</option><option value="gold">GOLD</option><option value="offer">LIMITED OFFER</option></select><span id="auto-egg-status"></span></div><div id="egg-shop-list"></div><p class="collection-note">Silver and Gold Eggs are always for sale. The Rainbow Egg only shows up as a limited offer. BUY x3 opens three eggs at once.</p>';
 document.body.append(eggShop);
 const eggShopBtn=document.createElement("button");eggShopBtn.id="egg-shop-btn";eggShopBtn.type="button";eggShopBtn.textContent="EGG SHOP";document.body.append(eggShopBtn);
 function renderEggShop(){
@@ -2433,6 +2457,14 @@ function paintAutoEgg(){
   b.setAttribute("aria-pressed",String(autoEgg));
   b.textContent="AUTO EGG: "+(autoEgg?"ON":"OFF");
   const s=$("auto-egg-type");if(s)s.value=autoEggType;
+  const st=$("auto-egg-status");
+  if(st){
+    if(!autoEgg)st.textContent="OFF";
+    else{
+      const t=autoEggTypeNow();
+      st.textContent=t?`ON · ${t.toUpperCase()} · ${fmtBig(eggPrice(t),true)} MAX`:"ON · "+autoEggType.toUpperCase()+" · waiting";
+    }
+  }
 }
 function autoEggTypeNow(){
   if(autoEggType==="offer")return state.eggOfferUntil>Date.now()?eggType:null;
@@ -2442,20 +2474,24 @@ function autoEggTypeNow(){
   return keys[0]||null;
 }
 function autoHatchTick(){
-  if(!autoEgg||hatching||eggPanel.open||collectionPanel.open||panel.open)return;
-  const type=autoEggTypeNow();if(!type)return;
-  const cost=eggPrice(type);
-  if(state.balance<cost)return;
-  const item=rollCollectible(type);if(!item)return;
-  state.balance-=cost;const invItem=addInventoryItem(item.id);if(invItem)assignFirstEdition(invItem);
-  if(autoEggType==="offer"||!EGGS[type].shop){state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay()}
-  saveGame();updateUI();
-  notify("AUTO EGG",`MAX ${item.id} · ${getMaxMeta(item.id).rarity}`);
+  try{
+    if(!autoEgg)return;
+    if(hatching||eggPanel.open)return;
+    const type=autoEggTypeNow();if(!type)return;
+    const cost=eggPrice(type);
+    if(state.balance<cost)return;
+    const item=rollCollectible(type);if(!item)return;
+    state.balance-=cost;const invItem=addInventoryItem(item.id);if(invItem)assignFirstEdition(invItem);
+    if(autoEggType==="offer"||!EGGS[type].shop){state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay()}
+    saveGame();updateUI();
+    const st=$("auto-egg-status");if(st)st.textContent="LAST: MAX "+item.id+" · "+type.toUpperCase();
+    notify("AUTO EGG",`MAX ${item.id} · ${getMaxMeta(item.id).rarity}`);
+  }catch(e){console.warn("auto egg failed",e)}
 }
-$("auto-egg-toggle").addEventListener("click",()=>{autoEgg=!autoEgg;write(AUTO_EGG_KEY,autoEgg?"on":"off");paintAutoEgg()});
-$("auto-egg-type").addEventListener("change",e=>{autoEggType=e.target.value;write(AUTO_EGG_TYPE_KEY,autoEggType)});
+$("auto-egg-toggle").addEventListener("click",()=>{autoEgg=!autoEgg;write(AUTO_EGG_KEY,autoEgg?"on":"off");paintAutoEgg();setTimeout(autoHatchTick,150)});
+$("auto-egg-type").addEventListener("change",e=>{autoEggType=e.target.value;write(AUTO_EGG_TYPE_KEY,autoEggType);paintAutoEgg();setTimeout(autoHatchTick,150)});
 paintAutoEgg();
-setInterval(autoHatchTick,5000);
+setInterval(autoHatchTick,2000);
 console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 
 // ===== ONLINE LEADERBOARD (Supabase) =====
@@ -2838,7 +2874,8 @@ const SCHED={
   meteor:{w:5,  min:50,max:85, txt:"#ff9a4d"},
   aurora:{w:6,  min:60,max:100,txt:"#128a5c"},
   goldshower:{w:2.5,min:50,max:80,txt:"#b8860b"},
-  rainbowshower:{w:.7,min:45,max:70,txt:"#c23fb0"}
+  rainbowshower:{w:.7,min:45,max:70,txt:"#c23fb0"},
+  heavenly:{w:.03,min:45,max:60,txt:"#b58a00"}
 };
 const WX={manual:false,sid:0,type:null,phase:"clear",level:0,target:0,until:0,nextAt:performance.now()+rand(12000,28000),pending:null,wind:0,gust:.4,last:null,ls:0,dirty:false,cardOn:false};
 
@@ -3354,6 +3391,8 @@ function buildFx(k,layer,weather){
   }else if(k==="rainbowshower"){
     layer.append(el("wx-rb-glow"));
     for(let i=0;i<(weather?18:0);i++)layer.append(el("wx-rbdrop",{left:rand(3,96)+"%","--sz":rand(4,8)+"px","--h":Math.floor(rand(0,360)),"--dur":rand(1.2,2.4)+"s","--dl":rand(0,2.4)+"s"}));
+  }else if(k==="heavenly"){
+    layer.append(el("wx-holy"));
   }
 }
 function buildTier(tier,layer){
@@ -3496,13 +3535,36 @@ function pickWeather(){
   for(const k of keys){r-=SCHED[k].w;if(r<0)return k}
   return keys[0];
 }
+let heavenlyAudio=null,heavenlyTimer=null;
 function startWeather(type,sec){
   const s=SCHED[type],d=WEATHER_DEFS[type];if(!s)return;
   WX.type=type;WX.phase="on";WX.target=1;WX.last=type;WX.until=performance.now()+(sec||rand(s.min,s.max))*1000;WX.ls=performance.now();WX.dirty=true;
   notify(`${d.label} WEATHER`,d.tier?`${TIER_DEFS[d.tier].label} MUTATION · x${d.mult} ALL MUTATIONS`:`${d.label} MUTATION · x${d.mult}`);
   ensureLoop();
+  if(type==="heavenly")startHeavenly();else stopHeavenly();
 }
-function endWeather(){WX.phase="out";WX.target=0}
+function endWeather(){WX.phase="out";WX.target=0;stopHeavenly()}
+/* ---------- SECRET HEAVENLY: choir + full white light ---------- */
+function heavenlyOverlay(){
+  let f=document.getElementById("heavenly-white");
+  if(!f){f=document.createElement("div");f.id="heavenly-white";f.setAttribute("aria-hidden","true");document.body.append(f)}
+  return f;
+}
+function startHeavenly(){
+  const f=heavenlyOverlay();
+  f.style.display="block";f.classList.remove("fade");
+  clearTimeout(heavenlyTimer);
+  heavenlyTimer=setTimeout(()=>{
+    f.classList.add("fade");
+    setTimeout(()=>{f.style.display="none";f.classList.remove("fade")},1700);
+  },10000);
+  try{
+    if(!heavenlyAudio){heavenlyAudio=new Audio("choir.mp3");heavenlyAudio.loop=true;heavenlyAudio.preload="auto"}
+    heavenlyAudio.volume=Math.max(.2,Math.min(1,typeof musicVolume==="number"?musicVolume:.7));
+    if(typeof soundEnabled==="undefined"||soundEnabled){heavenlyAudio.currentTime=0;const p=heavenlyAudio.play();if(p&&p.catch)p.catch(()=>{})}
+  }catch{}
+}
+function stopHeavenly(){try{if(heavenlyAudio)heavenlyAudio.pause()}catch{}}
 function updateHud(now){
   // No countdowns, no chances, no "next weather" timer: only the current weather name.
   let txt,col="#555";
@@ -3536,7 +3598,7 @@ window.setWeather=function(type,sec){
 /* ---------- GLOBAL WEATHER TIMELINE: real clock, GMT+3, identical for every player, survives F5 ---------- */
 const TZ_OFF=3*3600e3,SLOT=300e3; // Türkiye has no DST: GMT+3 all year. One 5-minute slot = at most one weather.
 const RARE=new Set(["aurora","meteor","goldshower","rainbowshower"]);
-const TIER_TXT={windy:"COMMON",rainy:"COMMON",fog:"COMMON",snowy:"COMMON",sunny:"COMMON",frozen:"UNCOMMON",stormy:"UNCOMMON",heatwave:"UNCOMMON",meteor:"RARE",aurora:"RARE",goldshower:"VERY RARE",rainbowshower:"RAREST"};
+const TIER_TXT={windy:"COMMON",rainy:"COMMON",fog:"COMMON",snowy:"COMMON",sunny:"COMMON",frozen:"UNCOMMON",stormy:"UNCOMMON",heatwave:"UNCOMMON",meteor:"RARE",aurora:"RARE",goldshower:"VERY RARE",rainbowshower:"RAREST",heavenly:"SECRET"};
 const slotCache=new Map();
 function istParts(ms){const d=new Date(ms+TZ_OFF);return{h:d.getUTCHours(),m:d.getUTCMinutes(),dow:d.getUTCDay(),day:Math.floor((ms+TZ_OFF)/864e5)}}
 function slotInfo(i){const p=istParts(i*SLOT),mod=p.h*60+p.m,wk=p.dow>=1&&p.dow<=5;return{win:wk&&mod>=760&&mod<810,morn:mod>=360&&mod<720}} // RARE HOUR Mon-Fri 12:40-13:30 · MORNING 06:00-12:00
@@ -3555,7 +3617,7 @@ function slotWx(i){
   return out;
 }
 window.wxNow=ms=>{const e=slotWx(Math.floor(ms/SLOT));return e&&ms>=e.start&&ms<e.end?e:null};
-function wxUpcoming(ms,hours){const out=[],i0=Math.floor(ms/SLOT),n=Math.ceil(hours*3600e3/SLOT);for(let i=i0;i<=i0+n;i++){const e=slotWx(i);if(e&&e.end>ms)out.push(e)}return out}
+function wxUpcoming(ms,hours){const out=[],i0=Math.floor(ms/SLOT),n=Math.ceil(hours*3600e3/SLOT);for(let i=i0;i<=i0+n;i++){const e=slotWx(i);if(e&&e.end>ms&&e.type!=="heavenly")out.push(e)}return out}
 
 /* ---------- FORECAST (unlocked with the WEATHER FORECAST perk, 10 RP) ---------- */
 const fcStyle=document.createElement("style");
@@ -3626,8 +3688,8 @@ console.log("WEATHER SYSTEM READY (real-clock GMT+3 timeline) — windy / rainy 
 (function(){
 "use strict";
 const ADMIN_USERNAME="zazaboy";
-const MUT_KEYS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave"];
-const MUT_LABELS={windy:"WINDY",fog:"FOGGY",rainy:"RAINY",frozen:"FROZEN",stormy:"STORMY",meteor:"METEOR",aurora:"AURORA",snowy:"SNOWY",sunny:"SUNNY",heatwave:"HEATWAVE"};
+const MUT_KEYS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","heavenly"];
+const MUT_LABELS={windy:"WINDY",fog:"FOGGY",rainy:"RAINY",frozen:"FROZEN",stormy:"STORMY",meteor:"METEOR",aurora:"AURORA",snowy:"SNOWY",sunny:"SUNNY",heatwave:"HEATWAVE",heavenly:"HEAVENLY"};
 const WX_TYPES=MUT_KEYS.concat(["goldshower","rainbowshower"]);
 // Only the signed-in "zazaboy" account (or profiles.is_admin) may ever see the button.
 let serverAdmin=false,wxSig="";
