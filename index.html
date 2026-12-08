@@ -623,6 +623,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     <label id="sfx-volume-control" for="sfx-volume"><span>SFX</span><input id="sfx-volume" type="range" min="0" max="100" step="1" value="70" aria-label="Sound effects volume"><span id="sfx-volume-value">70%</span></label>
     <button id="auto-equip-toggle" class="settings-toggle" type="button" aria-pressed="false">AUTO EQUIP NEW MAX: OFF</button>
     <button id="weather-fx-toggle" class="settings-toggle" type="button" aria-pressed="true">WEATHER EFFECTS: ON</button>
+    <button id="abbrev-toggle" class="settings-toggle" type="button" aria-pressed="true">SHORT NUMBERS (K/M/B/T/Qa): ON</button>
   </div>
   <p class="collection-note">Music and sound effects have separate volumes. SOUND: ON/OFF (M) mutes everything.</p>
 </dialog>
@@ -787,12 +788,34 @@ function equippedMultiplier(){const it=equippedItem();return it?itemMultiplier(i
 const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpeg"};
 function maxSrc(id){return MAX_FILES[id]||`max${id}.png`}
 const EGG_MAXES=EGGS.rainbow.pool;
-const LIMIT = Number.MAX_SAFE_INTEGER;
+const LIMIT = Number.MAX_VALUE; // practically no cap (was MAX_SAFE_INTEGER ~9Qa)
+const isInt = n => typeof n === "number" && Number.isFinite(n) && Number.isInteger(n);
+// ===== NUMBER SHORTENING (K / M / B / T / Qa ...) — toggle in SETTINGS, default ON =====
+const ABBREV_KEY="maxNumberAbbrev";
+let abbrevOn=true;try{abbrevOn=localStorage.getItem(ABBREV_KEY)!=="off"}catch{}
+const NUM_SUFFIX=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
+function fmtBig(n,commas){
+  n=Number(n);if(!Number.isFinite(n))return "0";
+  n=Math.floor(n);
+  if(!abbrevOn||Math.abs(n)<1000){
+    if(n<1e21)return commas?n.toLocaleString("en-US"):String(n);
+    return n.toLocaleString("en-US",{useGrouping:!!commas,maximumFractionDigits:0});
+  }
+  const neg=n<0;if(neg)n=-n;
+  let t=Math.floor(Math.log10(n)/3);
+  if(t>=NUM_SUFFIX.length)return (neg?"-":"")+n.toExponential(2).replace("e+","e");
+  let v=n/Math.pow(10,t*3);
+  if(v>=1000){v/=1000;t++}else if(v<1){v*=1000;t--}
+  if(t>=NUM_SUFFIX.length)return (neg?"-":"")+n.toExponential(2).replace("e+","e");
+  v=Math.floor(v*100)/100;
+  return (neg?"-":"")+String(v)+NUM_SUFFIX[t];
+}
+window.fmtBig=fmtBig;
 // REBIRTH INTEGRATION: keep all auto-clicker code, levels and historical progress.
 // Future rebirth unlock can replace this gate. On unlock, reset autoTimestamp to
 // Date.now(), autoRemainder to 0, saveGame(), checkShopUnlocks(), updateUI(), startAuto().
 function isAutoEnabled(){return false}
-const safe = (n, fallback = 0) => Number.isSafeInteger(n) && n >= 0 ? n : fallback;
+const safe = (n, fallback = 0) => isInt(n) && n >= 0 ? n : fallback;
 const asInt = (n,fallback=0) => (typeof n === "number" || (typeof n === "string" && /^\d+$/.test(n))) ? safe(Number(n),fallback) : fallback;
 const plus = (a,b) => Math.min(LIMIT,a+b);
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
@@ -1212,7 +1235,7 @@ function visibleAchievements(){return ACHIEVEMENTS.filter(a=>isAutoEnabled()||!a
 function earned(){const claims=new Set(state.achievementClaims);return new Set(visibleAchievements().filter(a=>claims.has(a[0])).map(a=>a[0]))}
 let unlocked=earned();
 function updateAchievementButton(){achButton.textContent=`ACHIEVEMENTS (${unlocked.size})`;achButton.title=achButton.textContent}
-function updateStatistics(){$("stat-auto").parentElement.hidden=!isAutoEnabled();$("stat-level").parentElement.hidden=!isAutoEnabled();for(const k of ["total","manual","auto"])$("stat-"+k).textContent=state[k];$("stat-combo").textContent=`x${state.bestCombo}`;$("stat-level").textContent=state.autoLevel?`V${state.autoLevel}`:"NONE";$("stat-power").textContent=`${Math.floor(getClickPower()*equippedMultiplier())} MAX/click`}
+function updateStatistics(){$("stat-auto").parentElement.hidden=!isAutoEnabled();$("stat-level").parentElement.hidden=!isAutoEnabled();for(const k of ["total","manual","auto"])$("stat-"+k).textContent=fmtBig(state[k],true);$("stat-combo").textContent=`x${state.bestCombo}`;$("stat-level").textContent=state.autoLevel?`V${state.autoLevel}`:"NONE";$("stat-power").textContent=`${Math.floor(getClickPower()*equippedMultiplier())} MAX/click`}
 function renderAchievements(){
   const list=$("achievement-list");list.replaceChildren();
   for(const [id,name,desc,,reward] of visibleAchievements()){const yes=unlocked.has(id),item=document.createElement("div"),head=document.createElement("div"),n=document.createElement("span"),status=document.createElement("span"),d=document.createElement("div");item.className="achievement"+(yes?"":" locked");head.className="achievement-heading";n.textContent=name;status.className="achievement-status";status.textContent=yes?"[ UNLOCKED ]":"[ LOCKED ]";d.className="achievement-description";d.textContent=desc;const r=document.createElement("div");r.className="achievement-reward";r.textContent=yes?`REWARD: +${reward} MAX · RECEIVED`:`REWARD: +${reward} MAX`;head.append(n,status);item.append(head,d,r);list.append(item)}
@@ -1227,15 +1250,15 @@ function checkAchievements(quiet=false){
     claimed.add(id);state.achievementClaims.push(id);changed=true;count++;
     const gain=Math.min(reward,LIMIT-state.balance);
     state.balance+=gain;state.total=plus(state.total,gain);totalReward=plus(totalReward,gain);
-    if(!quiet)notify("ACHIEVEMENT UNLOCKED",`${name} · +${gain} MAX`);
+    if(!quiet)notify("ACHIEVEMENT UNLOCKED",`${name} · +${fmtBig(gain)} MAX`);
   }}while(count!==previousCount);
-  if(changed){unlocked=earned();checkShopUnlocks();saveGame();updateUI();if(panel.open)renderAchievements();if(quiet)notify("ACHIEVEMENT REWARDS",`${count} UNLOCKED · +${totalReward} MAX`)}
+  if(changed){unlocked=earned();checkShopUnlocks();saveGame();updateUI();if(panel.open)renderAchievements();if(quiet)notify("ACHIEVEMENT REWARDS",`${count} UNLOCKED · +${fmtBig(totalReward)} MAX`)}
 }
 function openAchievements(){renderAchievements();if(!panel.open)panel.showModal()}
 // Unlimited upgrade sequence, not an array of hardcoded versions.
 // Vn costs n*10 MAX and replaces the previous speed with n MAX/sec.
 function price(level){return level*10}
-function canRepresentPrice(level){return Number.isSafeInteger(price(level)) && price(level)<LIMIT}
+function canRepresentPrice(level){return isInt(price(level)) && price(level)<LIMIT}
 function getClickPower(){return plus(state.clickLevel,1)}
 // Calculate the cost of consecutive upgrades without looping through every level.
 function parseAmount(value){
@@ -1243,7 +1266,7 @@ function parseAmount(value){
   if(text==="")return 1;
   if(text==="MAX")return "MAX";
   if(!/^\d+$/.test(text))return null;
-  const n=Number(text);return Number.isSafeInteger(n)&&n>0?n:null;
+  const n=Number(text);return isInt(n)&&n>0?n:null;
 }
 function purchasePlan(level,balance,amount=1){
   const empty={count:0,cost:0};
@@ -1251,7 +1274,7 @@ function purchasePlan(level,balance,amount=1){
   const cost=n=>5n*BigInt(n)*(2n*BigInt(level)+BigInt(n)+1n);
   const maxLevel=Math.floor((LIMIT-1)/10)-level;
   if(amount!=="MAX"){
-    if(!Number.isSafeInteger(amount)||amount<1||amount>maxLevel)return empty;
+    if(!isInt(amount)||amount<1||amount>maxLevel)return empty;
     const total=cost(amount);return {count:total<=BigInt(balance)?amount:0,cost:total<=BigInt(LIMIT)?Number(total):null};
   }
   let lo=0,hi=Math.min(Math.floor(balance/10),maxLevel);
@@ -1348,7 +1371,7 @@ autoBuyToggle.addEventListener("click",()=>{
   notify("AUTO BUY",state.autoBuy?"AUTOMATIC PURCHASES ENABLED":"AUTOMATIC PURCHASES DISABLED");
 });
 startAutoBuy();
-function updateUI(){updateAutoBuyButton();paintHit();renderEggOffer();updateCollectionButton();counter.textContent=`MAX: ${state.balance}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
+function updateUI(){updateAutoBuyButton();paintHit();renderEggOffer();updateCollectionButton();counter.textContent=`MAX: ${fmtBig(state.balance)}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
   $("power-income").textContent=`+${Math.floor(getClickPower()*equippedMultiplier())} MAX/click`;
   updateShop();updatePowerShop();updateAchievementButton();if(panel.open)updateStatistics()}
 function addMax(amount,automatic=false){if(automatic&&!isAutoEnabled())return;const gain=Math.min(amount,LIMIT-state.balance);if(gain<=0)return;state.balance+=gain;state.total=plus(state.total,gain);if(automatic)state.auto=plus(state.auto,gain);else {state.manual=plus(state.manual,1);maybeRollEgg()}checkShopUnlocks();saveGame();updateUI();checkAchievements();}
@@ -1473,6 +1496,9 @@ soundButton.addEventListener("click",toggleSound);musicVolumeSlider.addEventList
 $("settings-button").addEventListener("click",()=>{if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open)return;if(!settingsPanel.open)settingsPanel.showModal()});
 $("close-settings").addEventListener("click",()=>settingsPanel.close());
 function updateAutoEquipButton(){const b=$("auto-equip-toggle");b.setAttribute("aria-pressed",String(autoEquipNew));b.textContent=`AUTO EQUIP NEW MAX: ${autoEquipNew?"ON":"OFF"}`;b.title=autoEquipNew?"New MAX drops are equipped automatically":"New MAX drops go to the inventory only"}
+function updateAbbrevButton(){const b=$("abbrev-toggle");if(!b)return;b.setAttribute("aria-pressed",String(abbrevOn));b.textContent=`SHORT NUMBERS (K/M/B/T/Qa): ${abbrevOn?"ON":"OFF"}`}
+$("abbrev-toggle").addEventListener("click",()=>{abbrevOn=!abbrevOn;try{localStorage.setItem(ABBREV_KEY,abbrevOn?"on":"off")}catch{}updateAbbrevButton();updateUI();updateStatistics();if(typeof renderEggShop==="function"){try{$("egg-shop-list").dataset.sig="";renderEggShop()}catch{}}});
+updateAbbrevButton();
 $("auto-equip-toggle").addEventListener("click",()=>{autoEquipNew=!autoEquipNew;write(AUTO_EQUIP_KEY,autoEquipNew?"on":"off");updateAutoEquipButton()});
 updateAutoEquipButton();
 settingsPanel.addEventListener("click",e=>{if(e.target!==settingsPanel)return;const r=settingsPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)settingsPanel.close()});
@@ -1511,7 +1537,7 @@ function renderEggOffer(){
   if(!visible)return;
   const E=EGGS[eggType]||EGGS.rainbow,cost=eggPrice(eggType),ad=$("egg-ad");
   if(ad.dataset.egg!==eggType){ad.dataset.egg=eggType;ad.hidden=false;$("egg-ad-fallback").hidden=true;$("egg-ad-fallback").innerHTML=E.fallback;ad.alt=E.label;ad.src=E.ad;eggBuy.setAttribute("aria-label","Buy "+E.label)}
-  eggBuy.disabled=state.balance<cost;$("egg-price").textContent=`${cost.toLocaleString("en-US")} MAX`;
+  eggBuy.disabled=state.balance<cost;$("egg-price").textContent=`${fmtBig(cost,true)} MAX`;
   $("egg-expiry").textContent=eggBuy.disabled?`NEED MAX · ${Math.ceil(remaining/1000)}s`:`LIMITED OFFER · ${Math.ceil(remaining/1000)}s`;
   $("egg-time-fill").style.width=`${100*remaining/EGG_LIFETIME}%`;
 }
@@ -1524,7 +1550,7 @@ function openInventoryMenu(uid,x,y){
   const item=state.inventory.find(entry=>entry.uid===uid);if(!item)return;
   contextItemUid=uid;const meta=getMaxMeta(item.id);
   $("inventory-context-title").textContent=`MAX ${item.id} · ${meta.rarity}${mutLabels(item).length?" · "+mutLabels(item).join("+"):""}`;
-  $("inventory-context-sell").textContent=`SELL ONE · +${itemSellValue(item).toLocaleString("en-US")} MAX`;
+  $("inventory-context-sell").textContent=`SELL ONE · +${fmtBig(itemSellValue(item),true)} MAX`;
   inventoryContextMenu.hidden=false;
   const rect=inventoryContextMenu.getBoundingClientRect();
   inventoryContextMenu.style.left=`${Math.max(8,Math.min(x,window.innerWidth-rect.width-8))}px`;
@@ -1563,7 +1589,7 @@ function removeInventoryItem(uid,mode){
   saveGame();
   updateUI();
   if(collectionPanel.open)renderCollection();
-  if(mode==="sell")notify("ONE MAX SOLD",`MAX ${item.id} · +${sale.toLocaleString("en-US")} MAX`);
+  if(mode==="sell")notify("ONE MAX SOLD",`MAX ${item.id} · +${fmtBig(sale,true)} MAX`);
   else notify("ONE MAX DELETED",`MAX ${item.id} REMOVED`);
   if(mode==="sell")checkAchievements();
   return true;
@@ -1773,7 +1799,7 @@ const saveBU=()=>write(BU_KEY,JSON.stringify(bu));
 maxButton.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"&&e.button!==0)return;
   if(state.lastReward==null||panel.open||collectionPanel.open||eggPanel.open)return;
-  const f=document.createElement("div");f.className="float-gain";f.textContent=`+${state.lastReward}`;
+  const f=document.createElement("div");f.className="float-gain";f.textContent=`+${fmtBig(state.lastReward)}`;
   f.style.left=(e.clientX-18+Math.random()*24-12)+"px";f.style.top=(e.clientY-30)+"px";
   document.body.append(f);setTimeout(()=>f.remove(),820);
 });
@@ -1830,7 +1856,7 @@ function popFx(el,gain){
     const a=i/12*Math.PI*2+Math.random()*.4,d=60+Math.random()*60;
     b.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+25}px) scale(.2) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:520+Math.random()*200,easing:"cubic-bezier(.1,.8,.3,1)"}).onfinish=()=>b.remove();
   }
-  if(gain>0){const f=document.createElement("div");f.className="float-gain";f.textContent=`+${gain}`;f.style.left=(cx-20)+"px";f.style.top=(cy-30)+"px";document.body.append(f);setTimeout(()=>f.remove(),820)}
+  if(gain>0){const f=document.createElement("div");f.className="float-gain";f.textContent=`+${fmtBig(gain)}`;f.style.left=(cx-20)+"px";f.style.top=(cy-30)+"px";document.body.append(f);setTimeout(()=>f.remove(),820)}
 }
 // ===== BIG UPDATE 4: REBIRTH =====
 // Reset MAX + Click Power. Keep inventory, achievements, stats. Gain a permanent +50% per rebirth and a starting bonus.
@@ -1838,7 +1864,7 @@ const REBIRTH_MAX=25;
 if(!Number.isFinite(bu.rebirths))bu.rebirths=0;
 function rebirthMult(){try{return 1+0.5*(bu.rebirths||0)}catch{return 1}}
 function rebirthCost(){return 50000*Math.pow(2,bu.rebirths)}
-const fmt=n=>Number(n).toLocaleString("en-US");
+const fmt=n=>fmtBig(n,true);
 const rbBtn=document.createElement("button");rbBtn.id="rebirth-btn";rbBtn.type="button";document.body.append(rbBtn);
 const rbFlash=document.createElement("div");rbFlash.id="rebirth-flash";document.body.append(rbFlash);
 function updateRebirth(){
@@ -1942,7 +1968,7 @@ function renderEggShop(){
     const drops=document.createElement("small");drops.textContent="CAN DROP: "+eggPool(k).map(x=>"MAX "+x.id).join(", ");
     info.append(name,drops);
     const btn=document.createElement("button");btn.type="button";btn.className="egg-row-buy";
-    btn.textContent=`BUY · ${cost.toLocaleString("en-US")} MAX`;btn.disabled=state.balance<cost;
+    btn.textContent=`BUY · ${fmtBig(cost,true)} MAX`;btn.disabled=state.balance<cost;
     btn.addEventListener("click",()=>{eggShop.close();buyEgg(k)});
     row.append(img,info,btn);list.append(row);
   }
@@ -2125,7 +2151,7 @@ function createLeaderboardUI() {
   document.getElementById('ol-signin').addEventListener('click',()=>runAuth('signin'));
   updateOnlineAccountUI();
 }
-function leaderboardNumber(v){const n=Number(v||0);return Number.isFinite(n)?Math.floor(n).toLocaleString('en-US'):'0'}
+function leaderboardNumber(v){const n=Number(v||0);return Number.isFinite(n)?fmtBig(Math.floor(n),true):'0'}
 async function loadOnlineLeaderboard(){
   const body=document.getElementById('ol-rows');
   const mine=document.getElementById('ol-my-score');
@@ -2179,7 +2205,7 @@ async function syncOnlineScore(){
       method:'POST',
       headers:{Prefer:'return=minimal'},
       body:JSON.stringify({
-        p_total_max:Math.floor(total),
+        p_total_max:total<=Number.MAX_SAFE_INTEGER?Math.floor(total):BigInt(Math.floor(total)).toString(),
         p_rebirths:Math.floor(rebirths),
         p_collection_count:Math.floor(collection)
       })
