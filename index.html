@@ -678,18 +678,23 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .trade-form select,.trade-form textarea{font:inherit;font-size:12px;padding:7px;border:2px solid #111;background:#fff;color:#111;width:100%}
 .trade-form textarea{min-height:80px;resize:vertical}
 .trade-mutgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px;border:2px solid #111;padding:8px}
-.trade-mutgrid label{flex-direction:row;align-items:center;gap:6px;font-size:11px;display:flex}
+.trade-mutgrid label{flex-direction:row;align-items:center;gap:6px;font-size:11px;display:flex;cursor:pointer;background:var(--c,#fff);border:2px solid #111;padding:5px 6px}
+.trade-mutgrid label:has(input:checked){box-shadow:inset 0 0 0 3px #111,3px 3px 0 #111;font-weight:bold}
 .trade-pick-label{font-size:11px;margin:2px 0 4px}
 .trade-pick-note{font-size:10px;color:#555;margin:4px 0 2px;line-height:1.4;overflow-wrap:anywhere}
 .trade-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;border:2px solid #111;padding:6px;max-height:230px;overflow:auto;background:#fff}
 .trade-pick-grid.mini{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));border:0;padding:0;max-height:none;flex:1 1 100%}
 .trade-tile{position:relative;aspect-ratio:1;border:2px solid #111;background:#fff;padding:0;overflow:hidden;cursor:pointer;min-width:0}
-.trade-tile img{width:100%;height:100%;object-fit:contain;display:block;background:#fff;pointer-events:none}
+.trade-tile img{width:100%;height:100%;object-fit:cover;display:block;background:#fff;pointer-events:none}
 .trade-tile:hover{box-shadow:3px 3px 0 #111}
 .trade-tile.sel{outline:3px solid #111;outline-offset:-1px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #111}
 .trade-tile.any{display:grid;place-items:center;font:inherit;font-size:11px;background:#111;color:#fff;letter-spacing:1px}
 .trade-tile.any.sel{outline-color:#d21f3c;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #d21f3c}
-.trade-tile-badge{position:absolute;left:0;right:0;bottom:0;background:#111;color:#fff;font-size:8px;line-height:1.2;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trade-tile-badge{position:absolute;right:0;top:0;background:#111;color:#fff;font-size:8px;line-height:1.2;padding:2px 3px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.trade-chips{display:inline-flex;flex-wrap:wrap;gap:2px;margin-top:4px;pointer-events:none}
+.trade-chip{font-size:8px;line-height:1.1;padding:2px 3px;border:1px solid #111;background:var(--c,#fff);color:#111;font-weight:bold;white-space:nowrap}
+.trade-tile .trade-chips{position:absolute;left:2px;right:2px;bottom:2px;margin:0;max-height:62%;overflow:hidden;z-index:3;align-content:flex-end}
+.trade-tile .trade-chip{font-size:7px;padding:1px 2px;border-width:1px}
 .trade-pick-none{font-size:11px;color:#8a0b1d;flex:1 1 100%}
 #trade-create{font:inherit;font-size:13px;padding:11px;border:3px solid #111;background:#111;color:#fff;cursor:pointer}
 #trade-create:hover{background:#fff;color:#111}
@@ -3670,11 +3675,36 @@ dlg.innerHTML=`
 document.body.append(dlg);
 
 let tab="offers",busy=false,trOwnUid=null,trWantId=null;
+const imgOK={};
+function ensureImages(ids){
+  return Promise.all(ids.map(id=>new Promise(resolve=>{
+    if(imgOK[id]!==undefined){resolve();return}
+    const im=new Image();
+    im.onload=()=>{imgOK[id]=im.naturalWidth>0;resolve()};
+    im.onerror=()=>{imgOK[id]=false;resolve()};
+    im.src=maxSrc(id);
+  })));
+}
 
 function itemSnapshot(it){return {uid:it.uid,id:it.id,mutations:itemMutations(it).slice(),tier:itemTier(it)||null}}
 function pseudoItem(o){return {id:Number(o.id)||1,m:Array.isArray(o.mutations)?o.mutations:[],t:o.tier||undefined}}
 function snapLabel(o){const it=pseudoItem(o),muts=mutLabels(it);return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · x${itemMultiplier(it)}`+(muts.length?" · "+muts.join(", "):"")}
 function itemLine(it){return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · ${mutLabels(it).join(", ")||"NO MUTATION"}`}
+function makeChips(mutations,tier){
+  const list=(Array.isArray(mutations)?mutations:[]).filter(k=>WEATHER_DEFS[k]);
+  if(!list.length&&!tier)return null;
+  const box=document.createElement("span");box.className="trade-chips";
+  if(tier&&TIER_DEFS[tier]){
+    const c=document.createElement("span");c.className="trade-chip";
+    c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);box.append(c);
+  }
+  for(const k of list.slice(0,4)){
+    const c=document.createElement("span");c.className="trade-chip";
+    c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);box.append(c);
+  }
+  if(list.length>4){const c=document.createElement("span");c.className="trade-chip";c.textContent="+"+(list.length-4);box.append(c)}
+  return box;
+}
 function msg(t,err){const el=gid("trade-msg");if(el){el.textContent=t||"";el.style.color=err?"#b00020":"#333"}}
 function renderTabs(){dlg.querySelectorAll("#trade-tabs button[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)))}
 function setTab(t){tab=t;renderTabs();render()}
@@ -3706,8 +3736,10 @@ function buildGrid(items,selectedKey,onSelect,opts){
     tile.title=opts.caption?opts.caption(it):itemLine(it);
     const img=document.createElement("img");
     img.src=maxSrc(Number(it.id)||1);img.alt="MAX "+it.id;img.draggable=false;img.loading="lazy";
-    img.addEventListener("error",()=>{img.style.visibility="hidden"});
+    img.addEventListener("error",()=>{img.style.visibility="hidden";if(opts.hideOnError)tile.remove()});
     tile.append(img);
+    const chips=makeChips(itemMutations(it),itemTier(it));
+    if(chips)tile.append(chips);
     const badge=document.createElement("span");
     badge.className="trade-tile-badge";
     badge.textContent=opts.badge?opts.badge(it):"";
@@ -3732,6 +3764,10 @@ function offerCard(o){
   <div class="trade-want">WANTS: ${esc(o.want_item_id?"MAX "+o.want_item_id:"ANY MAX")}${wantMuts.length?" · "+esc(wantMuts.join(", ").toUpperCase()):""}</div>
   ${o.note?`<div class="trade-note">"${esc(o.note)}"</div>`:""}
   <div class="trade-act"></div>`;
+  const mutChips=makeChips(Array.isArray(it.mutations)?it.mutations:[],it.tier||null);
+  if(mutChips){const line=info.querySelector(".trade-muts");if(line)line.append(mutChips)}
+  const wantChips=makeChips(wantMuts,null);
+  if(wantChips){const line=info.querySelector(".trade-want");if(line)line.append(wantChips)}
   const act=info.querySelector(".trade-act");
   const eligible=eligibleItems(o);
   let pickedUid=eligible.length?eligible[0].uid:null;
@@ -3777,9 +3813,12 @@ async function acceptOffer(o,uid){
   finally{busy=false}
 }
 
-function renderCreate(){
+async function renderCreate(){
   const body=gid("trade-body");
   if(!state.inventory.length){body.innerHTML='<div id="trade-empty">You have no MAX cards yet.</div>';return}
+  body.innerHTML='<div id="trade-empty">Loading cards…</div>';
+  await ensureImages(MAX_IDS);
+  const wantIds=MAX_IDS.filter(id=>imgOK[id]!==false);
   trOwnUid=state.inventory[0].uid;
   trWantId=null;
   body.replaceChildren();
@@ -3792,7 +3831,7 @@ function renderCreate(){
 
   const wantLabel=document.createElement("div");wantLabel.className="trade-pick-label";wantLabel.textContent="YOU WANT — pick a MAX card (or ANY)";
   const wantInfo=document.createElement("div");wantInfo.className="trade-pick-note";wantInfo.textContent="ANY MAX";
-  const wantGrid=buildGrid(MAX_IDS.map(id=>({id})),null,it=>{trWantId=it.id;wantInfo.textContent=`MAX ${it.id} · ${getMaxMeta(it.id).rarity}`},{key:it=>it.id});
+  const wantGrid=buildGrid(wantIds.map(id=>({id})),null,it=>{trWantId=it.id;wantInfo.textContent=`MAX ${it.id} · ${getMaxMeta(it.id).rarity}`},{key:it=>it.id,hideOnError:true});
   const anyTile=document.createElement("button");
   anyTile.type="button";anyTile.className="trade-tile any sel";anyTile.textContent="ANY";
   anyTile.addEventListener("click",()=>{
@@ -3804,7 +3843,13 @@ function renderCreate(){
   form.append(wantLabel,wantGrid,wantInfo);
 
   const mutBox=document.createElement("div");
-  mutBox.innerHTML=`<div class="trade-pick-label">MUTATIONS YOU WANT</div><div class="trade-mutgrid">${MUTS.map(k=>`<label><input type="checkbox" value="${k}"> ${k.toUpperCase()}</label>`).join("")}</div>`;
+  mutBox.innerHTML=`<div class="trade-pick-label">MUTATIONS YOU WANT</div><div class="trade-mutgrid">${MUTS.map(k=>`<label style="--c:${WEATHER_DEFS[k].chip}"><input type="checkbox" value="${k}"> ${WEATHER_DEFS[k].label}</label>`).join("")}</div><div id="tr-mut-info" class="trade-pick-note">No mutation requirement</div>`;
+  const updateMutInfo=()=>{
+    const sel=[...mutBox.querySelectorAll("input:checked")].map(x=>x.value);
+    const info=gid("tr-mut-info");
+    if(info)info.textContent=sel.length?("WANTED: "+sel.map(k=>WEATHER_DEFS[k].label).join(" · ")):"No mutation requirement";
+  };
+  mutBox.querySelectorAll("input").forEach(i=>i.addEventListener("change",updateMutInfo));
   form.append(mutBox);
 
   const noteLabel=document.createElement("label");
@@ -3847,6 +3892,10 @@ function myOfferCard(o){
   <div class="trade-want">WANTS: ${esc(o.want_item_id?"MAX "+o.want_item_id:"ANY MAX")}${wantMuts.length?" · "+esc(wantMuts.join(", ").toUpperCase()):""}</div>
   ${o.note?`<div class="trade-note">"${esc(o.note)}"</div>`:""}
   <div class="trade-act"></div>`;
+  const mutChips=makeChips(Array.isArray(it.mutations)?it.mutations:[],it.tier||null);
+  if(mutChips){const line=info.querySelector(".trade-line");if(line)line.append(mutChips)}
+  const wantChips=makeChips(wantMuts,null);
+  if(wantChips){const line=info.querySelector(".trade-want");if(line)line.append(wantChips)}
   const b=document.createElement("button");b.type="button";b.className="trade-cancel";b.textContent="CANCEL OFFER";
   b.addEventListener("click",()=>cancelOffer(o.id));
   info.querySelector(".trade-act").append(b);
