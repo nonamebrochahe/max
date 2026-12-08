@@ -2039,36 +2039,60 @@ async function sbRestoreSession() {
 }
 function sbCurrentUser() { return sbSession?.user || null; }
 function onlineUsername() { return sbCurrentUser()?.user_metadata?.username || sbCurrentUser()?.email?.split('@')[0] || 'PLAYER'; }
-function onlineMessage(message, error=false) { const el=document.getElementById('ol-message'); if(el){el.textContent=message;el.style.color=error?'#b00020':'#333';} }
+function onlineMessage(message, error=false) { for(const id of ['ol-message','ol-lb-message']){const el=document.getElementById(id); if(el){el.textContent=message;el.style.color=error?'#b00020':'#333';}} }
 function updateOnlineAccountUI() {
-  const status=document.getElementById('ol-account-status'); if(!status)return;
-  status.textContent=sbCurrentUser()?`SIGNED IN: ${onlineUsername()}`:'NOT SIGNED IN';
+  const u=sbCurrentUser();
+  const btn=document.getElementById('ol-account-btn'); if(btn){btn.textContent=u?onlineUsername().toUpperCase():'SIGN IN';btn.title=u?'Account':'Sign in to join the leaderboard'}
+  const status=document.getElementById('ol-account-status');
+  if(status)status.textContent=u?`SIGNED IN: ${onlineUsername()}`:'NOT SIGNED IN';
   const login=document.getElementById('ol-login-form'); const logout=document.getElementById('ol-logout');
-  if(login)login.hidden=!!sbCurrentUser(); if(logout)logout.hidden=!sbCurrentUser();
-  const submit=document.getElementById('ol-submit-score'); if(submit)submit.disabled=!sbCurrentUser();
+  if(login)login.hidden=!!u; if(logout)logout.hidden=!u;
 }
 function createLeaderboardUI() {
   const css=document.createElement('style'); css.textContent=`
   #leaderboard-button{z-index:21}
   #online-leaderboard{width:min(650px,calc(100vw - 24px));max-height:88vh;padding:18px;border:4px solid #111;background:#fff;color:#111;font-family:inherit;overflow:auto}
-  #online-leaderboard::backdrop{background:#0008}
+  #online-leaderboard::backdrop,#ol-auth::backdrop{background:#0008}
+  #ol-auth{width:min(420px,calc(100vw - 24px));padding:18px;border:4px solid #111;background:#fff;color:#111;font-family:inherit}
   #ol-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
-  #ol-tabs button,#ol-login-form button,#ol-refresh,#ol-submit-score,#ol-logout{font:inherit;font-size:11px;padding:8px 10px;border:2px solid #111;background:#fff;color:#111}
-  #ol-tabs button[aria-pressed=true],#ol-login-form button[type=submit],#ol-submit-score{background:#111;color:#fff}
-  #ol-login-form{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0;padding:10px;border:2px solid #111}
-  #ol-login-form input{min-width:0;width:100%;padding:9px;border:2px solid #111;font:inherit;font-size:12px}
-  .ol-auth-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #ol-tabs button,#ol-login-form button,#ol-refresh,#ol-logout{font:inherit;font-size:11px;padding:8px 10px;border:2px solid #111;background:#fff;color:#111}
+  #ol-tabs button:hover,#ol-refresh:hover,#ol-logout:hover{background:#111;color:#fff}
+  #ol-tabs button[aria-pressed=true],#ol-login-form button[type=submit]{background:#111;color:#fff}
+  #ol-login-form{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0;padding:10px;border:2px solid #111}
+  #ol-login-form input{min-width:0;width:100%;padding:9px;border:2px solid #111;font:inherit;font-size:12px;box-sizing:border-box}
+  .ol-auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
   .ol-auth-actions button{font:inherit;font-size:11px;padding:9px 7px;border:2px solid #111;background:#fff;color:#111}
   #ol-signup{background:#111;color:#fff}
-  #ol-login-form button{grid-column:auto}
-  #ol-account-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px}
-  #ol-table{width:100%;border-collapse:collapse;font-size:11px}
-  #ol-table th,#ol-table td{padding:9px 6px;border-bottom:1px solid #ddd;text-align:left;overflow-wrap:anywhere}
-  #ol-table th{border-bottom:2px solid #111}
-  #ol-table tr.ol-me{background:#f0f0f0;font-weight:bold}
-  #ol-message{font-size:11px;min-height:18px;margin:8px 0;overflow-wrap:anywhere}
+  #ol-account-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;margin-top:10px}
+  #ol-message,#ol-lb-message{font-size:11px;min-height:16px;margin:8px 0;overflow-wrap:anywhere}
   #ol-note{font-size:10px;color:#666;line-height:1.4;margin-top:12px}
-  @media(max-width:760px){#ol-login-form{grid-template-columns:1fr}.ol-auth-actions{grid-template-columns:1fr 1fr}#ol-table{font-size:9px}#ol-table th,#ol-table td{padding:7px 3px}}
+  #ol-my-score{display:none;border:2px solid #111;padding:9px;margin:8px 0;font-size:11px;line-height:1.7;background:#f6f6f6}
+  #ol-account-btn{position:fixed;right:26px;bottom:130px;z-index:16;min-width:0;max-width:200px;padding:9px 14px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* ----- ranking rows ----- */
+  #ol-rows{display:flex;flex-direction:column}
+  .ol-head,.ol-row{display:grid;grid-template-columns:48px 1fr auto 70px;align-items:center;gap:8px}
+  .ol-head{font-size:10px;padding:6px 8px;border-bottom:2px solid #111;color:#555}
+  .ol-row{padding:10px 8px;border-bottom:1px solid #ddd;font-size:12px}
+  .ol-row span{min-width:0;overflow-wrap:anywhere}
+  .ol-rank{font-size:13px}
+  .ol-score{text-align:right}
+  .ol-rb{text-align:right;color:#555}
+  .ol-row.ol-me{background:#eef3ff;font-weight:bold}
+  .ol-top{position:relative;overflow:hidden;isolation:isolate;margin:8px 0 0;border:3px solid #111;padding:15px 12px;font-size:15px;color:#111}
+  .ol-top .ol-rank{font-size:26px;line-height:1;text-shadow:1px 1px 0 #fff8}
+  .ol-top .ol-rb{color:#111b}
+  .ol-top1{background:linear-gradient(135deg,#fff7b8,#ffd84d 45%,#ffb000);animation:olGlow1 2.2s ease-in-out infinite;padding:20px 12px;font-size:17px}
+  .ol-top2{background:linear-gradient(135deg,#ffffff,#dfe4ec 45%,#a9b2bf);animation:olGlow2 2.6s ease-in-out infinite}
+  .ol-top3{background:linear-gradient(135deg,#ffe6cc,#e3a56d 45%,#b5703a);animation:olGlow3 3s ease-in-out infinite}
+  .ol-top::before{content:"";position:absolute;inset:3px;border:1px solid #fff9;pointer-events:none;z-index:2}
+  .ol-top::after{content:"";position:absolute;top:-10%;left:-60%;width:38%;height:120%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg);animation:olShine 2.8s ease-in-out infinite;pointer-events:none;z-index:3}
+  .ol-top2::after{animation-delay:.6s}.ol-top3::after{animation-delay:1.2s}
+  @keyframes olShine{0%{left:-60%}55%,100%{left:135%}}
+  @keyframes olGlow1{0%,100%{box-shadow:0 0 6px #ffcf3d88}50%{box-shadow:0 0 22px #ffc02bdd}}
+  @keyframes olGlow2{0%,100%{box-shadow:0 0 5px #c9d1dc88}50%{box-shadow:0 0 18px #c9d1dccc}}
+  @keyframes olGlow3{0%,100%{box-shadow:0 0 5px #d58a4a77}50%{box-shadow:0 0 16px #d58a4acc}}
+  @media(prefers-reduced-motion:reduce){.ol-top,.ol-top::after{animation:none!important}}
+  @media(max-width:760px){.ol-head,.ol-row{grid-template-columns:36px 1fr auto 46px;gap:5px}.ol-row{font-size:10px}.ol-top{font-size:12px}.ol-top1{font-size:13px}.ol-top .ol-rank{font-size:20px}#ol-account-btn{right:14px;font-size:11px;padding:7px 10px;max-width:150px}}
   `; document.head.append(css);
   const button=document.createElement('button');button.id='leaderboard-button';button.className='control-button';button.type='button';button.textContent='LEADERBOARD';
   // Keep the leaderboard inside the existing top navigation so it never covers SOUND: ON/OFF.
@@ -2076,29 +2100,47 @@ function createLeaderboardUI() {
   if(topControls)topControls.prepend(button);else document.body.append(button);
   const dialog=document.createElement('dialog');dialog.id='online-leaderboard';
   dialog.innerHTML=`<div class="panel-header"><h2 style="font-weight:normal;font-size:20px;margin:0">GLOBAL LEADERBOARD</h2><button id="ol-close" type="button" style="font:inherit;border:2px solid #111;background:#fff;padding:5px 10px">X</button></div>
+  <div id="ol-tabs"><button type="button" data-mode="total_max" aria-pressed="true">ALL TIME MAX</button><button type="button" data-mode="weekly_max" aria-pressed="false">WEEKLY</button><button type="button" data-mode="rebirths" aria-pressed="false">REBIRTHS</button><button type="button" data-mode="collection_count" aria-pressed="false">COLLECTION</button><button id="ol-refresh" type="button" style="margin-left:auto">REFRESH</button></div>
+  <div id="ol-my-score"></div>
+  <div id="ol-lb-message" role="status"></div>
+  <div class="ol-head"><span>#</span><span>PLAYER</span><span>SCORE</span><span style="text-align:right">REBIRTH</span></div>
+  <div id="ol-rows"><div class="ol-row"><span></span><span>Loading…</span></div></div>
+  <p id="ol-note">Sign in with the SIGN IN button at the bottom right to appear on the board.</p>`;
+  document.body.append(dialog);
+  // ----- account (sign in) lives in its own small window opened from the bottom-right button -----
+  const authDialog=document.createElement('dialog');authDialog.id='ol-auth';
+  authDialog.innerHTML=`<div class="panel-header"><h2 style="font-weight:normal;font-size:20px;margin:0">ACCOUNT</h2><button id="ol-auth-close" type="button" style="font:inherit;border:2px solid #111;background:#fff;padding:5px 10px">X</button></div>
   <div id="ol-account-row"><span id="ol-account-status">NOT SIGNED IN</span><button id="ol-logout" type="button" hidden>SIGN OUT</button></div>
   <form id="ol-login-form"><input id="ol-username" maxlength="20" placeholder="USERNAME (ONLY FOR NEW ACCOUNT)" autocomplete="nickname"><input id="ol-email" type="email" placeholder="EMAIL" autocomplete="email" required><input id="ol-password" type="password" placeholder="PASSWORD (min 6 chars)" minlength="6" autocomplete="current-password" required><div class="ol-auth-actions"><button id="ol-signup" type="button">CREATE ACCOUNT</button><button id="ol-signin" type="button">SIGN IN</button></div></form>
-  <div id="ol-message" role="status">Create an account or sign in to submit your score.</div>
-  <div id="ol-my-score" style="display:none;border:2px solid #111;padding:9px;margin:8px 0;font-size:11px;line-height:1.7"></div>
-  <div id="ol-tabs"><button type="button" data-mode="total_max" aria-pressed="true">ALL TIME MAX</button><button type="button" data-mode="weekly_max" aria-pressed="false">WEEKLY</button><button type="button" data-mode="rebirths" aria-pressed="false">REBIRTHS</button><button type="button" data-mode="collection_count" aria-pressed="false">COLLECTION</button></div>
-  <div style="display:flex;gap:7px;margin-bottom:10px"><button id="ol-refresh" type="button">REFRESH</button><button id="ol-submit-score" type="button" disabled>SYNC MY SCORE</button></div>
-  <table id="ol-table"><thead><tr><th>#</th><th>PLAYER</th><th>SCORE</th><th>REBIRTH</th></tr></thead><tbody id="ol-rows"><tr><td colspan="4">Loading…</td></tr></tbody></table>
-  <p id="ol-note">Scores are submitted from this game client. This first version is suitable for testing, but client-submitted scores are not cheat-proof. A server-verified scoring service is needed before treating rankings as competitive or prize-based.</p>`;
-  document.body.append(dialog);
+  <div id="ol-message" role="status">Create an account or sign in to submit your score.</div>`;
+  document.body.append(authDialog);
+  const accountBtn=document.createElement('button');accountBtn.id='ol-account-btn';accountBtn.className='control-button';accountBtn.type='button';accountBtn.textContent='SIGN IN';
+  document.body.append(accountBtn);
+  const hud=document.getElementById('max-hud');
+  const placeAccountBtn=()=>{accountBtn.style.bottom=(22+(hud?hud.offsetHeight:90)+10)+'px'};
+  if(hud&&window.ResizeObserver)new ResizeObserver(placeAccountBtn).observe(hud);
+  addEventListener('resize',placeAccountBtn);placeAccountBtn();
+  accountBtn.addEventListener('click',async()=>{
+    if(document.querySelector('dialog[open]'))return;
+    authDialog.showModal();
+    try{await sbRestoreSession()}catch{}
+    updateOnlineAccountUI();
+  });
+  document.getElementById('ol-auth-close').addEventListener('click',()=>authDialog.close());
+  authDialog.addEventListener('click',e=>{if(e.target===authDialog)authDialog.close()});
   button.addEventListener('click',async()=>{
     dialog.showModal();
     try { await sbRestoreSession(); } catch {}
     updateOnlineAccountUI();
     // A player may sign in after already earning progress. Always publish the
     // current local snapshot when opening the board, then render fresh rows.
-    if(sbCurrentUser()) await syncOnlineScore();
-    else await loadOnlineLeaderboard();
+    loadOnlineLeaderboard();
+    if(sbCurrentUser()) syncOnlineScore();
   });
   document.getElementById('ol-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   document.getElementById('ol-tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b)return;leaderboardMode=b.dataset.mode;document.querySelectorAll('#ol-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));loadOnlineLeaderboard()});
   document.getElementById('ol-refresh').addEventListener('click',loadOnlineLeaderboard);
-  document.getElementById('ol-submit-score').addEventListener('click',syncOnlineScore);
   document.getElementById('ol-logout').addEventListener('click',()=>{sbSaveSession(null);onlineMessage('Signed out.')});
   const authEmail=()=>document.getElementById('ol-email').value.trim();
   const authPassword=()=>document.getElementById('ol-password').value;
@@ -2145,6 +2187,7 @@ function createLeaderboardUI() {
     }finally{
       leaderboardBusy=false;
       updateOnlineAccountUI();
+      if(sbCurrentUser())setTimeout(()=>{if(authDialog.open)authDialog.close()},900);
     }
   }
   document.getElementById('ol-signup').addEventListener('click',()=>runAuth('signup'));
@@ -2156,29 +2199,31 @@ async function loadOnlineLeaderboard(){
   const body=document.getElementById('ol-rows');
   const mine=document.getElementById('ol-my-score');
   if(!body)return;
-  body.innerHTML='<tr><td colspan="4">Loading…</td></tr>';
-  if(mine){mine.style.display='none';mine.textContent='';}
+  if(!body.children.length)body.innerHTML='<div class="ol-row"><span></span><span>Loading…</span></div>';
   try{
     const allowed=['total_max','weekly_max','rebirths','collection_count'];
     if(!allowed.includes(leaderboardMode))leaderboardMode='total_max';
     const rows=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count,profiles(username)&order=${leaderboardMode}.desc&limit=50`);
     const user=sbCurrentUser();
     let own=(rows||[]).find(r=>r.user_id===user?.id)||null;
-    // A player outside the top 50 must still see their own saved score.
     if(user&&!own){
       const personal=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count,profiles(username)&user_id=eq.${encodeURIComponent(user.id)}&limit=1`);
       own=personal?.[0]||null;
     }
     body.replaceChildren();
-    if(!rows?.length){body.innerHTML='<tr><td colspan="4">No players yet. Be the first!</td></tr>';}
+    if(!rows?.length){body.innerHTML='<div class="ol-row"><span></span><span>No players yet. Be the first!</span></div>';}
     else{
       rows.forEach((r,i)=>{
-        const tr=document.createElement('tr');
-        if(user?.id===r.user_id)tr.className='ol-me';
-        const username=r.profiles?.username||'PLAYER';
-        tr.innerHTML=`<td>${i+1}</td><td></td><td>${leaderboardNumber(r[leaderboardMode])}</td><td>${leaderboardNumber(r.rebirths)}</td>`;
-        tr.children[1].textContent=username;
-        body.append(tr);
+        const row=document.createElement('div');
+        row.className='ol-row'+(i<3?` ol-top ol-top${i+1}`:'')+(user?.id===r.user_id?' ol-me':'');
+        row.innerHTML='<span class="ol-rank"></span><span class="ol-name"></span><span class="ol-score"></span><span class="ol-rb"></span>';
+        row.children[0].textContent=i+1;
+        row.children[1].textContent=r.profiles?.username||'PLAYER';
+        const raw=Number(r[leaderboardMode]||0);
+        row.children[2].textContent=leaderboardNumber(raw);
+        row.children[2].title=Number.isFinite(raw)?Math.floor(raw).toLocaleString('en-US'):'';
+        row.children[3].textContent=leaderboardNumber(r.rebirths);
+        body.append(row);
       });
     }
     if(mine&&user&&own){
@@ -2186,10 +2231,10 @@ async function loadOnlineLeaderboard(){
       mine.textContent=`YOUR SCORE | ALL-TIME MAX: ${leaderboardNumber(own.total_max)} | REBIRTH: ${leaderboardNumber(own.rebirths)} | WEEKLY: ${leaderboardNumber(own.weekly_max)}`;
     }else if(mine&&user){
       mine.style.display='block';
-      mine.textContent='YOUR ONLINE SCORE HAS NOT BEEN CREATED YET. Press SYNC MY SCORE.';
-    }
+      mine.textContent='YOUR ONLINE SCORE HAS NOT BEEN CREATED YET. It will be sent automatically.';
+    }else if(mine){mine.style.display='none';mine.textContent=''}
   }catch(err){
-    body.innerHTML='<tr><td colspan="4">Could not load leaderboard.</td></tr>';
+    body.innerHTML='<div class="ol-row"><span></span><span>Could not load leaderboard.</span></div>';
     onlineMessage(err.message||'Leaderboard load failed. Check Supabase SQL and API settings.',true);
   }
 }
@@ -2211,7 +2256,7 @@ async function syncOnlineScore(){
       })
     });
     onlineMessage(`SYNC SUCCESS — ${leaderboardNumber(total)} MAX · ${leaderboardNumber(rebirths)} REBIRTH.`);
-    await loadOnlineLeaderboard();
+    if(document.getElementById('online-leaderboard')?.open)await loadOnlineLeaderboard();
   }catch(err){onlineMessage(err.message||'Score sync failed. Run the SQL setup first.',true)}
 }
 // Wrap the existing local save without changing its save format or stored game data.
