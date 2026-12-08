@@ -780,8 +780,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 /* ============================================================
    FIRST EDITION yellow flag (first 3 owners of a card)
    ============================================================ */
-.fe-flag{position:absolute;top:-10px;right:-8px;z-index:7;background:#f5c518;color:#111;border:2px solid #111;font-size:8px;line-height:1;padding:3px 5px;transform:rotate(8deg);box-shadow:2px 2px 0 #111;pointer-events:none;white-space:nowrap;font-weight:bold;letter-spacing:.5px}
-.collection-picture .fe-flag{top:2px;right:2px;font-size:6px;padding:2px 3px;transform:rotate(6deg);box-shadow:1px 1px 0 #111;border-width:1px}
+.fe-flag{position:absolute;top:4px;right:4px;z-index:7;background:#f5c518;color:#111;border:2px solid #111;font-size:8px;line-height:1;padding:3px 5px;pointer-events:none;white-space:nowrap;font-weight:bold;letter-spacing:.5px}
+.collection-picture .fe-flag{top:2px;right:2px;font-size:6px;padding:2px 3px;border-width:1px}
 </style>
 </head>
 <body>
@@ -1094,10 +1094,15 @@ function updateFeFlag(){
   if(!f){f=document.createElement("span");f.id="fe-flag";f.className="fe-flag";f.textContent="FIRST EDITION";visual.append(f)}
 }
 async function assignFirstEdition(inv){
-  if(!inv||!FE_IDS.includes(inv.id)||inv.fe||!sbCurrentUser())return;
+  if(!inv||!FE_IDS.includes(inv.id)||!sbCurrentUser())return;
+  // only ONE copy per player per MAX may carry the first-edition flag
+  if(state.inventory.some(i=>i.id===inv.id&&i.fe))return;
   try{
     const slot=Number(await sbRequest("/rest/v1/rpc/claim_first_edition",{method:"POST",body:JSON.stringify({p_max_id:inv.id})}));
-    if(slot>0){inv.fe=slot;saveGame();updateUI();if(collectionPanel.open)renderCollection();updateFeFlag()}
+    if(slot>0){
+      for(const i of state.inventory)if(i.id===inv.id&&i!==inv)delete i.fe;
+      inv.fe=slot;saveGame();updateUI();if(collectionPanel.open)renderCollection();updateFeFlag();
+    }
   }catch{}
 }
 async function syncFirstEditions(){
@@ -1110,11 +1115,18 @@ async function syncFirstEditions(){
       const owned=state.inventory.filter(i=>i.id===id);
       if(!owned.length)continue;
       if(map[id]){
-        if(owned.some(i=>i.fe))continue;
-        owned[0].fe=map[id];changed=true;
+        const flagged=owned.filter(i=>i.fe);
+        if(!flagged.length){owned[0].fe=map[id];changed=true}
+        else{
+          for(const i of flagged.slice(1)){delete i.fe;changed=true}
+          if(flagged[0].fe!==map[id]){flagged[0].fe=map[id];changed=true}
+        }
       }else{
         const slot=Number(await sbRequest("/rest/v1/rpc/claim_first_edition",{method:"POST",body:JSON.stringify({p_max_id:id})}));
-        if(slot>0){owned[0].fe=slot;map[id]=slot;changed=true}
+        if(slot>0){
+          for(const i of owned)delete i.fe;
+          owned[0].fe=slot;map[id]=slot;changed=true;
+        }
       }
     }
     if(changed){saveGame();updateUI();if(collectionPanel.open)renderCollection();updateFeFlag()}
@@ -1165,21 +1177,30 @@ function parseSave(raw){
 }
 function sanitizeInventory(rawInventory,legacyEggs,equippedImage){
   const items=[],used=new Set();let nextUid=1;
-  const add=(rawId,rawUid,rawMut,rawTier)=>{
+  const add=(rawId,rawUid,rawMut,rawTier,rawFe)=>{
     const id=Number(rawId);if(!MAX_IDS.includes(id))return;
     let uid=asInt(rawUid,0);
     if(uid<1||used.has(uid)){while(used.has(nextUid))nextUid++;uid=nextUid}
-    used.add(uid);nextUid=Math.max(nextUid,uid+1);const m=cleanMutations(rawMut);const o={uid,id};if(m.length)o.m=m;if(typeof rawTier==="string"&&TIER_DEFS[rawTier])o.t=rawTier;items.push(o);
+    used.add(uid);nextUid=Math.max(nextUid,uid+1);const m=cleanMutations(rawMut);const o={uid,id};if(m.length)o.m=m;if(typeof rawTier==="string"&&TIER_DEFS[rawTier])o.t=rawTier;
+    const fe=Math.floor(Number(rawFe)||0);if(fe>=1&&fe<=3)o.fe=fe;
+    items.push(o);
   };
   if(Array.isArray(rawInventory)){
     for(const item of rawInventory){
       if(typeof item==="number")add(item,0);
-      else if(item&&typeof item==="object")add(item.id,item.uid,item.m,item.t);
+      else if(item&&typeof item==="object")add(item.id,item.uid,item.m,item.t,item.fe);
     }
   }else{
     if(Array.isArray(legacyEggs))for(const id of legacyEggs)add(id,0);
     const oldEquipped=asInt(equippedImage);
     if(MAX_IDS.includes(oldEquipped)&&!items.some(item=>item.id===oldEquipped))add(oldEquipped,0);
+  }
+  // FIRST EDITION is one copy per player per MAX id — never two flags on the same card.
+  const seenFe=new Set();
+  for(const it of items){
+    if(!it.fe)continue;
+    if(!FE_IDS.includes(it.id)||seenFe.has(it.id)){delete it.fe;continue}
+    seenFe.add(it.id);
   }
   return items;
 }
