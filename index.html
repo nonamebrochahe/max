@@ -437,7 +437,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   background-size:200% 200%;background-position:0% 0%;animation:moonDrift 11s linear infinite}
 #collection-grid .collection-card.moon-item{border-color:#6f9cff}
 #collection-grid .inventory-check{right:0;top:0;bottom:auto}
-#collection-grid .inventory-mult{position:absolute;right:5px;bottom:3px;z-index:3;pointer-events:none;font-size:14px;line-height:1;color:#fff;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:0 1px 0 #000}
+#collection-grid .inventory-mult{position:absolute;right:4px;top:4px;z-index:4;pointer-events:none;font-size:12px;line-height:1;color:#fff;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:0 1px 0 #000}
 #settings-panel{width:min(420px,calc(100vw - 28px))}
 .settings-toggle{width:100%;min-height:48px;padding:8px 12px;border:3px solid #111;background:#fff;color:#111;font:inherit;font-size:14px}
 .settings-toggle[aria-pressed="true"]{background:#111;color:#fff}
@@ -781,11 +781,19 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
    FIRST EDITION yellow flag (first 3 owners of a card)
    ============================================================ */
 .fe-flag{position:absolute;top:4px;right:4px;z-index:7;background:#f5c518;color:#111;border:2px solid #111;font-size:8px;line-height:1;padding:3px 5px;pointer-events:none;white-space:nowrap;font-weight:bold;letter-spacing:.5px}
-.collection-picture .fe-flag{top:2px;right:2px;font-size:6px;padding:2px 3px;border-width:1px}
+.collection-picture .fe-flag{top:auto;bottom:2px;right:2px;font-size:6px;padding:2px 3px;border-width:1px}
 /* trade fallbacks for cards whose image file is missing (e.g. SLY) */
 .trade-tile-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:3px;background:#fff;color:#111;font-size:10px;font-weight:bold;line-height:1.2}
 .trade-img-fallback{display:grid;place-items:center;width:82px;height:82px;border:2px solid #111;background:#fff;font-size:11px;text-align:center;font-weight:bold}
+.trade-fe{position:absolute;left:2px;top:2px;z-index:4;background:#f5c518;color:#111;border:1px solid #111;font-size:7px;line-height:1;padding:1px 3px;font-weight:bold;pointer-events:none}
+.trade-fe-inline{display:inline-block;margin-left:5px;background:#f5c518;color:#111;border:1px solid #111;font-size:8px;line-height:1.1;padding:1px 3px;font-weight:bold;vertical-align:middle;white-space:nowrap}
 @media(max-width:760px){.trade-img-fallback{width:62px;height:62px;font-size:9px}}
+/* triple egg: show 3 eggs cracking, not one egg with 3 drops */
+#hatch-stage .hatch-extra-egg{position:absolute;top:50%;width:min(36%,150px);object-fit:contain;transform:translateY(-50%);z-index:1;filter:drop-shadow(0 0 25px #a879ff55)}
+#hatch-stage .hatch-extra-egg.left{left:3%}
+#hatch-stage .hatch-extra-egg.right{right:3%}
+#hatch-stage.hatching .hatch-extra-egg{animation:eggShakeReliable 2.25s ease-in-out forwards!important}
+#hatch-stage.revealed .hatch-extra-egg{display:none}
 </style>
 </head>
 <body>
@@ -1138,6 +1146,7 @@ async function syncFirstEditions(){
 }
 function itemSellValue(item){return Math.floor(getMaxMeta(item.id).sellValue*itemMutMult(item))}
 function fmtMult(n){return String(Math.round(n*100)/100)}
+function fmtMultShort(n){n=Number(n)||1;return n<1000?String(Math.round(n*100)/100):fmtBig(n)}
 function mutWarn(item){const m=mutLabels(item);return m.length?`\n\nThis MAX has permanent mutations: ${m.join(", ")}`:""}
 function equippedItem(){return state.inventory.find(i=>i.uid===state.equippedUid)||null}
 function equippedMultiplier(){const it=equippedItem();return it?itemMultiplier(it):getMaxMeta(currentImage).multiplier}
@@ -1993,7 +2002,7 @@ function renderCollection(){
     if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;for(const k of muts){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");picture.append(fx)}}
     const tier=itemTier(item);
     if(tier){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tier].color;picture.classList.add("tiered");for(const c of ["t-"+tier,"t-sheen"]){const fx=document.createElement("span");fx.className="mut-fx "+c;fx.setAttribute("aria-hidden","true");picture.append(fx)}}
-    const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMult(itemMultiplier(item))}`;picture.append(mult);
+    const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMultShort(itemMultiplier(item))}`;picture.append(mult);
     if(muts.length||tier){const chips=document.createElement("span");chips.className="mut-chips";if(tier){const c=document.createElement("span");c.className="mut-chip";c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);chips.append(c)}for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}picture.append(chips)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
@@ -2079,6 +2088,16 @@ function showHatchResult(){
   }
   $("hatch-close").hidden=false;$("hatch-equip").hidden=false;hatching=false;
 }
+function setHatchEggCount(n,src){
+  const stage=$("hatch-stage");
+  stage.querySelectorAll(".hatch-extra-egg").forEach(el=>el.remove());
+  for(let i=1;i<n;i++){
+    const img=document.createElement("img");
+    img.className="hatch-extra-egg "+(i===1?"left":"right");
+    img.src=src;img.alt="";img.draggable=false;
+    stage.append(img);
+  }
+}
 function buyEgg(shopType,count=1){
   if(hatching||eggPanel.open||collectionPanel.open||panel.open)return;
   const fromShop=typeof shopType==="string"&&EGGS[shopType]&&EGGS[shopType].shop;
@@ -2096,6 +2115,7 @@ function buyEgg(shopType,count=1){
   hatchIds=items.map(it=>it.id);hatchId=hatchIds[0];hatchUid=uids[0];hatching=true;
   saveGame();updateUI();playRareCue("rainbow");
   {const he=$("hatch-egg");he.alt=E.label;if(he.getAttribute("src")!==E.egg)he.src=E.egg}
+  setHatchEggCount(items.length,E.egg);
   $("hatch-result").hidden=true;$("hatch-result").classList.remove("multi");$("hatch-result").replaceChildren();$("hatch-egg").hidden=$("hatch-egg").complete&&!$("hatch-egg").naturalWidth;$("hatch-fallback").hidden=!$("hatch-egg").hidden;
   $("hatch-title").textContent="";
   $("hatch-detail").textContent="";
@@ -2132,6 +2152,7 @@ eggPanel.addEventListener("close",()=>{
   eggPanel.classList.remove("hatch-cinematic","hatch-revealed");
   $("hatch-stage").classList.remove("hatching","revealed");
   $("hatch-shell-pieces").classList.remove("breaking");$("hatch-shell-pieces").replaceChildren();
+  $("hatch-stage").querySelectorAll(".hatch-extra-egg").forEach(el=>el.remove());
   $("hatch-egg").hidden=false;$("hatch-egg").style.visibility="visible";$("hatch-fallback").hidden=false;$("hatch-result").hidden=true;$("hatch-result").classList.remove("multi");$("hatch-result").replaceChildren();
   $("hatch-title").textContent="";$("hatch-detail").textContent="";
   renderEggOffer();
@@ -4024,9 +4045,10 @@ function ensureImages(ids){
 }
 
 function itemSnapshot(it){return {uid:it.uid,id:it.id,mutations:itemMutations(it).slice(),tier:itemTier(it)||null,fe:it.fe||0}}
-function pseudoItem(o){return {id:Number(o.id)||1,m:Array.isArray(o.mutations)?o.mutations:[],t:o.tier||undefined}}
-function snapLabel(o){const it=pseudoItem(o),muts=mutLabels(it);return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · x${itemMultiplier(it)}`+(muts.length?" · "+muts.join(", "):"")}
-function itemLine(it){return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · ${mutLabels(it).join(", ")||"NO MUTATION"}`}
+function pseudoItem(o){return {id:Number(o.id)||1,m:Array.isArray(o.mutations)?o.mutations:[],t:o.tier||undefined,fe:Number(o.fe)>0?Number(o.fe):0}}
+function snapLabel(o){const it=pseudoItem(o),muts=mutLabels(it);return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · x${itemMultiplier(it)}`+(Number(o.fe)>0?" · FIRST EDITION":"")+(muts.length?" · "+muts.join(", "):"")}
+function itemLine(it){return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · ${mutLabels(it).join(", ")||"NO MUTATION"}`+(it.fe?" · FIRST EDITION":"")}
+function feInline(){const s=document.createElement("span");s.className="trade-fe-inline";s.textContent="FIRST EDITION";return s}
 function makeChips(mutations,tier){
   const list=(Array.isArray(mutations)?mutations:[]).filter(k=>WEATHER_DEFS[k]);
   if(!list.length&&!tier)return null;
@@ -4088,6 +4110,7 @@ function buildGrid(items,selectedKey,onSelect,opts){
     badge.className="trade-tile-badge";
     badge.textContent=opts.badge?opts.badge(it):"";
     if(badge.textContent)tile.append(badge);
+    if(it.fe){const fe=document.createElement("span");fe.className="trade-fe";fe.textContent="FE";tile.append(fe)}
     tile.addEventListener("click",()=>{
       grid.querySelectorAll(".trade-tile").forEach(x=>x.classList.remove("sel"));
       tile.classList.add("sel");
@@ -4108,6 +4131,7 @@ function offerCard(o){
   <div class="trade-want">WANTS: ${esc(o.want_item_id?"MAX "+o.want_item_id:"ANY MAX")}${wantMuts.length?" · "+esc(wantMuts.join(", ").toUpperCase()):""}</div>
   ${o.note?`<div class="trade-note">"${esc(o.note)}"</div>`:""}
   <div class="trade-act"></div>`;
+  if(Number(it.fe)>0){const line=info.querySelector(".trade-line");if(line)line.append(feInline())}
   const mutChips=makeChips(Array.isArray(it.mutations)?it.mutations:[],it.tier||null);
   if(mutChips){const line=info.querySelector(".trade-muts");if(line)line.append(mutChips)}
   const wantChips=makeChips(wantMuts,null);
@@ -4240,6 +4264,7 @@ function myOfferCard(o){
   <div class="trade-want">WANTS: ${esc(o.want_item_id?"MAX "+o.want_item_id:"ANY MAX")}${wantMuts.length?" · "+esc(wantMuts.join(", ").toUpperCase()):""}</div>
   ${o.note?`<div class="trade-note">"${esc(o.note)}"</div>`:""}
   <div class="trade-act"></div>`;
+  if(Number(it.fe)>0){const line=info.querySelector(".trade-line");if(line)line.append(feInline())}
   const mutChips=makeChips(Array.isArray(it.mutations)?it.mutations:[],it.tier||null);
   if(mutChips){const line=info.querySelector(".trade-line");if(line)line.append(mutChips)}
   const wantChips=makeChips(wantMuts,null);
