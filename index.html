@@ -3056,13 +3056,13 @@ async function loadOnlineLeaderboard(){
     const rows=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count&order=${leaderboardMode}.desc&limit=100`);
     const user=sbCurrentUser();
     const prof=await sbProfileMap((rows||[]).map(r=>r.user_id));
-    const hiddenAccount = !!user && (['piplio','zazaboy'].includes(String(onlineUsername()||'').toLowerCase()) || !!prof[user.id]?.is_tester);
+    const hiddenAccount = !!user && (['piplo','zazaboy'].includes(String(onlineUsername()||'').toLowerCase()) || !!prof[user.id]?.is_tester);
     let own=hiddenAccount?null:((rows||[]).find(r=>r.user_id===user?.id)||null);
     if(user&&!hiddenAccount&&!own){
       const personal=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count&user_id=eq.${encodeURIComponent(user.id)}&limit=1`);
       own=personal?.[0]||null;
     }
-    const visible=(rows||[]).filter(r=>!prof[r.user_id]?.is_banned && !prof[r.user_id]?.is_tester && !['piplio','zazaboy'].includes(String(prof[r.user_id]?.username||'').toLowerCase())).slice(0,50);
+    const visible=(rows||[]).filter(r=>!prof[r.user_id]?.is_banned && !prof[r.user_id]?.is_tester && !['piplo','zazaboy'].includes(String(prof[r.user_id]?.username||'').toLowerCase())).slice(0,50);
     body.replaceChildren();
     if(!visible.length){body.innerHTML='<div class="ol-row"><span></span><span>No players yet. Be the first!</span></div>';}
     else{
