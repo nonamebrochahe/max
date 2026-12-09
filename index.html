@@ -838,8 +838,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 body.shop-visible #max-hud #music-cover{display:block}
 @media(max-width:760px){#max-hud #music-cover{width:48px;height:48px}}
 @media(min-width:761px) and (max-width:1024px){#max-hud #music-cover{width:56px;height:56px}}
-/* Hide save export/import and all admin/editor controls from the player UI. */
-.save-tools,.save-hint,#admin-btn,#admin-panel{display:none !important;visibility:hidden !important;pointer-events:none !important}
+/* Hide save export/import controls; the admin panel is shown only after server verification. */
+.save-tools,.save-hint{display:none !important;visibility:hidden !important;pointer-events:none !important}
 </style>
 </head>
 <body>
@@ -4691,21 +4691,20 @@ async function refreshAdmin(){
     if(dlg.open)dlg.close();
     return;
   }
-  const byName=(onlineUsername()||"").toLowerCase()===ADMIN_USERNAME;
   try{
     const rows=await sbRequest(`/rest/v1/profiles?select=is_admin,is_banned&id=eq.${encodeURIComponent(u.id)}&limit=1`);
     const row=(rows&&rows[0])||{};
-    serverAdmin=!!row.is_admin||byName;
-    who.textContent=(row.is_admin?"DB ADMIN":"ADMIN")+" · "+(onlineUsername()||"PLAYER");
+    serverAdmin=row.is_admin===true;
+    who.textContent=(serverAdmin?"DB ADMIN":"NOT ADMIN")+" · "+(onlineUsername()||"PLAYER");
     who.className="adm-badge"+(serverAdmin?"":" off");
     status.textContent=row.is_banned
       ?"THIS ACCOUNT IS BANNED — leaderboard submission is disabled."
-      :(serverAdmin?"Admin rights OK. This panel is visible only to you.":"Not admin — button hidden.");
+      :(serverAdmin?"SERVER VERIFIED ADMIN. Self-grants save to this account's cloud save.":"Not admin — server verification denied. Panel hidden.");
   }catch(e){
-    serverAdmin=byName;
-    who.textContent=(byName?"ADMIN":"NOT ADMIN")+" · "+(onlineUsername()||"PLAYER");
-    who.className="adm-badge"+(byName?"":" off");
-    status.textContent=byName?"Admin by username (run SQL v7 for server-side ban).":"Not admin — button hidden.";
+    serverAdmin=false;
+    who.textContent="ADMIN CHECK FAILED · "+(onlineUsername()||"PLAYER");
+    who.className="adm-badge off";
+    status.textContent="Could not verify admin rights from Supabase. Panel stays locked.";
   }
   const ok=isAdmin();
   btn.hidden=!ok;
@@ -4912,9 +4911,9 @@ async function pollAdminActions(){
   }catch{}
 }
 
-btn.addEventListener("click",()=>{
+btn.addEventListener("click",async()=>{
+  await refreshAdmin().catch(()=>{serverAdmin=false;btn.hidden=true});
   if(!isAdmin())return;
-  refreshAdmin().catch(()=>{});
   loadBanned().catch(()=>{});
   if(!dlg.open)dlg.showModal();
 });
@@ -5016,6 +5015,18 @@ dlg.addEventListener("click",async e=>{
       if(!confirm("Reset the global weather/forecast for every player?"))return;
       await setGlobalWeather(null,0);
       notify("FORECAST RESET","GLOBAL WEATHER CLEARED FOR EVERYONE");
+    }
+
+    // Local self-admin rewards (including RP/perks/rebirths) must be included
+    // in the normal save snapshot and pushed to the signed-in account's cloud.
+    const localAdminActions=["give","give10","set","maxout","rain","clickpower","rp","perks","achievements",
+      "rb-set","rb1","rb10","rb0","mut-all","mut-clear","tier","give-card","give-sly","give-moon","give-all"];
+    if(localAdminActions.includes(act)){
+      saveGame();
+      if(typeof csPush==="function"&&sbCurrentUser()){
+        await csPush();
+        notify("ADMIN CLOUD SAVE","YOUR CHANGES ARE SAVED TO THIS ACCOUNT");
+      }
     }
   }catch(err){notify("ADMIN ERROR",err&&err.message?err.message:String(err))}
 });
