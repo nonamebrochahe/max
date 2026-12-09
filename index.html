@@ -838,6 +838,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 body.shop-visible #max-hud #music-cover{display:block}
 @media(max-width:760px){#max-hud #music-cover{width:48px;height:48px}}
 @media(min-width:761px) and (max-width:1024px){#max-hud #music-cover{width:56px;height:56px}}
+/* Hide save export/import and all admin/editor controls from the player UI. */
+.save-tools,.save-hint,#admin-btn,#admin-panel{display:none !important;visibility:hidden !important;pointer-events:none !important}
 </style>
 </head>
 <body>
