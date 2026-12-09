@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Max Click Simulator 99</title>
@@ -24,13 +25,13 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #max-button:focus-visible{outline:4px dashed #111;outline-offset:6px}
 #max-visual.bounce{animation:maxBounce 650ms cubic-bezier(.28,1.65,.48,1)}
 @keyframes maxBounce{0%{transform:translateY(0) scale(1,1)}22%{transform:translateY(-55px) scale(.94,1.08)}42%{transform:translateY(0) scale(1.12,.82)}58%{transform:translateY(-25px) scale(.98,1.04)}75%{transform:translateY(0) scale(1.04,.96)}88%{transform:translateY(-7px) scale(.99,1.02)}100%{transform:translateY(0) scale(1,1)}}
-/* Fixed HUD: bottom-right of the browser viewport, outside the MAX image. */
+
 #max-hud{display:flex;flex-direction:column;align-items:flex-end;gap:5px;position:fixed;right:26px;bottom:22px;max-width:calc(100vw - 40px);background:#fff;color:#111;padding:10px 14px;text-align:right;pointer-events:none;font-weight:normal;z-index:15}
 #counter{display:block;max-width:100%;font-size:clamp(22px,3.5vw,38px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #income,#power-income{display:block;font-size:clamp(12px,1.5vw,16px);line-height:1.2;color:#111;white-space:nowrap}
 #counter.tick{animation:counterTick 180ms ease}@keyframes counterTick{50%{transform:translateY(-3px)}}
 #combo{position:fixed;left:26px;bottom:22px;padding:10px 14px;background:#fff;font-size:clamp(16px,2.5vw,26px);opacity:0;transform:translateY(5px);transition:opacity 120ms,transform 120ms;pointer-events:none}#combo.visible{opacity:1;transform:translateY(0)}
-/* One current card per upgrade type. Old versions exit before new ones enter. */
+
 #shop{position:fixed;right:22px;top:50%;transform:translateY(-50%);width:205px;z-index:10;display:flex;flex-direction:column;gap:12px}
 #auto-buy-toggle{width:100%;min-height:38px;padding:8px;border:3px solid #111;background:#fff;color:#111;font:inherit;font-size:12px}
 #auto-buy-toggle[aria-pressed="true"]{background:#111;color:#fff}
@@ -59,7 +60,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .save-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.save-tools button{flex:1;min-width:100px;font-size:12px;padding:7px;border:2px solid #111;background:#fff;color:#111}.save-tools button:hover{background:#111;color:#fff}
 .save-hint{font-size:11px;color:#555;margin:0 0 12px;line-height:1.4}
 @media(max-width:760px){#top-controls{gap:4px}.control-button{padding:9px 5px;font-size:clamp(9px,2.4vw,14px)}#save-status{font-size:9px}}
-/* Amount lives directly above each purchase button. */
+
 .buy-amount-row{display:flex;align-items:center;gap:6px;margin:0 0 7px;font-size:11px;white-space:nowrap}
 .buy-amount{font:inherit;font-size:14px;text-transform:uppercase;min-width:0;width:100%;padding:5px;border:2px solid #111;background:#fff;color:#111;border-radius:0;text-align:center;user-select:text}
 .buy-amount:focus{outline:1px solid #111;outline-offset:1px}.buy-amount[aria-invalid="true"]{border-style:dashed}
@@ -67,7 +68,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #max-button:focus:not(:focus-visible){outline:none}
 @media(max-width:760px){.buy-amount-row{font-size:10px;margin-bottom:4px;gap:4px}.buy-amount{font-size:12px;padding:3px}}
 
-/* V5.2: text never changes control or shop card geometry. */
+
 #top-controls .control-button{flex:0 0 150px;width:150px;height:44px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
 #top-controls #achievements-button{flex-basis:230px;width:230px}
 #shop>div{min-width:0}
@@ -81,7 +82,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .save-tools button{flex:1 1 0;min-width:0;height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px}
 @media(max-width:760px){#top-controls .control-button{flex:1 1 0;width:0;height:36px;padding:0 4px}#top-controls #achievements-button{flex:1.6 1 0;width:0}#top-controls #collection-button{flex:1.3 1 0;width:0}#music-volume-control,#sfx-volume-control{flex:1.3 1 0;width:0;min-width:0;height:36px;padding:0 4px;gap:3px;font-size:clamp(8px,2vw,11px)}#music-volume,#sfx-volume{min-width:12px;width:0}#music-volume-value,#sfx-volume-value{width:18px;font-size:8px}.buy-amount-row,.buy-amount{height:25px}.buy-button{height:36px;min-height:36px;max-height:36px}}
 @media(max-height:480px){.buy-amount-row,.buy-amount{height:24px}.buy-button{height:36px;min-height:36px;max-height:36px}}
-/* V5.4: effects persist until the next click; original black/white layout stays intact. */
+
 #max-visual.bounce{animation:maxBounce var(--bounce-ms,650ms) cubic-bezier(.28,1.35,.48,1) both!important}
 #max-visual.bounce{will-change:transform}
 #max-effect{position:absolute;inset:0;display:block;opacity:0;pointer-events:none;overflow:hidden;z-index:1}
@@ -90,7 +91,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #max-visual.gold-hit{border-color:#e2ac20;box-shadow:0 0 14px #ffd33888}
 #max-visual.rainbow-hit{border-color:#af65ff;box-shadow:0 0 15px #a05aff80}
 @keyframes rainbowHit{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
-/* V5.6: independent 3D hover layer, bounce remains on the inner card. */
+
 #max-button{perspective:900px;touch-action:manipulation}
 #max-tilt{position:relative;display:block;width:100%;height:100%;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform 420ms cubic-bezier(.2,.8,.2,1);will-change:transform;pointer-events:none}
 #max-tilt.tracking{transition:transform 150ms ease-out}
@@ -101,9 +102,9 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #card-shine{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--mx,50%) var(--my,50%),rgba(255,255,255,.95),rgba(255,244,195,.28) 25%,transparent 65%);mix-blend-mode:screen;transition:opacity 300ms;}
 #max-tilt.tracking #card-shine{opacity:.18}
 #max-tilt.tracking #max-visual.gold-hit #card-shine,#max-tilt.tracking #max-visual.rainbow-hit #card-shine{opacity:.85}
-/* V5.8: no rarity text on the image. */
+
 #rarity-tag{display:none!important}
-/* V5.9: compact 3:1 purchase button; one level per purchase. */
+
 .power-shop-card{border:3px solid #111;padding:12px;background:#fff;box-shadow:4px 4px 0 #111;display:flex;flex-direction:column;align-items:center;gap:8px}
 .power-shop-card .shop-title{width:100%;display:block;height:20px;min-height:20px;max-height:20px;line-height:20px;margin:0;text-align:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .power-shop-card .shop-description{width:100%;display:block;height:18px;min-height:18px;max-height:18px;line-height:18px;margin:0;text-align:center;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#555}
@@ -117,7 +118,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @media(prefers-reduced-motion:reduce){#max-tilt{transform:none!important}#card-shine{display:none}}
 .achievement-reward{font-size:12px;margin-top:9px;padding-top:7px;border-top:1px solid #111;color:#111;overflow-wrap:anywhere}
 
-/* V6.2 — Rainbow Egg & permanent collection */
+
 #top-controls #collection-button{flex-basis:190px;width:190px}
 #egg-offer{position:fixed;left:22px;top:50%;transform:translateY(-50%);width:clamp(130px,15vw,205px);z-index:12;text-align:center;animation:eggOfferIn .4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes eggOfferIn{from{opacity:0;translate:-35px 0}to{opacity:1;translate:0 0}}
@@ -157,7 +158,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @media(prefers-reduced-motion:reduce){#hatch-glow{animation:none}#egg-offer,#hatch-result{animation:none}}
 
 
-/* V6.3: image-only inventory and frameless full-screen hatch. */
+
 #collection-panel{width:min(760px,calc(100vw - 28px));max-height:88vh;padding:20px;box-shadow:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 #collection-panel .panel-header{position:sticky;top:-20px;z-index:20;background:#fff;padding-top:8px}
 #collection-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;min-height:0}
@@ -190,7 +191,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control,#sfx-volume-control{flex:1.2 1 0;width:0}}
 
 
-/* V6.4 — square inventory thumbnails, edge to edge. */
+
 #collection-grid .collection-card{display:block;position:relative;min-width:0;min-height:0;width:100%;height:auto;aspect-ratio:1/1;padding:0;margin:0;border:2px solid #111;overflow:hidden;background:#fff;box-sizing:border-box}
 #collection-grid .collection-picture{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;display:grid;place-items:center;border:0;padding:0;margin:0;overflow:hidden;background:#fff}
 #collection-grid .collection-picture img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:block;object-fit:cover;object-position:center;background:#fff}
@@ -212,7 +213,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #inventory-context-menu #inventory-context-sell{border-color:#286b3b}
 @media(max-width:600px){#inventory-context-menu{min-width:155px}#inventory-context-menu button{padding:10px;font-size:12px}}
 
-/* V7.2 — cinematic Rainbow Egg opening. Existing MAX Outliner Engine untouched. */
+
 #egg-panel{background:#05040a!important;color:#fff!important}
 #egg-panel::backdrop{background:#05040a!important}
 #egg-panel[open]{isolation:isolate}
@@ -284,7 +285,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 }
 
 
-/* V7.4 — bright egg tear, reliable bounce, gradual offer entrance. */
+
 #egg-offer{
   animation:eggOfferFade 1.15s cubic-bezier(.18,.72,.22,1) both!important;
 }
@@ -392,19 +393,14 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #perk-btn img{height:26px;width:auto;max-width:34px;object-fit:contain;display:block;pointer-events:none}
 .rp-icon{height:26px;width:auto;vertical-align:middle;margin-right:6px}
 
-/* ===== V8 — MOON BLUE SPECIAL CARD (1 / 134,000) · V9 UPDATE: seamless infinite loop (drift + sweep, card and inventory) =====
-   maxspecialcard1.png has no colour of its own: the moon-blue look is built
-   entirely from blend layers (colour blend + sweep + aura), on the big card
-   and in the inventory. Nothing else in the game is touched. */
+
 #max-visual.moon-card{background:radial-gradient(circle at 50% 30%,#f2f8ff 0%,#c4dcff 52%,#86abf2 100%)}
 #max-visual.moon-card,#max-visual.moon-card.gold-hit,#max-visual.moon-card.rainbow-hit{border-color:#a9c9ff;box-shadow:0 0 0 2px #eaf3ff,0 0 0 5px #5f8ff0,0 14px 36px #4a7be86e,inset 0 0 24px #dcebff}
 #max-visual.moon-card #max-effect,#max-visual.moon-card.gold-hit #max-effect,#max-visual.moon-card.rainbow-hit #max-effect{
   background:repeating-linear-gradient(135deg,#2a4cb4 0%,#6f9cff 10%,#d3e5ff 22%,#8db5ff 34%,#3b60c8 44%,#2a4cb4 50%);
   background-size:200% 200%;background-position:0% 0%;mix-blend-mode:color;opacity:1;
   animation:moonDrift 16s linear infinite}
-/* V9 seamless loop: the gradient is periodic (first colour = last colour) and the tile is exactly one
-   period wide, so sliding it one full tile (0% -> 200%) ends on the identical frame it started on.
-   Linear timing + no alternate = no pause, no reverse, no snap at the loop point. */
+
 @keyframes moonDrift{
   from{background-position:0% 0%}
   to{background-position:200% 0%}
@@ -413,7 +409,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);
   background-size:200% 100%;background-repeat:repeat-x;background-position:200% 0;mix-blend-mode:overlay;
   animation:moonSweep 3.6s linear infinite}
-/* Band is transparent at both tile edges, and the move is exactly one tile, so the glint repeats with no jump. */
+
 @keyframes moonSweep{
   from{background-position:200% 0}
   to{background-position:0% 0}
@@ -429,7 +425,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
   60%{transform:scale(.93) rotate(-2deg);filter:brightness(1.25)}
   80%{transform:scale(1.04) rotate(.6deg);filter:brightness(1.05)}
   100%{transform:scale(1) rotate(0);opacity:1;filter:brightness(1)}}
-/* Inventory: full-size (fill, not cover/contain) and fully moon-blue. */
+
 #collection-grid .collection-picture.moon{background:radial-gradient(circle at 50% 30%,#f2f8ff 0%,#c4dcff 52%,#86abf2 100%);isolation:isolate}
 #collection-grid .collection-picture.moon img{object-fit:fill;background:transparent}
 #collection-grid .moon-fx{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:color;
@@ -447,7 +443,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #settings-panel #music-volume,#settings-panel #sfx-volume{width:auto;min-width:0}
 #settings-panel #music-volume-value,#settings-panel #sfx-volume-value{width:44px;font-size:13px}
 @media(prefers-reduced-motion:reduce){#max-tilt.moon,#max.moon-arrive,#max-visual.moon-card::after,#max-visual.moon-card #max-effect,#collection-grid .moon-fx{animation:none!important;will-change:auto}}
-/* ===================== WEATHER + WEATHER MUTATIONS ===================== */
+
 #wx-back,#wx-front{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}
 #wx-back{z-index:0}
 #wx-front{z-index:5}
@@ -456,7 +452,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #mutation-status{color:#3a2a8a}
 #max{transition:filter 1s ease}
 
-/* ---- equipped card layers ---- */
+
 #wx-card{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 #wx-card>*{position:absolute;pointer-events:none;display:block}
 #wx-aura{position:absolute;inset:-3px;z-index:-1;pointer-events:none;transition:box-shadow 1.2s ease}
@@ -466,13 +462,13 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
  33%{box-shadow:0 0 22px 4px rgba(80,200,255,.65),0 0 70px 14px rgba(60,255,170,.35)}
  66%{box-shadow:0 0 22px 4px rgba(190,100,255,.65),0 0 70px 14px rgba(255,90,200,.35)}}
 
-/* windy */
+
 .wx-gust{left:-35%;width:55%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);opacity:0;animation:wxGust 2s linear infinite}
 @keyframes wxGust{0%{transform:translateX(0);opacity:0}15%{opacity:.95}85%{opacity:.7}100%{transform:translateX(300%);opacity:0}}
 .wx-sheen{inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.34) 50%,transparent 65%);background-size:260% 100%;animation:wxSheen 2.8s ease-in-out infinite}
 @keyframes wxSheen{0%{background-position:130% 0}100%{background-position:-30% 0}}
 
-/* rainy */
+
 .wx-wet{inset:0;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 38%),linear-gradient(0deg,rgba(40,80,150,.2),rgba(40,80,150,0) 62%)}
 .wx-rdrop{width:var(--sz,5px);height:calc(var(--sz,5px)*1.55);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;top:-6%;opacity:0;
  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.95) 0 12%,rgba(170,210,255,.62) 38%,rgba(70,120,200,.4) 72%,rgba(70,120,200,0) 76%);
@@ -481,7 +477,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .wx-bead{width:var(--sz,3px);height:var(--sz,3px);border-radius:50%;
  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95) 0 18%,rgba(160,205,250,.55) 50%,rgba(60,110,190,.28) 80%,transparent 82%)}
 
-/* frozen */
+
 .wx-ice{inset:0;background:linear-gradient(135deg,#7fd0ff,#e8f8ff 45%,#6ab8ff);mix-blend-mode:color;opacity:.3}
 .wx-frost{inset:0;--f:.7;
  background:radial-gradient(circle at 50% 50%,rgba(220,245,255,0) 30%,rgba(215,242,255,.58) 70%,rgba(245,252,255,.96) 100%),
@@ -494,14 +490,14 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:wxGlint 2.6s ease-in-out infinite}
 @keyframes wxGlint{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
 
-/* stormy */
+
 .wx-dark{inset:0;background:linear-gradient(180deg,rgba(22,18,60,.5),rgba(40,40,90,.18));mix-blend-mode:multiply}
 .wx-flash{inset:0;opacity:0;background:radial-gradient(circle at 50% 20%,#fff,rgba(190,200,255,.85) 60%,rgba(150,160,255,.6));mix-blend-mode:screen}
 .wx-arc{width:44%;height:44%;opacity:0;filter:drop-shadow(0 0 3px #b9c4ff);animation:wxArc 3.6s linear infinite;animation-delay:var(--dl,0s)}
 .wx-arc path{fill:none;stroke:#f1f4ff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 @keyframes wxArc{0%,100%{opacity:0}4%{opacity:1}5.5%{opacity:0}8%{opacity:.9}9.5%{opacity:0}}
 
-/* aurora */
+
 .wx-aur{inset:0;opacity:.55;mix-blend-mode:color;background-size:320% 320%;animation:wxAur 7s ease-in-out infinite;
  background-image:linear-gradient(115deg,rgba(40,255,160,0) 0%,rgba(40,255,170,.95) 22%,rgba(100,120,255,.9) 48%,rgba(255,90,210,.85) 72%,rgba(40,255,160,0) 100%)}
 .wx-aur2{inset:0;mix-blend-mode:screen;animation:wxAurPulse 5s ease-in-out infinite;
@@ -509,7 +505,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @keyframes wxAur{0%,100%{background-position:0% 20%}50%{background-position:100% 80%}}
 @keyframes wxAurPulse{0%,100%{opacity:.3}50%{opacity:.85}}
 
-/* ---- inventory thumbnails ---- */
+
 #collection-grid .mut-fx{position:absolute;inset:0;z-index:1;pointer-events:none}
 #collection-grid .mut-fx.windy{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);background-size:260% 100%;animation:wxSheen 3s ease-in-out infinite}
 #collection-grid .mut-fx.rainy{background:
@@ -530,7 +526,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #collection-grid .mut-fx.snowy{background:radial-gradient(2px 2px at 20% 25%,#fff,transparent),radial-gradient(2px 2px at 70% 40%,#fff,transparent),radial-gradient(2px 2px at 45% 75%,#fff,transparent),linear-gradient(180deg,rgba(220,238,255,.35),rgba(200,225,250,.15))}
 #collection-grid .mut-fx.sunny{background:radial-gradient(circle at 80% 15%,rgba(255,230,120,.75),transparent 55%)}
 #collection-grid .mut-fx.heatwave{background:linear-gradient(180deg,rgba(255,180,110,.16),rgba(255,128,56,.3));animation:wxFogBreath 3s ease-in-out infinite alternate}
-/* HUD + combo: transparent so the weather shows through, with a halo for readability */
+
 #max-hud,#combo{background:transparent!important;box-shadow:none!important}
 #max-hud,#combo{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
 body.wx-night #max-hud,body.wx-night #combo{text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000}
@@ -555,7 +551,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .power-shop-card .buy-amount::placeholder{color:#9a9a9a;-webkit-text-fill-color:#9a9a9a;opacity:1}
 .power-shop-card .amt-max{flex:none}
 
-/* ===== GOLD / RAINBOW permanent tier (x5 / x10 on ALL mutations) + GOLDEN / RAINBOW SHOWER ===== */
+
 #max-visual.tier-gold{border-color:#d9a21b;box-shadow:0 0 0 2px #fff0b8,0 0 0 5px #b9830f,0 12px 30px #c8900a55,inset 0 0 20px #ffe9a3}
 #max-visual.tier-rainbow{border-color:#b985ff;box-shadow:0 0 0 2px #fff,0 0 0 5px #d3a8ff,0 12px 30px #9466c955,inset 0 0 22px #ffffffb0}
 #tier-tint{position:absolute;inset:0;z-index:1;pointer-events:none;display:none;mix-blend-mode:color}
@@ -567,21 +563,21 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #wx-card .tr-glint{background:radial-gradient(circle,#fff 0 14%,rgba(255,190,255,.9) 18% 34%,transparent 66%)}
 #wx-aura.rbw{animation:wxAuraRainbow 5s linear infinite;box-shadow:0 0 22px 4px rgba(255,90,170,.65),0 0 64px 12px rgba(90,150,255,.4)}
 @keyframes wxAuraRainbow{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
-/* shower layers on the equipped card */
+
 #wx-card .wx-gold-glow{inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,226,130,.6),rgba(255,190,60,.12) 55%,transparent 75%)}
 #wx-card .wx-gcoin{top:-8%;width:var(--sz,7px);height:var(--sz,7px);border-radius:50%;opacity:0;background:radial-gradient(circle at 35% 30%,#fff7c4,#f5b81c 55%,#a8700a);box-shadow:0 0 5px rgba(255,205,60,.95);animation:wxCoinFall var(--dur,3s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes wxCoinFall{0%{top:-8%;opacity:0;transform:scaleX(1)}8%{opacity:1}30%{transform:scaleX(.2)}60%{transform:scaleX(1)}100%{top:104%;opacity:.95;transform:scaleX(.3)}}
 #wx-card .wx-rb-glow{inset:0;background-image:linear-gradient(120deg,rgba(255,80,120,.2),rgba(255,230,80,.2),rgba(60,230,150,.2),rgba(70,160,255,.2),rgba(190,90,255,.2));background-size:300% 300%;animation:wxAur 7s ease-in-out infinite}
 #wx-card .wx-rbdrop{top:-12%;width:3px;height:calc(var(--sz,7px)*2.4);border-radius:3px;opacity:0;background:linear-gradient(180deg,transparent,hsl(var(--h,0),95%,62%));animation:wxRbFall var(--dur,1.8s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes wxRbFall{0%{top:-12%;opacity:0}10%{opacity:.95}100%{top:106%;opacity:.8}}
-/* inventory thumbnails */
+
 #collection-grid .collection-picture.tiered{isolation:isolate}
 #collection-grid .mut-fx.t-gold{mix-blend-mode:color;background:linear-gradient(125deg,#a46a12,#ffe3a2 34%,#f2b72b 62%,#ffe79a 85%,#ad7414);opacity:.92}
 #collection-grid .mut-fx.t-rainbow{mix-blend-mode:color;background:linear-gradient(120deg,#ff365a,#ffbb25,#f5ff38,#35ed8b,#38bfff,#7155ff,#ff46d7);opacity:.92;animation:rainbowHit 4s linear infinite}
 #collection-grid .mut-fx.t-sheen{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);background-size:200% 100%;background-repeat:repeat-x;animation:moonSweep 3.6s linear infinite}
 @media(prefers-reduced-motion:reduce){#tier-tint.t-rainbow,#wx-aura.rbw,#wx-card .tier-sheen,#wx-card .wx-gcoin,#wx-card .wx-rbdrop,#wx-card .wx-rb-glow,#collection-grid .mut-fx.t-rainbow,#collection-grid .mut-fx.t-sheen{animation:none!important}}
 
-/* EGG SHOP */
+
 #egg-shop-btn{position:fixed;left:22px;top:292px;width:210px;padding:8px;border:3px solid #000;background:#fff;color:#111;font:inherit;font-size:12px;z-index:9}
 #egg-shop-btn:hover{background:#111;color:#fff}
 @media(max-width:760px){#egg-shop-btn{left:14px;top:auto;bottom:172px;width:160px;font-size:10px;padding:6px}}
@@ -593,12 +589,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .egg-row-buy:not(:disabled):hover{background:#111;color:#fff}.egg-row-buy:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){.egg-row{flex-wrap:wrap}.egg-row-buy{width:100%}}
 
-/* ============================================================
-   RESPONSIVE FIX — TABLET (761px–1024px only)
-   Desktop above 1024px keeps the exact old layout.
-   The fixed left column + right shop were overlapping the MAX card
-   on 768–1024px tablets; the card now always fits between them.
-   ============================================================ */
+
 @media (min-width:761px) and (max-width:1024px){
   #top-controls{top:14px;left:14px;right:14px;gap:6px}
   #top-controls .control-button{height:40px;font-size:15px;padding:0 6px}
@@ -623,24 +614,19 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   #notification{top:78px}
 }
 
-/* short tablets (landscape 1024×600 etc.): keep HUD away from the shop column */
+
 @media (min-width:761px) and (max-width:1024px) and (max-height:700px){
   #max-hud{padding:6px 8px}
   #max-hud #music-cover{display:none}
   #max-hud #music-title{display:none}
 }
 
-/* ============================================================
-   RESPONSIVE FIX — PHONE (≤760px only)
-   Keeps the existing phone layout, just stops the bottom-right HUD
-   from sliding under the bottom-left SIGN IN button.
-   ============================================================ */
+
 @media (max-width:760px){
   #max-hud{max-width:calc(100vw - 180px)}
   #music-title{max-width:150px}
   #counter{font-size:clamp(18px,5vw,24px)}
-  /* The CLICK POWER shop card was slipping underneath the MAX counter.
-     While the shop is open the HUD becomes compact, and the shop sits above it. */
+  
   #shop{bottom:100px}
   body.shop-visible #max-hud{gap:3px;padding:6px 0}
   body.shop-visible #max-hud #music-cover,
@@ -649,9 +635,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   body.shop-visible #max-hud #mutation-status{display:none}
 }
 
-/* ============================================================
-   TRADE MARKET
-   ============================================================ */
+
 #trade-btn{position:fixed;left:22px;top:340px;width:210px;padding:8px;border:3px solid #000;background:#fff;color:#111;font:inherit;font-size:12px;z-index:9}
 #trade-btn:hover{background:#111;color:#fff}
 #trade-panel{width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto;padding:18px;border:4px solid #111;background:#fff;color:#111;font-family:inherit}
@@ -711,9 +695,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 @media (min-width:761px) and (max-width:1024px){
   #trade-btn{left:14px;top:338px;width:190px;font-size:11px;padding:7px}
 }
-/* ============================================================
-   BOOT / LOADING SCREEN
-   ============================================================ */
+
 #boot-screen{position:fixed;inset:0;z-index:99999;background:#fff;color:#111;display:grid;place-items:center;overflow:hidden;transition:opacity .45s ease,visibility .45s ease}
 #boot-screen.done{opacity:0;visibility:hidden;pointer-events:none}
 #boot-cards,#boot-wx{position:absolute;inset:0;pointer-events:none}
@@ -741,9 +723,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .boot-heat #boot-wx{background:linear-gradient(180deg,rgba(255,160,80,.12),rgba(255,120,50,.2));animation:bootHeat 4s ease-in-out infinite alternate}
 @keyframes bootHeat{from{transform:translateY(4px) scaleY(.96)}to{transform:translateY(-6px) scaleY(1.04)}}
 @media(prefers-reduced-motion:reduce){#boot-cards img,#boot-wx{animation:none!important}}
-/* ============================================================
-   TABLET FIX 2 — CLICK POWER buy button above the counter
-   ============================================================ */
+
 @media (min-width:761px) and (max-width:1024px){
   #shop{top:46%;z-index:18}
   body.shop-visible #max-hud{gap:3px;padding:6px 8px}
@@ -752,9 +732,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   body.shop-visible #max-hud #weather-status,
   body.shop-visible #max-hud #mutation-status{display:none}
 }
-/* ============================================================
-   EGG: TRIPLE OPEN + AUTO EGG
-   ============================================================ */
+
 #egg-auto-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 #auto-egg-toggle{font:inherit;font-size:11px;padding:8px 10px;border:2px solid #111;background:#fff;color:#111;cursor:pointer}
 #auto-egg-toggle[aria-pressed="true"]{background:#111;color:#fff}
@@ -767,9 +745,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #hatch-multi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
 #hatch-multi img{width:100%;height:auto;display:block;border:2px solid #111;background:#fff}
 @media(max-width:600px){#hatch-multi{grid-template-columns:repeat(2,minmax(0,1fr))}.egg-row-buttons{width:100%;flex-direction:row;min-width:0}.egg-row-buttons .egg-row-buy{flex:1}}
-/* ============================================================
-   INVENTORY RARITY COLOURS (COMMON / RARE / EPIC / ... / SECRET)
-   ============================================================ */
+
 .collection-rarity-chip.r-common{background:#ececec;color:#111}
 .collection-rarity-chip.r-uncommon{background:#c9f7d0;color:#0b3d1d}
 .collection-rarity-chip.r-rare{background:#bcd8fb;color:#0a2f66}
@@ -778,24 +754,22 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .collection-rarity-chip.r-mythic{background:#ffb3c1;color:#5a0016}
 .collection-rarity-chip.r-secret{background:linear-gradient(90deg,#ffb3c1,#fff3a8,#b5f5d4,#b8dcff,#e3c4ff);background-size:300% 100%;color:#111;animation:secretChip 3s linear infinite}
 @keyframes secretChip{0%{background-position:0% 0}100%{background-position:300% 0}}
-/* ============================================================
-   FIRST EDITION yellow flag (first 3 owners of a card)
-   ============================================================ */
+
 .fe-flag{position:absolute;top:4px;right:4px;z-index:7;background:#f5c518;color:#111;border:2px solid #111;font-size:8px;line-height:1;padding:3px 5px;pointer-events:none;white-space:nowrap;font-weight:bold;letter-spacing:.5px}
 .collection-picture .fe-flag{top:auto;bottom:2px;right:2px;font-size:6px;padding:2px 3px;border-width:1px}
-/* trade fallbacks for cards whose image file is missing (e.g. SLY) */
+
 .trade-tile-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:3px;background:#fff;color:#111;font-size:10px;font-weight:bold;line-height:1.2}
 .trade-img-fallback{display:grid;place-items:center;width:82px;height:82px;border:2px solid #111;background:#fff;font-size:11px;text-align:center;font-weight:bold}
 .trade-fe{position:absolute;left:2px;top:2px;z-index:4;background:#f5c518;color:#111;border:1px solid #111;font-size:7px;line-height:1;padding:1px 3px;font-weight:bold;pointer-events:none}
 .trade-fe-inline{display:inline-block;margin-left:5px;background:#f5c518;color:#111;border:1px solid #111;font-size:8px;line-height:1.1;padding:1px 3px;font-weight:bold;vertical-align:middle;white-space:nowrap}
 @media(max-width:760px){.trade-img-fallback{width:62px;height:62px;font-size:9px}}
-/* triple egg: show 3 eggs cracking, not one egg with 3 drops */
+
 #hatch-stage .hatch-extra-egg{position:absolute;top:50%;width:min(36%,150px);object-fit:contain;transform:translateY(-50%);z-index:1;filter:drop-shadow(0 0 25px #a879ff55)}
 #hatch-stage .hatch-extra-egg.left{left:3%}
 #hatch-stage .hatch-extra-egg.right{right:3%}
 #hatch-stage.hatching .hatch-extra-egg{animation:eggShakeReliable 2.25s ease-in-out forwards!important}
 #hatch-stage.revealed .hatch-extra-egg{display:none}
-/* SECRET HEAVENLY */
+
 #heavenly-white{position:fixed;inset:0;z-index:99990;overflow:hidden;pointer-events:none;opacity:1;background:radial-gradient(circle at 50% 38%,#ffffff 0%,#fffdf4 32%,#ffeec0 66%,#ffe08a 100%);transition:opacity 1.4s ease}
 #heavenly-white.soft{opacity:.94}
 #heavenly-white.bg{opacity:0}
@@ -813,7 +787,56 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 @keyframes hFall{0%{transform:translateY(-8vh) rotate(0);opacity:0}12%{opacity:.95}100%{transform:translateY(112vh) rotate(380deg);opacity:0}}
 #wx-card .wx-holy{inset:0;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),rgba(255,244,190,.35) 55%,transparent 80%);mix-blend-mode:screen;animation:wxHoly 3s ease-in-out infinite alternate}
 @keyframes wxHoly{from{opacity:.45}to{opacity:.9}}
+
+
+#wx-card .wx-sakglow{position:absolute;inset:0;background:radial-gradient(circle at 20% 10%,rgba(255,200,220,.6),transparent 60%),linear-gradient(180deg,rgba(255,190,215,.2),rgba(255,160,195,.14));animation:wxFogBreath 3.5s ease-in-out infinite alternate}
+#wx-card .wx-petal{position:absolute;top:-8%;width:var(--sz,7px);height:var(--sz,7px);background:radial-gradient(circle at 30% 30%,#fff3f7,#ffa6c4);border-radius:80% 0 80% 0;opacity:0;animation:wxPetal var(--dur,5s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes wxPetal{0%{top:-8%;opacity:0;transform:translateX(0) rotate(0)}12%{opacity:.95}100%{top:104%;opacity:.8;transform:translateX(26px) rotate(420deg)}}
+#wx-card .wx-sandveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(214,160,92,.38),rgba(176,118,52,.45));animation:wxFogBreath 2.4s ease-in-out infinite alternate}
+#wx-card .wx-sandstreak{position:absolute;left:-60%;width:60%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,226,172,.9),transparent);animation:wxSandRun var(--dur,1.2s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes wxSandRun{from{transform:translateX(0)}to{transform:translateX(380%)}}
+#wx-card .wx-bloodveil{position:absolute;inset:0;background:radial-gradient(circle at 50% 24%,rgba(255,90,70,.5),rgba(150,10,20,.4) 45%,rgba(40,0,8,.55));animation:wxFogBreath 2.6s ease-in-out infinite alternate}
+#wx-card .wx-bmoon{position:absolute;left:33%;top:6%;width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9b86,#d4271f 60%,#7a0a10);animation:wxBMoon 3s ease-in-out infinite alternate}
+@keyframes wxBMoon{from{box-shadow:0 0 12px 3px rgba(255,50,40,.55)}to{box-shadow:0 0 28px 9px rgba(255,60,50,.9)}}
+#wx-card .wx-ember{position:absolute;bottom:-4%;width:3px;height:3px;border-radius:50%;background:#ff7a3c;box-shadow:0 0 5px 1px #ff5a2a;opacity:0;animation:wxEmber var(--dur,3s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes wxEmber{0%{bottom:-4%;opacity:0}15%{opacity:1}100%{bottom:104%;opacity:0;transform:translateX(12px)}}
+#collection-grid .mut-fx.sakura{background:radial-gradient(3px 3px at 25% 20%,#ffd6e4,transparent),radial-gradient(3px 3px at 70% 45%,#ffc2d8,transparent),radial-gradient(3px 3px at 40% 78%,#ffd6e4,transparent),linear-gradient(180deg,rgba(255,200,222,.35),rgba(255,170,200,.18))}
+#collection-grid .mut-fx.sandstorm{background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,224,170,.35) 9px 10px),linear-gradient(180deg,rgba(214,160,92,.4),rgba(176,118,52,.45))}
+#collection-grid .mut-fx.bloodmoon{background:none;box-shadow:none;animation:none}
+@keyframes bmPulse{from{box-shadow:inset 0 0 18px 5px rgba(255,40,45,.42),inset 0 0 2px 1px rgba(255,110,110,.45)}to{box-shadow:inset 0 0 32px 10px rgba(255,55,60,.7),inset 0 0 4px 2px rgba(255,150,150,.7)}}
+.bm-bats{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.bm-bat{position:absolute;left:-12%;top:var(--y,30%);width:16px;height:8px;background:#160004;border-radius:50% 50% 40% 40%;opacity:0;animation:bmFly var(--d,4s) linear infinite;animation-delay:var(--dl,0s)}
+.bm-bat::before,.bm-bat::after{content:"";position:absolute;top:0;width:10px;height:7px;background:#160004;border-radius:60% 40% 70% 30%}
+.bm-bat::before{left:-8px;transform:rotate(-14deg)}
+.bm-bat::after{right:-8px;transform:rotate(14deg)}
+@keyframes bmFly{0%{left:-12%;transform:translateY(0) rotate(-8deg) scale(.8);opacity:0}12%{opacity:.9}50%{transform:translateY(-9px) rotate(6deg) scale(1)}88%{opacity:.9}100%{left:112%;transform:translateY(5px) rotate(-6deg) scale(1.05);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bm-bat{animation:none!important;display:none}}
+@media(prefers-reduced-motion:reduce){#wx-card .wx-petal,#wx-card .wx-sandstreak,#wx-card .wx-ember,#wx-card .wx-bmoon{animation:none!important}}
 #collection-grid .mut-fx.heavenly{background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.9),rgba(255,244,190,.28) 60%,transparent 80%);animation:wxHoly 3s ease-in-out infinite alternate}
+#music-favs{width:min(620px,calc(100vw - 24px))}
+#music-favs-list{max-height:30vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.music-sub{font-size:10px;letter-spacing:1px;color:#555;margin:4px 0}
+#music-search-row{display:flex;gap:6px;margin:8px 0}
+#music-search-input{flex:1;min-width:0;border:2px solid #111;background:#fff;color:#111;padding:9px;font:inherit;font-size:12px}
+#music-search-btn{border:2px solid #111;background:#fff;color:#111;font:inherit;font-size:11px;padding:8px 10px;cursor:pointer}
+#music-search-btn:hover{background:#111;color:#fff}
+#music-search-status{min-height:14px;font-size:10px;color:#555;margin-bottom:4px}
+#music-search-results{max-height:26vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+#music-search-results:empty{display:none}
+.music-row{display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:center;border:2px solid #111;background:#fff;color:#111;padding:5px;text-align:left;cursor:pointer;font:inherit;min-width:0}
+.music-star{border:2px solid #111;background:#fff;color:#111;font-size:16px;width:34px;height:34px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.music-star.on{background:#ffd84a;color:#111}
+.music-star:hover{background:#111;color:#fff}
+#music-favs .panel-header{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.music-row:hover,.music-row.active{background:#111;color:#fff}
+.music-row img{width:54px;height:54px;object-fit:cover;border:1px solid #111;display:block;background:#eee}
+.music-row .mt{font-size:12px;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-row .ma{font-size:9px;opacity:.7;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#music-menu button{display:block;width:100%;text-align:left;white-space:nowrap;margin:2px 0}
+#max-hud #music-cover{display:block}
+body.shop-visible #max-hud #music-cover{display:block}
+@media(max-width:760px){#max-hud #music-cover{width:48px;height:48px}}
+@media(min-width:761px) and (max-width:1024px){#max-hud #music-cover{width:56px;height:56px}}
 </style>
 </head>
 <body>
@@ -831,7 +854,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 <script>
 (function(){
 "use strict";
-/* Safari/iPad fallback: older iOS has no <dialog>.showModal() */
+
 try{
   if(!window.HTMLDialogElement){
     Element.prototype.showModal=function(){this.setAttribute("open","");this.style.display="block";this.style.position="fixed";this.style.inset="0";this.style.margin="auto";this.style.zIndex="99998"};
@@ -998,7 +1021,7 @@ setTimeout(()=>{if(!done)window.bootFail("timeout")},20000);
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = "max_click_simulator_v3"; // Keep the original save key.
+const STORAGE_KEY = "max_click_simulator_v3";
 const BACKUP_KEY = "max_click_simulator_v3_backup";
 const OLD_STORAGE_KEY = "max_click_simulator_count";
 const SOUND_STORAGE_KEY = "max_click_simulator_sound";
@@ -1006,31 +1029,28 @@ const MUSIC_VOLUME_STORAGE_KEY = "max_click_simulator_music_volume";
 const SFX_VOLUME_STORAGE_KEY = "max_click_simulator_sfx_volume";
 const TOTAL_IMAGES = 10, TOTAL_SOUNDS = 5, COMBO_WINDOW = 850;
 const COMMON_IMAGES = [1,2,3];
-const SPECIAL_ID = 14; // MOON BLUE special card -> maxspecialcard1.png (no colour in the png, colour comes from CSS effects)
-const SLY_ID = 35;    // SECRET SLY card -> sly1.png (1 in 1,000,000 clicks)
-const GOLD_EXTRA_IDS=Array.from({length:17},(_,i)=>i+15); // max15.png ... max31.png: drop them next to the HTML and they join the Gold Egg
-const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID,SLY_ID,...GOLD_EXTRA_IDS,32,33,34]; // 32-34 = new eggs-only MAX (max32.jpg, max33.png, max34.png)
-const MUTATION_CHANCE = 0.001; // 0.1% per manual click: about 1 in 1,000 clicks.
-const SPECIAL_CHANCE = 1/134000; // MOON BLUE special: 1 in 134,000 manual clicks.
-const SLY_CHANCE = 1/1000000; // SECRET SLY: 1 in 1,000,000 manual clicks (x100 multiplier).
-const LEGENDARY_MUTATION_CHANCE = 0.01; // 1% of mutation drops are MAX10.
+const SPECIAL_ID = 14;
+const SLY_ID = 35;
+const GOLD_EXTRA_IDS=Array.from({length:17},(_,i)=>i+15);
+const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID,SLY_ID,...GOLD_EXTRA_IDS,32,33,34];
+const MUTATION_CHANCE = 0.001;
+const SPECIAL_CHANCE = 1/134000;
+const SLY_CHANCE = 1/1000000;
+const LEGENDARY_MUTATION_CHANCE = 0.01;
 const EGG_CHANCE=.008, EGG_LIFETIME=30000, EGG_PITY=400, EGG_MIN_CLICKS=150, EGG_PRICE=100000;
 const EGG_DELAY_MIN=300000, EGG_DELAY_MAX=600000;
-// ===== EGGS: silver (cheap) < rainbow (original) < gold (premium). Edit prices / pools / odds here. =====
 const EGGS={
   silver:{shop:true,label:"SILVER EGG",fallback:"SILVER<br>EGG",price:25000,offerWeight:35,ad:"silveregg.png",egg:"silveregg.png",
     pool:[{id:5,weight:18},{id:6,weight:18},{id:7,weight:14},{id:8,weight:14},{id:9,weight:8},{id:10,weight:8},{id:32,weight:20}]},
   rainbow:{shop:false,label:"RAINBOW EGG",fallback:"RAINBOW<br>MAX EGG",price:EGG_PRICE,offerWeight:45,ad:"rainbowmaxeggad.png",egg:"rainbowmaxegg.png",
     pool:[{id:11,weight:60},{id:12,weight:30},{id:13,weight:10}]},
   gold:{shop:true,label:"GOLD EGG",fallback:"GOLD<br>EGG",price:250000,offerWeight:20,ad:"goldegg.png",egg:"goldegg.png",
-    // GOLD pool never contains the Rainbow Egg MAX (11-13). Extra MAX files max15..max31 are added automatically if they exist (see GOLD_EXTRA_IDS).
     pool:[{id:33,weight:30},{id:34,weight:10},{id:32,weight:14},{id:9,weight:23},{id:10,weight:23}]},
   red:{shop:true,label:"RED EGG",fallback:"RED<br>EGG",price:20000000,offerWeight:6,ad:"redegg.png",egg:"redegg.png",
-    // Very expensive top-tier egg: MAX 21/22/23/25 are MYTHIC x8+; Moon Blue (14) is the ultra-rare x25 chase card.
     pool:[{id:21,weight:26},{id:22,weight:26},{id:23,weight:22},{id:25,weight:22},{id:14,weight:4},{id:34,weight:6}]}
 };
 const GOLD_EXTRA_WEIGHT=12;
-const IMG_OK={}; // filled by the preloader below: which extra images really exist
+const IMG_OK={};
 const EGG_IDS=[...new Set([...Object.values(EGGS).flatMap(e=>e.pool.map(p=>p.id)),...GOLD_EXTRA_IDS])].filter(id=>id>=11);
 function eggPool(type){
   const e=EGGS[type||eggType]||EGGS.rainbow;
@@ -1038,7 +1058,7 @@ function eggPool(type){
   return [...e.pool,...GOLD_EXTRA_IDS.filter(id=>IMG_OK[id]).map(id=>({id,weight:GOLD_EXTRA_WEIGHT}))];
 }
 function isEggMax(id){return EGG_IDS.includes(id)}
-let eggType="rainbow"; // type of the egg currently on offer / being hatched (in memory only, like the offer itself)
+let eggType="rainbow";
 function eggPrice(type){const e=EGGS[type||eggType]||EGGS.rainbow;return Math.round(e.price*(1-.1*perk("egg")))}
 function cheapestEggPrice(){return Math.min(...Object.keys(EGGS).map(k=>eggPrice(k)))}
 function pickEggType(){
@@ -1048,17 +1068,12 @@ function pickEggType(){
   for(const k of keys){r-=EGGS[k].offerWeight;if(r<0)return k}
   return keys[0];
 }
-// BIG UPDATE 6 helpers: DOUBLE FOREVER (x2 click/auto/luck) + new perks. perk() is try/catch safe before load.
 function dbl(){return perk("double")?2:1}
 function clickPerkMult(){return dbl()*(1+.1*perk("power"))}
 function autoPerkMult(){return dbl()*(1+.1*perk("autoboost"))}
 function weatherLuck(){return dbl()*(1+.2*perk("storm"))}
 function eggDelay(){return EGG_DELAY_MIN+Math.floor(Math.random()*(EGG_DELAY_MAX-EGG_DELAY_MIN+1))}
-// MAX1-MAX9 are Common. MAX10 is Legendary.
-// MAX11-MAX13 come from the Rainbow Egg, but their rarities use only the
-// normal four-tier system: Common, Rare, Epic and Legendary.
 const MAX_META={
-  // MAX1-4 COMMON (default), MAX5-6 RARE, MAX7-8 EPIC, MAX9-10 LEGENDARY
   5:{rarity:"RARE",multiplier:1.5,sellValue:100},
   6:{rarity:"RARE",multiplier:1.5,sellValue:100},
   7:{rarity:"EPIC",multiplier:2,sellValue:200},
@@ -1069,22 +1084,17 @@ const MAX_META={
   12:{rarity:"EPIC",multiplier:2,sellValue:5000},
   13:{rarity:"LEGENDARY",multiplier:3,sellValue:15000},
   14:{rarity:"SECRET",multiplier:25,sellValue:500000},
-  // RED EGG SECRET/MYTHIC cards — minimum x8 multipliers
   21:{rarity:"MYTHIC",multiplier:8,sellValue:250000},
   22:{rarity:"MYTHIC",multiplier:8,sellValue:250000},
   23:{rarity:"MYTHIC",multiplier:8,sellValue:250000},
   25:{rarity:"MYTHIC",multiplier:8,sellValue:250000},
-  // 15-31 (optional extra Gold Egg MAX): generic LEGENDARY stats, see below
-  32:{rarity:"EPIC",multiplier:2.5,sellValue:3000},        // SILVER EGG
-  33:{rarity:"LEGENDARY",multiplier:4,sellValue:40000},   // GOLD EGG
-  34:{rarity:"MYTHIC",multiplier:6,sellValue:120000},     // GOLD EGG (rarest)
-  35:{rarity:"SECRET",multiplier:100,sellValue:5000000}   // SECRET SLY (1 in 1,000,000 clicks)
+  32:{rarity:"EPIC",multiplier:2.5,sellValue:3000},
+  33:{rarity:"LEGENDARY",multiplier:4,sellValue:40000},
+  34:{rarity:"MYTHIC",multiplier:6,sellValue:120000},
+  35:{rarity:"SECRET",multiplier:100,sellValue:5000000}
 };
 function getMaxMeta(id){return MAX_META[id]||(id>=15&&id<=31?{rarity:"LEGENDARY",multiplier:3.5,sellValue:20000}:{rarity:"COMMON",multiplier:1,sellValue:25})}
-// ===== WEATHER MUTATIONS =====
-// A mutation can only be rolled while its own weather is active, on the EQUIPPED MAX, once per type.
-// Mutations are permanent, stack by multiplication, and a MAX can hold all five.
-const WEATHER_ORDER=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","heavenly"];
+const WEATHER_ORDER=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon","heavenly"];
 const WEATHER_DEFS={
   windy: {label:"WINDY", chance:.005, mult:1.25,color:"#5fd1b8",chip:"#b8f1e4"},
   rainy: {label:"RAINY", chance:.004, mult:1.5, color:"#4f8fd9",chip:"#bcd8fb"},
@@ -1096,13 +1106,13 @@ const WEATHER_DEFS={
   snowy:   {label:"SNOWY",   chance:.0035,mult:1.6,color:"#cfe8ff",chip:"#eaf5ff"},
   sunny:   {label:"SUNNY",   chance:.0045,mult:1.3,color:"#ffd34d",chip:"#fff0a8"},
   heatwave:{label:"HEATWAVE",chance:.002, mult:2.2,color:"#ff6a3d",chip:"#ffc2a8"},
-  // SECRET WEATHER: ultra rare, never shows in the forecast, x50 mutation.
+  sakura:    {label:"SAKURA",    chance:.0035,mult:1.6,color:"#ff8fb3",chip:"#ffd3e2"},
+  sandstorm: {label:"SANDSTORM", chance:.0025,mult:1.9,color:"#c98a3d",chip:"#f0d3a0"},
+  bloodmoon: {label:"BLOOD MOON",chance:.0008,mult:4,  color:"#c0151f",chip:"#ff9ea0"},
   heavenly:{label:"HEAVENLY",chance:1,mult:50,color:"#fff6c9",chip:"#ffffff"},
-  // SHOWERS: they do not roll a normal mutation, they roll a permanent GOLD / RAINBOW tier (see TIER_DEFS).
   goldshower:   {label:"GOLDEN SHOWER", chance:.003, mult:5,  tier:"gold",   color:"#e2ac20",chip:"#ffe08a"},
   rainbowshower:{label:"RAINBOW SHOWER",chance:.0015,mult:10, tier:"rainbow",color:"#af65ff",chip:"#e3c4ff"}
 };
-// GOLD = x5 and RAINBOW = x10 on top of ALL the weather mutations of that MAX. Permanent. Rainbow replaces gold.
 const TIER_DEFS={
   gold:   {label:"GOLD",   mult:5, rank:1,color:"#e2ac20",chip:"#ffe08a"},
   rainbow:{label:"RAINBOW",mult:10,rank:2,color:"#af65ff",chip:"linear-gradient(90deg,#ffb3c1,#fff3a8,#b5f5d4,#b8dcff,#e3c4ff)"}
@@ -1129,7 +1139,6 @@ function updateFeFlag(){
 }
 async function assignFirstEdition(inv){
   if(!inv||!FE_IDS.includes(inv.id)||!sbCurrentUser())return;
-  // only ONE copy per player per MAX may carry the first-edition flag
   if(state.inventory.some(i=>i.id===inv.id&&i.fe))return;
   try{
     const slot=Number(await sbRequest("/rest/v1/rpc/claim_first_edition",{method:"POST",body:JSON.stringify({p_max_id:inv.id})}));
@@ -1175,9 +1184,8 @@ function equippedMultiplier(){const it=equippedItem();return it?itemMultiplier(i
 const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpeg",35:"sly1.jpeg"};
 function maxSrc(id){return MAX_FILES[id]||`max${id}.png`}
 const EGG_MAXES=EGGS.rainbow.pool;
-const LIMIT = Number.MAX_VALUE; // practically no cap (was MAX_SAFE_INTEGER ~9Qa)
+const LIMIT = Number.MAX_VALUE;
 const isInt = n => typeof n === "number" && Number.isFinite(n) && Number.isInteger(n);
-// ===== NUMBER SHORTENING (K / M / B / T / Qa ...) — toggle in SETTINGS, default ON =====
 const ABBREV_KEY="maxNumberAbbrev";
 let abbrevOn=true;try{abbrevOn=localStorage.getItem(ABBREV_KEY)!=="off"}catch{}
 const NUM_SUFFIX=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
@@ -1197,16 +1205,14 @@ function fmtBig(n,commas){
   v=Math.floor(v*100)/100;
   return (neg?"-":"")+String(v)+NUM_SUFFIX[t];
 }
-window.fmtBig=fmtBig;
-// REBIRTH INTEGRATION: keep all auto-clicker code, levels and historical progress.
-// Future rebirth unlock can replace this gate. On unlock, reset autoTimestamp to
-// Date.now(), autoRemainder to 0, saveGame(), checkShopUnlocks(), updateUI(), startAuto().
+
 function isAutoEnabled(){return false}
 const safe = (n, fallback = 0) => isInt(n) && n >= 0 ? n : fallback;
 const asInt = (n,fallback=0) => (typeof n === "number" || (typeof n === "string" && /^\d+$/.test(n))) ? safe(Number(n),fallback) : fallback;
 const plus = (a,b) => Math.min(LIMIT,a+b);
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
-function write(key,value){try{localStorage.setItem(key,String(value));return localStorage.getItem(key)===String(value)}catch(e){console.warn("Could not save MAX data",e);return false}}
+var __wiping=false;
+function write(key,value){if(__wiping)return false;try{localStorage.setItem(key,String(value));return localStorage.getItem(key)===String(value)}catch(e){return false}}
 function parseSave(raw){
   try{const s=JSON.parse(raw);return s && typeof s==="object" && !Array.isArray(s) && asInt(s.balance,-1)>=0 ? s:null}catch{return null}
 }
@@ -1230,7 +1236,6 @@ function sanitizeInventory(rawInventory,legacyEggs,equippedImage){
     const oldEquipped=asInt(equippedImage);
     if(MAX_IDS.includes(oldEquipped)&&!items.some(item=>item.id===oldEquipped))add(oldEquipped,0);
   }
-  // FIRST EDITION is one copy per player per MAX id — never two flags on the same card.
   const seenFe=new Set();
   for(const it of items){
     if(!it.fe)continue;
@@ -1243,7 +1248,6 @@ function loadGame(raw){
   const old=asInt(read(OLD_STORAGE_KEY));
   const s=parseSave(raw)||{balance:old,total:old,manual:old};
   const balance=asInt(s.balance,old),level=asInt(s.autoLevel);
-  // V4.4 used clickLevel. Also accept older numeric-string and power-only saves.
   const storedPower=asInt(s.clickPower,1);
   const clickLevel=asInt(s.clickLevel,asInt(s.mousePowerLevel,Math.max(0,storedPower-1)));
   const inventory=sanitizeInventory(s.inventory,s.eggCollection,s.equippedImage);
@@ -1257,10 +1261,14 @@ function getSavedRaw(){
   if(b && asInt(b.revision)>asInt(m.revision))return backup;
   return main;
 }
-let lastSavedRaw=getSavedRaw();
-let state=loadGame(lastSavedRaw),soundEnabled=read(SOUND_STORAGE_KEY)!=="off";
+const FORCE_FRESH_KEY="max_click_simulator_force_fresh";
+const GLOBAL_RESET_KEY="max_click_simulator_global_reset";
+let forceFreshReset=read(FORCE_FRESH_KEY)==="1";
+let lastGlobalReset="";
+try{lastGlobalReset=localStorage.getItem(GLOBAL_RESET_KEY)||""}catch{}
+let lastSavedRaw=forceFreshReset?null:getSavedRaw();
+let state=loadGame(forceFreshReset?"":lastSavedRaw),soundEnabled=read(SOUND_STORAGE_KEY)!=="off";
 function snapshot(){
-  // Keep quests, daily progress, rebirths, RP and perks inside the main save/export too.
   let bigUpdate={};
   try{const saved=JSON.parse(read("max_click_simulator_bigupdate3")||"{}");if(saved&&typeof saved==="object"&&!Array.isArray(saved))bigUpdate=saved}catch{}
   return {...state,bigUpdate,clickPower:plus(state.clickLevel,1),schemaVersion:14};
@@ -1278,13 +1286,11 @@ function saveGame(){
 }
 const frame=$("max-visual"),maxButton=$("max-button"),maxImage=$("max"),counter=$("counter"),income=$("income"),comboDisplay=$("combo"),shop=$("shop"),card=$("shop-card"),buyButton=$("buy-button"),panel=$("achievements-panel"),achButton=$("achievements-button"),soundButton=$("sound-button");
 const settingsPanel=$("settings-panel");
-// SETTINGS: should newly dropped MAX (mutations + the 1/134K card) be equipped automatically? Default OFF.
 const AUTO_EQUIP_KEY="max_click_simulator_auto_equip";
 let autoEquipNew=read(AUTO_EQUIP_KEY)==="on";
 const autoSlot=$("auto-slot"),powerSlot=$("power-slot"),powerCard=$("power-card"),powerBuy=$("power-buy"),autoBuyToggle=$("auto-buy-toggle");
 function updateShopVisibility(){const visible=!autoSlot.hidden||!powerSlot.hidden;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden)}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
-// The displayed rarity is a queued reward, consumed by the NEXT accepted click.
 const RAINBOW_CHANCE=.01, GOLD_CHANCE=.05;
 const HIT_MULTIPLIER={normal:1,gold:2,rainbow:5};
 let lastVisualAt=-Infinity,lastVisualDuration=0;
@@ -1293,7 +1299,6 @@ function paintHit(){
   const hit=state.nextHit;
   frame.classList.toggle("gold-hit",hit==="gold");
   frame.classList.toggle("rainbow-hit",hit==="rainbow");
-  // MOON BLUE special card: colour + aura come from these two classes.
   frame.classList.toggle("moon-card",currentImage===SPECIAL_ID);
   $("max-tilt").classList.toggle("moon",currentImage===SPECIAL_ID);
   const tag=$("rarity-tag");
@@ -1323,8 +1328,6 @@ function animateHit(automatic=false){
   frame.style.setProperty("--bounce-ms",duration+"ms");
   frame.classList.add("bounce");
 }
-// Efficient binomial sampling for huge offline/automatic click batches.
-// Beta splitting uses order statistics; small batches roll each click directly.
 function randomOpen(){return Math.max(Number.MIN_VALUE,Math.random())}
 function gammaSample(shape){
   const d=shape-1/3,c=1/Math.sqrt(9*d);
@@ -1384,7 +1387,6 @@ function equipInventoryItem(uid,persist=false){
   const previousImage=currentImage;
   state.equippedUid=item.uid;state.equippedImage=item.id;currentImage=item.id;
   maxImage.src=maxSrc(item.id);frame.classList.remove("bounce");paintHit();
-  // Settle animation for the MOON BLUE card whenever it becomes the equipped card.
   if(item.id===SPECIAL_ID&&previousImage!==SPECIAL_ID)restartAnimation(maxImage,"moon-arrive");
   else if(item.id!==SPECIAL_ID)maxImage.classList.remove("moon-arrive");
   if(persist)saveGame();
@@ -1405,7 +1407,6 @@ function restoreMaxImage(){
   if(!equipped)equipped=state.inventory[0];
   if(equipped){state.equippedUid=equipped.uid;state.equippedImage=equipped.id;equipInventoryItem(equipped.uid,false)}
 }
-// Weighted mutation drops: higher rarity = lower weight.
 const MUTATION_WEIGHTS={1:22,2:22,3:22,4:14,5:7,6:5,7:3,8:2,9:1.5,10:1};
 function rollMutationMax(){
   const entries=Object.entries(MUTATION_WEIGHTS);
@@ -1414,7 +1415,6 @@ function rollMutationMax(){
   return 1;
 }
 function maybeMutateMax(){
-  // MOON BLUE special card: 1 / 134,000 per manual click. Auto-equips with a settle animation.
   if(Math.random()<SPECIAL_CHANCE*dbl()){
     const special=addInventoryItem(SPECIAL_ID);
     if(special){
@@ -1450,7 +1450,6 @@ function rollWeatherMutation(){
   const w=window.wxActiveType&&window.wxActiveType();if(!w)return false;
   const item=equippedItem();if(!item)return false;
   if(WEATHER_DEFS[w].tier){
-    // GOLDEN / RAINBOW SHOWER: permanent GOLD (x5) or RAINBOW (x10) tier. Rainbow upgrades gold, never the other way round.
     const tdef=WEATHER_DEFS[w],tier=tdef.tier,cur=itemTier(item);
     if(cur&&TIER_DEFS[cur].rank>=TIER_DEFS[tier].rank)return false;
     if(Math.random()>=tdef.chance*weatherLuck())return false;
@@ -1479,7 +1478,6 @@ function rollWeatherMutation(){
 function restartAnimation(element,name){element.classList.remove(name);void element.offsetWidth;element.classList.add(name)}
 frame.addEventListener("animationend",e=>{if(e.animationName==="maxBounce")frame.classList.remove("bounce")});
 counter.addEventListener("animationend",e=>{if(e.animationName==="counterTick")counter.classList.remove("tick")});
-// Audio: preserve escalating and overlapping manual sounds.
 const AudioCtx=window.AudioContext||window.webkitAudioContext;
 let audioCtx=null;try{if(AudioCtx)audioCtx=new AudioCtx({latencyHint:"interactive"})}catch{}
 const buffers={},templates={},sources=new Set(),fallbacks=new Set();
@@ -1500,26 +1498,351 @@ const PLAYLIST=[
 let trackIndex=Math.floor(Math.random()*PLAYLIST.length);
 const bgMusic=new Audio();
 bgMusic.loop=false;bgMusic.preload="auto";
+const LOCAL_PLAYLIST=PLAYLIST.slice();
+let onlineMode=false,onlineLoading=false,onlineErrors=0,musicSearching=false;
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let loadSeq=0,streamActive=false,streamErrors=0,streamWantPlay=false,hlsInstance=null,hlsLibPromise=null;
+const SC_CLIENT_ID="ZQwbK1JR6Svs9xsJzQ0oDqiegz0A2U8d";
+const SC_PROXY="https://r.jina.ai/";
+const bgVideo=document.createElement("video");
+bgVideo.preload="auto";bgVideo.playsInline=true;
+bgVideo.style.cssText="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none";
+document.body.append(bgVideo);
+function stopHls(){
+  if(hlsInstance){try{hlsInstance.destroy()}catch{};hlsInstance=null}
+}
+function ensureHls(){
+  if(window.Hls)return Promise.resolve(window.Hls);
+  if(hlsLibPromise)return hlsLibPromise;
+  hlsLibPromise=new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js";
+    s.onload=()=>resolve(window.Hls);
+    s.onerror=()=>reject(new Error("hls.js failed"));
+    document.head.append(s);
+  }).catch(e=>{hlsLibPromise=null;throw e});
+  return hlsLibPromise;
+}
+bgVideo.addEventListener("playing",()=>{streamWantPlay=false;bgMusicStarted=true});
+bgVideo.addEventListener("ended",()=>{if(streamActive)nextTrack(true)});
+bgVideo.addEventListener("error",()=>{
+  if(!streamActive||!bgVideo.getAttribute("src"))return;
+  streamErrors++;
+  if(streamErrors<=2)setTimeout(()=>nextTrack(true),500);
+  else fallbackLocalMusic();
+});
+function fallbackLocalMusic(){
+  streamActive=false;onlineMode=false;streamErrors=0;streamWantPlay=false;
+  stopHls();
+  try{bgVideo.pause();bgVideo.removeAttribute("src");bgVideo.load()}catch{}
+  PLAYLIST.length=0;PLAYLIST.push(...LOCAL_PLAYLIST);
+  loadTrack(0,false);
+  notify("SOUNDCLOUD MUSIC","STREAM FAILED - LOCAL FILES");
+}
+function isMusicPlaying(){
+  if(streamActive){try{return !bgVideo.paused}catch{return false}}
+  return !bgMusic.paused;
+}
+function playResolvedStream(res,autoplay,seq){
+  if(!res||!res.url)throw new Error("No stream");
+  if(res.type==="hls"){
+    ensureHls().then(Hls=>{
+      if(seq!==loadSeq||!streamActive)return;
+      stopHls();
+      bgVideo.removeAttribute("src");
+      try{bgVideo.load()}catch{}
+      if(Hls.isSupported()){
+        hlsInstance=new Hls();
+        hlsInstance.loadSource(res.url);
+        hlsInstance.attachMedia(bgVideo);
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED,()=>{
+          if(seq!==loadSeq||!streamActive)return;
+          if(autoplay||streamWantPlay){bgVideo.volume=window.__bgFadeIn?0:musicVolume;const p=bgVideo.play();if(p&&p.catch)p.catch(()=>{})}
+        });
+        hlsInstance.on(Hls.Events.ERROR,(evt,data)=>{
+          if(!data||!data.fatal)return;
+          streamErrors++;
+          if(streamErrors<=2)setTimeout(()=>nextTrack(true),500);
+          else fallbackLocalMusic();
+        });
+      }else if(bgVideo.canPlayType("application/vnd.apple.mpegurl")){
+        bgVideo.src=res.url;
+        if(autoplay||streamWantPlay){bgVideo.volume=window.__bgFadeIn?0:musicVolume;const p=bgVideo.play();if(p&&p.catch)p.catch(()=>{})}
+      }else fallbackLocalMusic();
+    }).catch(()=>fallbackLocalMusic());
+  }else{
+    stopHls();
+    bgVideo.src=res.url;
+    bgVideo.volume=window.__bgFadeIn?0:musicVolume;
+    if(autoplay||streamWantPlay){const p=bgVideo.play();if(p&&p.catch)p.catch(()=>{})}
+  }
+}
 function loadTrack(i,autoplay=false){
-  trackIndex=i;const t=PLAYLIST[i];
+  if(!PLAYLIST.length)return;
+  const seq=++loadSeq;
+  trackIndex=((i%PLAYLIST.length)+PLAYLIST.length)%PLAYLIST.length;
+  const t=PLAYLIST[trackIndex];
+  const cover=$("music-cover");
+  cover.onerror=()=>{cover.onerror=null;cover.src="music1.jpg"};
+  cover.src=t.cover||"music1.jpg";
+  cover.title="Right-click / long-press: MUSIC MENU";
+  $("music-title").textContent=t.title||"Unknown track";
+  if(t.scId){
+    streamActive=true;streamErrors=0;streamWantPlay=!!(autoplay&&soundEnabled);
+    stopHls();
+    try{bgMusic.pause()}catch{}
+    try{bgVideo.pause();bgVideo.removeAttribute("src");bgVideo.load()}catch{}
+    $("music-title").textContent="LOADING: "+(t.title||"Unknown track");
+    resolveScStream(t.scId).then(res=>{
+      if(seq!==loadSeq||!streamActive)return;
+      $("music-title").textContent=t.title||"Unknown track";
+      try{playResolvedStream(res,autoplay,seq)}catch(e){fallbackLocalMusic()}
+    }).catch(()=>{
+      if(seq===loadSeq){
+        streamErrors++;
+        if(streamErrors<=5)setTimeout(()=>nextTrack(true),300);
+        else fallbackLocalMusic();
+      }
+    });
+    return;
+  }
+  streamActive=false;streamWantPlay=false;
+  stopHls();
+  try{bgVideo.pause();bgVideo.removeAttribute("src");bgVideo.load()}catch{}
   bgMusic.src=t.src;
-  $("music-cover").src=t.cover;$("music-title").textContent=t.title;
-  if(autoplay&&soundEnabled){const r=bgMusic.play();if(r&&r.catch)r.catch(()=>{})}
+  if(autoplay&&soundEnabled){
+    bgMusic.volume=window.__bgFadeIn?0:musicVolume;
+    const r=bgMusic.play();if(r&&r.catch)r.catch(()=>{});
+  }
 }
-function skipTrack(){
-  let n;do{n=Math.floor(Math.random()*PLAYLIST.length)}while(PLAYLIST.length>1&&n===trackIndex);
-  loadTrack(n,true);
+function nextTrack(force=false){
+  if(PLAYLIST.length<=1)return;
+  const play=force||isMusicPlaying()||bgMusicStarted;
+  loadTrack(trackIndex+1,play&&soundEnabled);
 }
-bgMusic.addEventListener("ended",skipTrack);
-bgMusic.addEventListener("error",()=>{if(PLAYLIST.length>1)setTimeout(skipTrack,500)});
+function prevTrack(){
+  if(PLAYLIST.length<=1)return;
+  loadTrack(trackIndex-1,isMusicPlaying()&&soundEnabled);
+}
+function togglePlayback(){
+  if(streamActive){
+    try{
+      if(!bgVideo.src&&!hlsInstance){streamWantPlay=true;return}
+      if(bgVideo.paused){streamWantPlay=true;bgVideo.volume=musicVolume;const p=bgVideo.play();if(p&&p.catch)p.catch(()=>{})}
+      else{streamWantPlay=false;bgVideo.pause()}
+    }catch{}
+    return;
+  }
+  if(bgMusic.paused){unlockAudio();bgMusic.volume=musicVolume;const p=bgMusic.play();if(p&&p.catch)p.catch(()=>{});}
+  else bgMusic.pause();
+}
+bgMusic.addEventListener("ended",()=>nextTrack(true));
+bgMusic.addEventListener("error",()=>{
+  if(onlineMode){
+    onlineErrors++;
+    if(onlineErrors<=3){setTimeout(()=>nextTrack(true),600);return}
+    onlineMode=false;onlineErrors=0;
+    PLAYLIST.length=0;PLAYLIST.push(...LOCAL_PLAYLIST);
+    loadTrack(0,false);
+    notify("ONLINE MUSIC","STREAM FAILED - LOCAL PLAYLIST");
+    return;
+  }
+  if(PLAYLIST.length>1)setTimeout(()=>nextTrack(true),600);
+});
 loadTrack(trackIndex);
+
+const MUSIC_TERMS=["The Weeknd","Drake","Taylor Swift","Billie Eilish","pop remix","rap hits","rock classics","electronic music","türkçe pop","indie hits","jazz classics","r&b hits"];
+function randomMusicTerm(){return MUSIC_TERMS[Math.floor(Math.random()*MUSIC_TERMS.length)]}
+async function scGet(target){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const res=await fetch(SC_PROXY+target,{signal:ctrl.signal,cache:"no-store"});
+    const text=await res.text();
+    const start=text.indexOf("{");
+    const end=text.lastIndexOf("}");
+    if(start<0||end<=start)throw new Error("SoundCloud proxy failed");
+    return JSON.parse(text.slice(start,end+1));
+  }finally{clearTimeout(timer)}
+}
+function scUrl(path,params){
+  const u=new URL("https://api-v2.soundcloud.com"+path);
+  u.searchParams.set("client_id",SC_CLIENT_ID);
+  for(const k in params||{})u.searchParams.set(k,params[k]);
+  return u.toString();
+}
+function mapScTrack(t){
+  if(!t||!t.id||t.streamable===false||t.policy==="SNIP"||t.policy==="BLOCK")return null;
+  const len=Math.round((Number(t.duration)||0)/1000);
+  if(len&&(len<45||len>900))return null;
+  const cover=(t.artwork_url||t.user?.avatar_url||"").replace("-large","-t500x500");
+  return {
+    id:String(t.id),
+    scId:String(t.id),
+    src:"",
+    cover,
+    title:`${t.title||"Unknown"} - ${(t.user&&t.user.username)||""}`,
+    artist:(t.user&&t.user.username)||"",
+    duration:len,
+    page:t.permalink_url||"",
+    online:true
+  };
+}
+async function fetchScSearch(term,limit=30){
+  const data=await scGet(scUrl("/search/tracks",{q:term,limit}));
+  return (data.collection||[]).map(mapScTrack).filter(Boolean).slice(0,limit);
+}
+async function resolveScStream(id){
+  const meta=await scGet(scUrl(`/tracks/${encodeURIComponent(id)}`));
+  const full=Number(meta.full_duration)||0,dur=Number(meta.duration)||0;
+  if(meta.policy==="SNIP"||meta.policy==="BLOCK"||(full&&dur&&full-dur>5000))throw new Error("Preview only");
+  const transcodings=(meta.media&&meta.media.transcodings)||[];
+  const hls=transcodings.find(x=>x.format&&x.format.protocol==="hls");
+  const prog=transcodings.find(x=>x.format&&x.format.protocol==="progressive");
+  const pick=hls||prog;
+  if(!pick)throw new Error("No SoundCloud stream");
+  const auth=meta.track_authorization?`&track_authorization=${encodeURIComponent(meta.track_authorization)}`:"";
+  const out=await scGet(pick.url+(pick.url.includes("?")?"&":"?")+`client_id=${SC_CLIENT_ID}${auth}`);
+  if(!out.url)throw new Error("No stream URL");
+  return {url:out.url,type:pick.format.protocol};
+}
+async function refreshOnlineMusic(manual=false){
+  if(onlineLoading)return;
+  onlineLoading=true;
+  if(manual)notify("MUSIC","LOADING SOUNDCLOUD SONGS...");
+  try{
+    let tracks=[];
+    for(const term of [randomMusicTerm(),"top hits","billboard hot 100"]){
+      try{tracks=await fetchScSearch(term,30)}catch(e){}
+      if(tracks.length)break;
+    }
+    if(!tracks.length)throw new Error("no tracks");
+    const wasPlaying=isMusicPlaying();
+    shuffleArr(tracks);
+    PLAYLIST.length=0;PLAYLIST.push(...tracks);
+    onlineMode=true;streamErrors=0;trackIndex=-1;
+    loadTrack(0,wasPlaying&&soundEnabled);
+    if(manual)notify("SOUNDCLOUD MUSIC",tracks.length+" FULL SONGS");
+  }catch(e){
+    if(manual)notify("MUSIC","SOUNDCLOUD UNAVAILABLE - LOCAL FILES");
+  }finally{onlineLoading=false}
+}
+
+const FAV_KEY="max_click_simulator_music_favs";
+function loadFavs(){
+  try{const raw=read(FAV_KEY);const arr=raw?JSON.parse(raw):[];return Array.isArray(arr)?arr.filter(t=>t&&t.id):[]}catch{return[]}
+}
+let FAVS=loadFavs(),searchTracks=[];
+function saveFavs(){write(FAV_KEY,JSON.stringify(FAVS))}
+function isFav(t){return !!t&&FAVS.some(f=>String(f.id)===String(t.id))}
+function toggleFav(t){
+  if(!t||!t.id)return false;
+  const i=FAVS.findIndex(f=>String(f.id)===String(t.id));
+  if(i>=0)FAVS.splice(i,1);else FAVS.unshift(t);
+  saveFavs();renderFavs();renderSearchResults();
+  notify(i>=0?"REMOVED FROM FAVS":"ADDED TO FAVS",t.title||"");
+  return i<0;
+}
+const favsDlg=document.createElement("dialog");favsDlg.id="music-favs";favsDlg.className="egg-dialog";
+favsDlg.innerHTML=`<div class="panel-header"><h2>MUSIC FAVS</h2><button id="music-favs-random" type="button">RANDOM</button><button id="music-favs-close" type="button">X</button></div><div id="music-search-row"><input id="music-search-input" type="search" placeholder="Search song or artist..." autocomplete="off"><button id="music-search-btn" type="button">SEARCH</button></div><div id="music-search-status"></div><div id="music-search-results"></div><div class="music-sub">FAVORITES</div><div id="music-favs-list"></div><p class="collection-note">Full songs from SoundCloud. Search, tap ☆ to save a favorite, then PLAY FAVS.</p>`;
+document.body.append(favsDlg);
+function makeMusicRow(t,opts){
+  const row=document.createElement("div");row.className="music-row";row.tabIndex=0;row.setAttribute("role","button");
+  const img=document.createElement("img");img.alt="";img.draggable=false;img.src=t.cover||"music1.jpg";
+  img.addEventListener("error",()=>{img.onerror=null;img.src="music1.jpg"},{once:true});
+  const info=document.createElement("span");const mt=document.createElement("b");mt.className="mt";mt.textContent=t.title||"Unknown";
+  const ma=document.createElement("small");ma.className="ma";ma.textContent=opts.label||"";info.append(mt,ma);
+  const star=document.createElement("button");star.type="button";star.className="music-star"+(isFav(t)?" on":"");
+  star.textContent=isFav(t)?"★":"☆";star.title="Favorite";
+  star.addEventListener("click",e=>{e.stopPropagation();toggleFav(t);star.textContent=isFav(t)?"★":"☆";star.classList.toggle("on",isFav(t))});
+  row.append(img,info,star);
+  row.addEventListener("click",()=>opts.play());
+  row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();opts.play()}});
+  return row;
+}
+function playSearchTrack(t){
+  const i=searchTracks.findIndex(x=>String(x.id)===String(t.id));
+  if(i<0)return;
+  PLAYLIST.length=0;PLAYLIST.push(...searchTracks);
+  onlineMode=true;onlineErrors=0;
+  loadTrack(i,true);
+  const s=$("music-search-status");if(s)s.textContent="PLAYING: "+(t.title||"");
+}
+function renderSearchResults(){
+  const results=$("music-search-results");if(!results)return;
+  results.replaceChildren();
+  for(const t of searchTracks.slice(0,20))results.append(makeMusicRow(t,{label:"FULL SONG · CLICK TO PLAY",play:()=>playSearchTrack(t)}));
+}
+function playFav(t){
+  const i=FAVS.findIndex(f=>String(f.id)===String(t.id));
+  if(i<0)return;
+  PLAYLIST.length=0;PLAYLIST.push(...FAVS);
+  onlineMode=true;onlineErrors=0;
+  loadTrack(i,true);
+}
+function renderFavs(){
+  const list=$("music-favs-list");if(!list)return;
+  list.replaceChildren();
+  if(!FAVS.length){const e=document.createElement("div");e.className="collection-note";e.textContent="NO FAVORITES YET - SEARCH A SONG AND TAP ☆";list.append(e);return}
+  for(const t of FAVS)list.append(makeMusicRow(t,{label:"FAVORITE · CLICK TO PLAY",play:()=>playFav(t)}));
+}
+function playFavs(){
+  if(!FAVS.length){notify("FAVS","NO FAVORITES YET");openFavs(true);return}
+  PLAYLIST.length=0;PLAYLIST.push(...FAVS);
+  onlineMode=true;onlineErrors=0;
+  loadTrack(0,true);
+  notify("FAVS","PLAYING "+FAVS.length+" FAVORITES");
+}
+function openFavs(focus=false){
+  renderFavs();renderSearchResults();
+  try{if(!favsDlg.open)favsDlg.showModal()}catch{}
+  if(focus)setTimeout(()=>{const i=$("music-search-input");if(i)i.focus()},80);
+}
+async function searchOnlineMusic(term){
+  if(musicSearching)return;
+  term=String(term||"").trim();if(!term)return;
+  musicSearching=true;
+  const status=$("music-search-status");
+  if(status)status.textContent="SEARCHING...";
+  searchTracks=[];renderSearchResults();
+  try{
+    searchTracks=await fetchScSearch(term,30);
+    if(!searchTracks.length){if(status)status.textContent="NO RESULTS";return}
+    if(status)status.textContent=searchTracks.length+" FULL SONGS · CLICK TO PLAY";
+    renderSearchResults();
+  }catch(e){
+    if(status)status.textContent="SOUNDCLOUD SEARCH FAILED";
+  }finally{musicSearching=false}
+}
+favsDlg.addEventListener("click",e=>{if(e.target===favsDlg)favsDlg.close()});
+$("music-favs-close").addEventListener("click",()=>favsDlg.close());
+$("music-favs-random").addEventListener("click",()=>refreshOnlineMusic(true));
+const musicSearchInput=$("music-search-input"),musicSearchBtn=$("music-search-btn");
+if(musicSearchBtn)musicSearchBtn.addEventListener("click",()=>searchOnlineMusic(musicSearchInput.value));
+if(musicSearchInput)musicSearchInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchOnlineMusic(musicSearchInput.value)}});
+
 {
   const cover=$("music-cover"),menu=$("music-menu");let lp=null;
+  menu.replaceChildren();
+  for(const [act,label] of [["toggle","PLAY / PAUSE"],["next","NEXT TRACK"],["prev","PREVIOUS TRACK"],["favs","OPEN FAVS"],["playfavs","PLAY FAVS"],["fav","ADD / REMOVE FAVORITE"],["search","SEARCH SONG"],["random","RANDOM MUSIC"],["page","OPEN TRACK PAGE"]]){
+    const b=document.createElement("button");b.type="button";b.dataset.mact=act;b.textContent=label;menu.append(b);
+  }
   const open=(x,y)=>{menu.hidden=false;const r=menu.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";menu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px"};
   cover.addEventListener("contextmenu",e=>{e.preventDefault();open(e.clientX,e.clientY)});
   cover.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;const x=e.clientX,y=e.clientY;lp=setTimeout(()=>open(x,y),500)});
   for(const ev of ["pointerup","pointerleave","pointercancel"])cover.addEventListener(ev,()=>clearTimeout(lp));
-  $("music-skip").addEventListener("click",()=>{menu.hidden=true;skipTrack()});
+  menu.addEventListener("click",e=>{
+    const b=e.target.closest("button[data-mact]");if(!b)return;menu.hidden=true;
+    const act=b.dataset.mact;
+    if(act==="toggle")togglePlayback();
+    else if(act==="next")nextTrack(true);
+    else if(act==="prev")prevTrack();
+    else if(act==="favs")openFavs(false);
+    else if(act==="playfavs")playFavs();
+    else if(act==="fav"){const t=PLAYLIST[trackIndex];if(t)toggleFav(t)}
+    else if(act==="search")openFavs(true);
+    else if(act==="random")refreshOnlineMusic(true);
+    else if(act==="page"){const t=PLAYLIST[trackIndex];if(t&&t.page){try{window.open(t.page,"_blank","noopener")}catch{}}}
+  });
   document.addEventListener("pointerdown",e=>{if(!menu.hidden&&!menu.contains(e.target))menu.hidden=true},true);
 }
 const musicVolumeSlider=$("music-volume"),musicVolumeValue=$("music-volume-value");
@@ -1556,6 +1879,7 @@ function setMusicVolume(value,persist=true){
   if(!Number.isFinite(numeric))return;
   musicVolume=Math.max(0,Math.min(1,numeric/100));
   bgMusic.volume=musicVolume;
+  try{if(bgVideo)bgVideo.volume=musicVolume}catch{}
   const percent=Math.round(musicVolume*100);
   musicVolumeSlider.value=String(percent);
   musicVolumeValue.textContent=`${percent}%`;
@@ -1565,8 +1889,16 @@ setMusicVolume(musicVolume*100,false);
 let bgMusicStarted=false;
 for(let i=1;i<=TOTAL_SOUNDS;i++){const a=new Audio(`click${i}.mp3`);a.preload="auto";templates[i]=a;if(audioCtx){fetch(`click${i}.mp3`).then(r=>{if(!r.ok)throw Error("Audio unavailable");return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).then(b=>{buffers[i]=b}).catch(()=>{})}}
 function startBackgroundMusic(){
-  if(window.__heavenlyWx)return; // HEAVENLY owns the audio during its weather
+  if(window.__heavenlyWx)return;
   if(!soundEnabled)return;
+  if(streamActive){
+    streamWantPlay=true;bgMusicStarted=true;
+    if(bgVideo.src){
+      bgVideo.volume=window.__bgFadeIn?0:musicVolume;
+      const p=bgVideo.play();if(p&&p.catch)p.catch(()=>{});
+    }
+    return;
+  }
   bgMusic.volume=window.__bgFadeIn?0:musicVolume;
   if(bgMusicStarted && !bgMusic.paused)return;
   const start=bgMusic.play();
@@ -1590,10 +1922,9 @@ function playRareCue(hit){
   a.addEventListener("error",done,{once:true});
   a.play().catch(done);
 }
-function stopSounds(){for(const s of sources){try{s.stop()}catch{}}sources.clear();for(const a of fallbacks){a.pause();try{a.currentTime=0}catch{}}fallbacks.clear();bgMusic.pause();bgMusicStarted=false}
+function stopSounds(){for(const s of sources){try{s.stop()}catch{}}sources.clear();for(const a of fallbacks){a.pause();try{a.currentTime=0}catch{}}fallbacks.clear();bgMusic.pause();streamWantPlay=false;try{if(bgVideo)bgVideo.pause()}catch{}bgMusicStarted=false}
 function updateSound(){soundButton.textContent=soundEnabled?"SOUND: ON":"SOUND: OFF";soundButton.setAttribute("aria-pressed",String(soundEnabled))}
 function toggleSound(){soundEnabled=!soundEnabled;write(SOUND_STORAGE_KEY,soundEnabled?"on":"off");updateSound();if(soundEnabled)unlockAudio();else stopSounds()}
-// Notifications use a queue so simultaneous achievements are not lost.
 let noticeTimer=null;const notices=[];
 function notify(title,message){
   const last=notices[notices.length-1];
@@ -1602,7 +1933,6 @@ function notify(title,message){
   notices.push([title,message]);if(noticeTimer===null)nextNotice();
 }
 function nextNotice(){const n=notices.shift();if(!n){$("notification").classList.remove("visible");noticeTimer=null;return}$("notification-title").textContent=n[0];$("notification-text").textContent=n[1];$("notification").classList.add("visible");noticeTimer=setTimeout(()=>{$("notification").classList.remove("visible");noticeTimer=setTimeout(nextNotice,200)},2400)}
-// Retain all V3 achievements, plus higher upgrade targets.
 const ACHIEVEMENTS=[
 ["first_max","YOO WELCOME MAX","Click MAX for the first time.",s=>s.manual>=1,5],
 ["ten_max","MAX IS HOTTT","Earn 10 MAX in total.",s=>s.total>=10,10],
@@ -1651,7 +1981,6 @@ function renderAchievements(){
   $("achievement-summary").textContent=`${unlocked.size} / ${visibleAchievements().length} UNLOCKED`;$("progress-fill").style.width=`${100*unlocked.size/visibleAchievements().length}%`;updateStatistics();
 }
 function checkAchievements(quiet=false){
-  // Mark rewards before crediting them. Save claims and balance together.
   const claimed=new Set(state.achievementClaims);let changed=false,totalReward=0,count=0;
   let previousCount;
   do{previousCount=count;for(const [id,name,,test,reward] of visibleAchievements()){
@@ -1664,12 +1993,9 @@ function checkAchievements(quiet=false){
   if(changed){unlocked=earned();checkShopUnlocks();saveGame();updateUI();if(panel.open)renderAchievements();if(quiet)notify("ACHIEVEMENT REWARDS",`${count} UNLOCKED · +${fmtBig(totalReward)} MAX`)}
 }
 function openAchievements(){renderAchievements();if(!panel.open)panel.showModal()}
-// Unlimited upgrade sequence, not an array of hardcoded versions.
-// Vn costs n*10 MAX and replaces the previous speed with n MAX/sec.
 function price(level){return level*10}
 function canRepresentPrice(level){return isInt(price(level)) && price(level)<LIMIT}
 function getClickPower(){return plus(state.clickLevel,1)}
-// Calculate the cost of consecutive upgrades without looping through every level.
 function parseAmount(value){
   const text=String(value).trim().toUpperCase();
   if(text==="")return 1;
@@ -1725,13 +2051,11 @@ function updateShop(){
   if(!target&&!displayed)return;
   if(!displayed){enterCard(target);return}
   if(target && target.level===displayed.level){paintCard(target);return}
-  // Different version: never display two cards at the same time.
   transitioning=true;buyButton.disabled=true;card.classList.remove("enter");
   if(reducedMotion.matches){finishExit();return}
   restartAnimation(card,"exit");transitionTimer=setTimeout(finishExit,230);
 }
 card.addEventListener("animationend",e=>{if(e.animationName==="slideToRight"&&transitioning)finishExit();if(e.animationName==="slideFromRight")card.classList.remove("enter")});
-// Independent click power upgrade: Vn gives n+1 per manual click.
 let powerDisplayed=null,powerTransitioning=false,powerTransitionTimer=null;
 function desiredPower(){if(state.clickOffer>state.clickLevel)return {level:state.clickLevel+1,owned:false};if(state.clickLevel>0)return {level:state.clickLevel,owned:true};return null}
 function paintPower(target){
@@ -1761,7 +2085,6 @@ function updateAutoBuyButton(){
 let autoBuyTimer=null;
 function runAutoBuy(){
   if(!state.autoBuy||panel.open||collectionPanel.open||eggPanel.open||hatching)return;
-  // Existing purchase functions enforce unlocks, shop transitions and affordability.
   if(powerDisplayed&&!powerDisplayed.owned&&!powerTransitioning&&powerDisplayed.level===state.clickLevel+1&&purchasePlan(state.clickLevel,state.balance,parseAmount($("power-amount").value)).count){
     buyPower();
   }
@@ -1784,8 +2107,6 @@ function updateUI(){updateAutoBuyButton();paintHit();renderEggOffer();updateColl
   $("power-income").textContent=`+${Math.floor(getClickPower()*equippedMultiplier())} MAX/click`;
   updateShop();updatePowerShop();updateAchievementButton();if(panel.open)updateStatistics()}
 function addMax(amount,automatic=false){if(automatic&&!isAutoEnabled())return;const gain=Math.min(amount,LIMIT-state.balance);if(gain<=0)return;state.balance+=gain;state.total=plus(state.total,gain);if(automatic)state.auto=plus(state.auto,gain);else {state.manual=plus(state.manual,1);maybeRollEgg()}checkShopUnlocks();saveGame();updateUI();checkAchievements();}
-// Wall-clock automatic earnings: active, background and closed game time.
-// The saved timestamp and fractional MAX are committed with the balance.
 let autoTimer=null;
 function syncGame(){
   const raw=getSavedRaw();
@@ -1796,7 +2117,6 @@ function syncGame(){
 function collectAuto(now=Date.now(),force=false,animate=false){
   syncGame();
   if(!isAutoEnabled()){
-    // No income, no automatic hit rolls and no offline accumulation while locked.
     state.autoTimestamp=now;state.autoRemainder=0;
     if(force)saveGame();
     return 0;
@@ -1807,7 +2127,6 @@ function collectAuto(now=Date.now(),force=false,animate=false){
     return 0;
   }
   if(!elapsed)return 0;
-  // Integer milli-MAX arithmetic preserves fractions without rounding drift.
   const units=BigInt(elapsed)*BigInt(state.autoLevel)+BigInt(state.autoRemainder);
   const whole=units/1000n;
   if(!force&&whole===0n)return 0;
@@ -1821,8 +2140,7 @@ function collectAuto(now=Date.now(),force=false,animate=false){
 }
 function startAuto(){clearInterval(autoTimer);autoTimer=null;if(!isAutoEnabled())return;autoTimer=setInterval(()=>collectAuto(Date.now(),false,true),100)}
 document.addEventListener("visibilitychange",()=>collectAuto(Date.now(),true));
-// Closing the browser/window must also stop the music.
-function stopMusicOnExit(){try{bgMusic.pause();bgMusicStarted=false}catch{}}
+function stopMusicOnExit(){try{bgMusic.pause()}catch{}streamWantPlay=false;try{if(bgVideo)bgVideo.pause()}catch{}bgMusicStarted=false}
 window.addEventListener("pagehide",stopMusicOnExit);
 window.addEventListener("beforeunload",stopMusicOnExit);
 document.addEventListener("freeze",stopMusicOnExit);
@@ -1837,10 +2155,8 @@ function buyUpgrade(){
   state.balance-=p.cost;state.autoLevel+=p.count;state.unlockedOffer=state.autoLevel;state.autoTimestamp=Math.max(state.autoTimestamp,Date.now());
   checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`AUTO CLICKER V${state.autoLevel}`);checkAchievements();
 }
-// Manual clicking retains V3 combo, sound sequence and original bounce.
 let frenzyUntil=0;const frenzyActive=()=>performance.now()<frenzyUntil;
 let lastClick=null,lastTrigger=-Infinity,combo=0,soundIndex=1,comboTimer=null;
-// Consume the visible rarity first, then queue and persist a new one.
 function creditManualHit(){
   state.lastHit=state.nextHit;
   state.lastReward=previewManualReward();
@@ -1867,7 +2183,6 @@ function clickMax(){
 }
 maxButton.addEventListener("pointerdown",e=>{if(e.button===0||e.pointerType!=="mouse"){if(e.pointerType==="mouse"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur()}clickMax()}});maxButton.addEventListener("click",e=>{if(e.detail===0)clickMax()});maxImage.addEventListener("dragstart",e=>e.preventDefault());
 maxImage.addEventListener("animationend",e=>{if(e.animationName==="moonArrive")maxImage.classList.remove("moon-arrive")});
-// Pointer tilt reads the stable button bounds, never the moving image.
 const tilt=$("max-tilt");
 function trackCard(e){
   if(reducedMotion.matches)return;
@@ -1906,7 +2221,7 @@ for(const [id,buy,paint] of [["auto-amount",buyUpgrade,paintBuyButton],["power-a
 $("save-now").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();notify("SAVE",saveWarning?"CHECK SAVE STATUS":"GAME SAVED")});
 $("export-save").addEventListener("click",()=>{collectAuto(Date.now(),true);saveGame();const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="max-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("import-save").addEventListener("click",()=>$("save-file").click());
-$("save-file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{const raw=await file.text(),parsed=parseSave(raw);if(!parsed)throw Error("Invalid save");if(!confirm("Replace your current progress with this save?"))return;syncGame();const revision=state.revision;state=loadGame(raw);if(parsed.bigUpdate&&typeof parsed.bigUpdate==="object"&&!Array.isArray(parsed.bigUpdate)){Object.assign(bu,parsed.bigUpdate);saveBU()}restoreMaxImage();state.revision=Math.max(state.revision,revision);unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);updateUI();renderAchievements();updateRebirth();updatePerkBtn();notify("SAVE IMPORTED",saveWarning?"CHECK SAVE STATUS":"PROGRESS RESTORED")}catch(error){console.warn("Save import failed",error);notify("IMPORT FAILED","INVALID SAVE FILE")}});
+$("save-file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{const raw=await file.text(),parsed=parseSave(raw);if(!parsed)throw Error("Invalid save");if(!confirm("Replace your current progress with this save?"))return;syncGame();const revision=state.revision;state=loadGame(raw);if(parsed.bigUpdate&&typeof parsed.bigUpdate==="object"&&!Array.isArray(parsed.bigUpdate)){Object.assign(bu,parsed.bigUpdate);saveBU()}restoreMaxImage();state.revision=Math.max(state.revision,revision);unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);updateUI();renderAchievements();updateRebirth();updatePerkBtn();notify("SAVE IMPORTED",saveWarning?"CHECK SAVE STATUS":"PROGRESS RESTORED")}catch(error){notify("IMPORT FAILED","INVALID SAVE FILE")}});
 soundButton.addEventListener("click",toggleSound);musicVolumeSlider.addEventListener("input",()=>setMusicVolume(musicVolumeSlider.value));buyButton.addEventListener("click",buyUpgrade);powerBuy.addEventListener("click",buyPower);achButton.addEventListener("click",openAchievements);$("close-achievements").addEventListener("click",()=>panel.close());
 $("settings-button").addEventListener("click",()=>{if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open)return;if(!settingsPanel.open)settingsPanel.showModal()});
 $("close-settings").addEventListener("click",()=>settingsPanel.close());
@@ -1925,11 +2240,9 @@ window.addEventListener("storage",e=>{
   if(e.key===MUSIC_VOLUME_STORAGE_KEY)setMusicVolume(readMusicVolume()*100,false);
   if(e.key===SFX_VOLUME_STORAGE_KEY)setSfxVolume(readSfxVolume()*100,false);
 });
-// Rainbow Egg: repeatable rainbow MAX drops; save each copy before animation.
 const collectionPanel=$("collection-panel"),eggPanel=$("egg-panel"),eggOffer=$("egg-offer"),eggBuy=$("egg-buy");
 let hatching=false,hatchId=null,hatchUid=null,hatchIds=[],hatchTimer=null;
 let nextEggAt=Date.now()+eggDelay();
-// Never pop an old offer immediately when opening the game.
 state.eggOfferUntil=0;state.eggMisses=0;
 const missingImageFallback=(img,fallback)=>{const show=()=>{img.hidden=true;fallback.hidden=false};img.addEventListener("error",show);if(img.complete&&!img.naturalWidth)show()};
 missingImageFallback($("egg-ad"),$("egg-ad-fallback"));missingImageFallback($("hatch-egg"),$("hatch-fallback"));
@@ -1972,8 +2285,6 @@ function openInventoryMenu(uid,x,y){
   inventoryContextMenu.style.top=`${Math.max(8,Math.min(y,window.innerHeight-rect.height-8))}px`;
 }
 function removeInventoryItem(uid,mode){
-  // Work from the unique inventory UID, never from the MAX image ID.
-  // This guarantees that selling one duplicate removes exactly one copy.
   const index=state.inventory.findIndex(entry=>entry.uid===uid);
   if(index<0)return false;
   if(mode!=="sell"&&mode!=="delete")return false;
@@ -1984,14 +2295,13 @@ function removeInventoryItem(uid,mode){
   }
   const item=state.inventory[index];
   const wasEquipped=state.equippedUid===uid;
-  state.inventory.splice(index,1); // Remove only the selected UID.
+  state.inventory.splice(index,1);
   if(isEggMax(item.id)){
     const eggIndex=state.eggCollection.indexOf(item.id);
-    if(eggIndex>=0)state.eggCollection.splice(eggIndex,1); // Remove one matching copy only.
+    if(eggIndex>=0)state.eggCollection.splice(eggIndex,1);
   }
   let sale=0;
   if(mode==="sell"){
-    // Fixed base sell value: no rarity multiplier and no duplicate-count multiplier.
     sale=Math.min(itemSellValue(item),LIMIT-state.balance);
     state.balance+=sale;
     state.total=plus(state.total,sale);
@@ -2031,12 +2341,11 @@ function renderCollection(){
     const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"")+(item.id===SPECIAL_ID?" moon-item":"");button.dataset.uid=String(item.uid);
     button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${mutLabels(item).length?", "+mutLabels(item).join(" ")+" mutation":""}${equipped?", equipped":""}. Right-click for actions.`);
     const picture=document.createElement("span");picture.className="collection-picture"+(item.id===SPECIAL_ID?" moon":"");picture.append(collectibleImage(item.id));
-    // MOON BLUE card: same colour layer as the big card, full-size in the thumbnail.
     if(item.id===SPECIAL_ID){const fx=document.createElement("span");fx.className="moon-fx";fx.setAttribute("aria-hidden","true");picture.append(fx)}
     const rarity=document.createElement("span");rarity.className="collection-rarity-chip r-"+String(meta.rarity).toLowerCase().replace(/[^a-z0-9]+/g,"-");rarity.textContent=String(meta.rarity);picture.append(rarity);
     if(item.fe){const fe=document.createElement("span");fe.className="fe-flag";fe.textContent="FIRST EDITION";picture.append(fe)}
     const muts=itemMutations(item);
-    if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;for(const k of muts){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");picture.append(fx)}}
+    if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;for(const k of muts){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");if(k==="bloodmoon"){const bats=document.createElement("span");bats.className="bm-bats";for(let i=0;i<4;i++){const b=document.createElement("span");b.className="bm-bat";b.style.setProperty("--y",(12+Math.random()*68).toFixed(0)+"%");b.style.setProperty("--d",(3.2+Math.random()*2.8).toFixed(2)+"s");b.style.setProperty("--dl",(-Math.random()*4).toFixed(2)+"s");bats.append(b)}fx.append(bats)}picture.append(fx)}}
     const tier=itemTier(item);
     if(tier){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tier].color;picture.classList.add("tiered");for(const c of ["t-"+tier,"t-sheen"]){const fx=document.createElement("span");fx.className="mut-fx "+c;fx.setAttribute("aria-hidden","true");picture.append(fx)}}
     const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMultShort(itemMultiplier(item))}`;picture.append(mult);
@@ -2045,7 +2354,7 @@ function renderCollection(){
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
     button.addEventListener("click",()=>{
       if(button.dataset.longPress==="true"){button.dataset.longPress="false";return}
-      if(item.uid===state.equippedUid)return; // already equipped: do not restart the effect loops
+      if(item.uid===state.equippedUid)return;
       syncGame();if(equipInventoryItem(item.uid,true)){refreshEquippedCards();notify("EQUIPPED",`MAX ${item.id}`)}
     });
     button.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();openInventoryMenu(item.uid,e.clientX,e.clientY)});
@@ -2053,7 +2362,6 @@ function renderCollection(){
     button.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;const x=e.clientX,y=e.clientY;longPressTimer=setTimeout(()=>{button.dataset.longPress="true";openInventoryMenu(item.uid,x,y)},550)});
     const cancelLongPress=()=>{clearTimeout(longPressTimer)};
     button.addEventListener("pointerup",cancelLongPress);button.addEventListener("pointerleave",cancelLongPress);button.addEventListener("pointercancel",cancelLongPress);
-    // Strip multiplier badges/text from inventory only; keep actual click-power mechanics unchanged.
     button.querySelectorAll("*").forEach(node=>{
       if(node.children.length===0 && node.textContent)node.textContent=node.textContent.replace(/\s*[·|]?\s*1(?:\.0)?x\b/gi,"").trim();
       for(const attr of ["aria-label","title"]){const value=node.getAttribute(attr);if(value)node.setAttribute(attr,value.replace(/\s*[·|]?\s*1(?:\.0)?x\b/gi,"").trim())}
@@ -2144,7 +2452,6 @@ function buyEgg(shopType,count=1){
   if(state.balance<cost*count||!eggAvailable(hatchType).length||(!fromShop&&state.eggOfferUntil<=Date.now())){renderEggOffer();if(typeof renderEggShop==="function")renderEggShop();return}
   const items=[];for(let i=0;i<count;i++){const it=rollCollectible(hatchType);if(it)items.push(it)}
   if(!items.length)return;
-  // Commit currency and collectibles in a single snapshot; a reload cannot lose a purchased MAX.
   state.balance-=cost*items.length;
   const invs=items.map(it=>addInventoryItem(it.id));
   const uids=invs.map(inv=>inv?inv.uid:null);
@@ -2203,7 +2510,6 @@ collectionPanel.addEventListener("click",e=>{if(e.target!==collectionPanel)retur
 setInterval(renderEggOffer,250);
 
 
-// Button-only UI click sound. Main MAX button keeps its original click audio.
 const uiClickSoundTemplate = new Audio("clickbutton.mp3");
 uiClickSoundTemplate.preload = "auto";
 document.addEventListener("click", (event) => {
@@ -2214,18 +2520,15 @@ document.addEventListener("click", (event) => {
   if (!soundEnabled || sfxVolume <= 0) return;
 
   const clickSound = uiClickSoundTemplate.cloneNode();
-  // Tiny pitch variation on each press; keep it subtle and natural.
   clickSound.playbackRate = 0.985 + Math.random() * 0.03;
   clickSound.volume = Math.min(1, 0.62 * sfxVolume);
   clickSound.play().catch(() => {});
 }, true);
 
 restoreMaxImage();checkShopUnlocks();updateSound();updateUI();
-// Old saves have no timestamp, so only time after this update earns offline MAX.
 const offlineGain=collectAuto(Date.now(),true);
 checkAchievements(true);saveGame();startAuto();
 if(offlineGain>0)notify("WELCOME BACK",`+${offlineGain} OFFLINE MAX`);
-// ===== BIG UPDATE: MAX RAIN + SECRET =====
 function creditBonus(g){const gain=Math.min(g,LIMIT-state.balance);if(gain<=0)return 0;state.balance+=gain;state.total=plus(state.total,gain);checkShopUnlocks();saveGame();updateUI();checkAchievements();return gain}
 const rainLayer=document.createElement("div");rainLayer.id="rain-layer";document.body.append(rainLayer);
 let rainActive=false;
@@ -2245,21 +2548,17 @@ function startRain(){
   },500);
 }
 (function scheduleRain(){setTimeout(()=>{startRain();scheduleRain()},(60000+Math.random()*60000)*Math.pow(.9,perk("rain")))})();
-// Secret code: ↑↑↓↓←→←→ B A  (one-time +1000 MAX)
 const KONAMI=["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];let kPos=0;
 document.addEventListener("keydown",e=>{
   if(e.target.closest&&e.target.closest("input,textarea"))return;
   const k=e.key.toLowerCase();kPos=k===KONAMI[kPos]?kPos+1:(k===KONAMI[0]?1:0);
   if(kPos===KONAMI.length){kPos=0;if(read("max_secret")!=="1"){write("max_secret","1");creditBonus(1000);notify("SECRET FOUND","+1000 MAX")}}
 });
-// ===== BIG UPDATE 3: QUESTS + DAILY + LUCKY + FLOATING GAINS =====
 const BU_KEY="max_click_simulator_bigupdate3";
 let bu={q:-1,base:0,done:0,daily:"",streak:0,boss:0,lucky:0};
-// Recover Big Update data from the main save if its separate legacy key is missing.
 try{const embedded=parseSave(getSavedRaw())?.bigUpdate;if(embedded&&typeof embedded==="object"&&!Array.isArray(embedded))Object.assign(bu,embedded)}catch{}
 try{Object.assign(bu,JSON.parse(read(BU_KEY)||"{}"))}catch{}
 const saveBU=()=>write(BU_KEY,JSON.stringify(bu));
-// Floating +N on every manual click
 maxButton.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"&&e.button!==0)return;
   if(state.lastReward==null||panel.open||collectionPanel.open||eggPanel.open)return;
@@ -2267,13 +2566,11 @@ maxButton.addEventListener("pointerdown",e=>{
   f.style.left=(e.clientX-18+Math.random()*24-12)+"px";f.style.top=(e.clientY-30)+"px";
   document.body.append(f);setTimeout(()=>f.remove(),820);
 });
-// Lucky click: 0.5% chance for x10 bonus
 const _creditManualHit=creditManualHit;
 creditManualHit=function(){
   _creditManualHit();
   if(Math.random()<(.005+.0025*perk("lucky"))*dbl()){const g=creditBonus(dbl()*Math.max(50,(state.lastReward||1)*10));bu.lucky++;saveBU();notify("LUCKY CLICK!",`+${g} MAX`);playRareCue("gold")}
 };
-// Daily reward with streak (max 7 days)
 {
   const day=d=>new Date(d).toISOString().slice(0,10),today=day(Date.now());
   if(bu.daily!==today){
@@ -2281,7 +2578,6 @@ creditManualHit=function(){
     const g=250*bu.streak;setTimeout(()=>{creditBonus(g);notify("DAILY REWARD",`DAY ${bu.streak} · +${g} MAX`)},1800);
   }
 }
-// Rotating quests
 const QUESTS=[
 {t:"CLICK 100 TIMES",k:"manual",n:100,r:150},{t:"CLICK 300 TIMES",k:"manual",n:300,r:500},
 {t:"EARN 1000 MAX",k:"total",n:1000,r:200},{t:"EARN 5000 MAX",k:"total",n:5000,r:800},
@@ -2305,7 +2601,6 @@ function tickQuest(){
   if(v>=q.n){bu.done++;creditBonus(q.r);notify("QUEST COMPLETE",`${q.t} · +${q.r} MAX`);newQuest()}
 }
 setInterval(tickQuest,500);tickQuest();
-// ===== POP animasyonu (rain) =====
 function popFx(el,gain){
   const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const ghost=document.createElement("img");ghost.src=el.src;ghost.className="pop-ghost";
@@ -2322,10 +2617,6 @@ function popFx(el,gain){
   }
   if(gain>0){const f=document.createElement("div");f.className="float-gain";f.textContent=`+${fmtBig(gain)}`;f.style.left=(cx-20)+"px";f.style.top=(cy-30)+"px";document.body.append(f);setTimeout(()=>f.remove(),820)}
 }
-// ===== BIG UPDATE 4: REBIRTH =====
-// Reset MAX + Click Power. Keep inventory, achievements, stats. Gain a permanent +50% per rebirth and a starting bonus.
-// NO LEVEL CAP: rebirth stays available forever. From level 26 on the price grows on a
-// gentle polynomial curve (instead of 2^n) so it can never overflow to Infinity.
 const REBIRTH_TIERS=25;
 if(!Number.isFinite(bu.rebirths))bu.rebirths=0;
 bu.rebirths=Math.max(0,Math.floor(Number(bu.rebirths)||0));
@@ -2336,7 +2627,6 @@ function rebirthCost(){
   const base=50000*Math.pow(2,REBIRTH_TIERS),k=n-REBIRTH_TIERS;
   return Math.min(LIMIT*.5,base*Math.pow(1+k,.6));
 }
-// Compact multiplier text so a huge rebirth count cannot blow up the button layout.
 const rbMultShort=v=>v<1e6?String(Math.round(v*10)/10):v.toExponential(2).replace("e+","e");
 const fmt=n=>fmtBig(n,true);
 const rbBtn=document.createElement("button");rbBtn.id="rebirth-btn";rbBtn.type="button";document.body.append(rbBtn);
@@ -2352,8 +2642,6 @@ function doRebirth(){
   if(!Number.isFinite(cost)||state.balance<cost)return;
   const next=bu.rebirths+1;
   const headStart=(100+100*perk("start"))*next;
-  // Past the old level-25 wall you keep half of the MAX you had. Without it the
-  // reset would leave nothing to climb back with and the chain would dead-end.
   const start=Math.floor(Math.max(headStart,next>REBIRTH_TIERS?state.balance*.5:0));
   if(!confirm(`REBIRTH ${next}?\n\nYou LOSE: all MAX and Click Power upgrades.\nYou KEEP: inventory, achievements, stats.\nYou GET: permanent x${rbMultShort(1+.5*next)} MAX per click + ${fmt(start)} starting MAX.`))return;
   bu.rebirths=next;bu.rp=(bu.rp|0)+1;saveBU();
@@ -2368,7 +2656,6 @@ function doRebirth(){
   updateRebirth();
 }
 rbBtn.addEventListener("click",doRebirth);
-// Show the real per-click value (rebirth included) in the HUD
 const _updateUI=updateUI;
 updateUI=function(){
   _updateUI();
@@ -2376,10 +2663,9 @@ updateUI=function(){
   updateRebirth();
 };
 setInterval(updateRebirth,400);updateUI();
-// ===== BIG UPDATE 5: REBIRTH PERKS (spend 1 RP per rebirth) =====
 if(!bu.perks||typeof bu.perks!=="object")bu.perks={};
 if(!Number.isFinite(bu.rp))bu.rp=0;
-if(bu.perks.forecast){let r=0;for(let i=0;i<(bu.perks.forecast|0);i++)r+=2+i;bu.rp+=r;delete bu.perks.forecast;saveBU()} // old WEATHER WATCH refunded
+if(bu.perks.forecast){let r=0;for(let i=0;i<(bu.perks.forecast|0);i++)r+=2+i;bu.rp+=r;delete bu.perks.forecast;saveBU()}
 function perk(id){try{return (bu.perks[id])|0}catch{return 0}}
 const PERKS=[
  {id:"lucky",name:"LUCKY CHARM",max:10,desc:"+0.25% Lucky Click chance per level"},
@@ -2423,10 +2709,8 @@ function renderPerks(){
 perkBtn.addEventListener("click",()=>{if(panel.open||collectionPanel.open||eggPanel.open)return;renderPerks();perkPanel.showModal()});
 $("close-perks").addEventListener("click",()=>perkPanel.close());
 perkPanel.addEventListener("click",e=>{if(e.target!==perkPanel)return;const r=perkPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)perkPanel.close()});
-// Keep game hotkeys from opening other panels on top of the perks window
 document.addEventListener("keydown",e=>{if(perkPanel.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
 setInterval(updatePerkBtn,500);updatePerkBtn();
-// ===== EGG SHOP: Silver + Gold eggs are always for sale. The Rainbow Egg only comes as the limited offer. =====
 const eggShop=document.createElement("dialog");eggShop.id="egg-shop";eggShop.className="egg-dialog";
 eggShop.innerHTML='<div class="panel-header"><h2>EGG SHOP</h2><button id="close-egg-shop" type="button" aria-label="Close egg shop">X</button></div><div id="egg-auto-bar"><button id="auto-egg-toggle" type="button" aria-pressed="false">AUTO EGG: OFF</button><select id="auto-egg-type" aria-label="Auto egg type"><option value="cheapest">CHEAPEST</option><option value="silver">SILVER</option><option value="gold">GOLD</option><option value="offer">LIMITED OFFER</option></select><span id="auto-egg-status"></span></div><div id="egg-shop-list"></div><p class="collection-note">Silver and Gold Eggs are always for sale. The Rainbow Egg only shows up as a limited offer. BUY x3 opens three eggs at once.</p>';
 document.body.append(eggShop);
@@ -2434,7 +2718,6 @@ const eggShopBtn=document.createElement("button");eggShopBtn.id="egg-shop-btn";e
 function renderEggShop(){
   const list=$("egg-shop-list");if(!list)return;
   const keys=Object.keys(EGGS).filter(k=>EGGS[k].shop);
-  // Rebuild only when something visible changed, so a click is never lost to a re-render.
   const sig=keys.map(k=>k+":"+eggPrice(k)+":"+(state.balance>=eggPrice(k))+":"+(state.balance>=eggPrice(k)*3)+":"+eggPool(k).length).join("|");
   if(list.dataset.sig===sig)return;list.dataset.sig=sig;
   list.replaceChildren();
@@ -2461,7 +2744,7 @@ eggShop.addEventListener("click",e=>{if(e.target!==eggShop)return;const r=eggSho
 document.addEventListener("keydown",e=>{if(eggShop.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
 setInterval(()=>{if(eggShop.open)renderEggShop()},400);
 
-/* ---------- AUTO EGG ---------- */
+
 const AUTO_EGG_KEY="max_click_simulator_auto_egg";
 const AUTO_EGG_TYPE_KEY="max_click_simulator_auto_egg_type";
 let autoEgg=read(AUTO_EGG_KEY)==="on";
@@ -2500,16 +2783,13 @@ function autoHatchTick(){
     saveGame();updateUI();
     const st=$("auto-egg-status");if(st)st.textContent="LAST: MAX "+item.id+" · "+type.toUpperCase();
     notify("AUTO EGG",`MAX ${item.id} · ${getMaxMeta(item.id).rarity}`);
-  }catch(e){console.warn("auto egg failed",e)}
+  }catch(e){}
 }
 $("auto-egg-toggle").addEventListener("click",()=>{autoEgg=!autoEgg;write(AUTO_EGG_KEY,autoEgg?"on":"off");paintAutoEgg();setTimeout(autoHatchTick,150)});
 $("auto-egg-type").addEventListener("change",e=>{autoEggType=e.target.value;write(AUTO_EGG_TYPE_KEY,autoEggType);paintAutoEgg();setTimeout(autoHatchTick,150)});
 paintAutoEgg();
 setInterval(autoHatchTick,2000);
-console.log("MAXIMILIAN BULUT KRUEGER CLICK SIMULATOR — ONE-ITEM SELL + SCROLL INVENTORY");
 
-// ===== ONLINE LEADERBOARD (Supabase) =====
-// Public publishable key only. Never place a Supabase secret/service_role key in this file.
 const SB_URL = 'https://xffljebfsslblozvvzyw.supabase.co';
 const SB_KEY = 'sb_publishable_H0l9WxekqrPMjPyZIIZ1Rw_GIC5cOam';
 const SB_SESSION_KEY = 'max_click_simulator_supabase_session_v1';
@@ -2517,8 +2797,6 @@ let sbSession = null;
 try { sbSession = JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null'); } catch {}
 let leaderboardMode = 'total_max';
 let leaderboardBusy = false;
-// Always identify the project and provide an Authorization bearer token.
-// Authenticated requests use the user's access token; public reads use the publishable key.
 const sbHeaders = (extra={}) => ({
   apikey: SB_KEY,
   Authorization: `Bearer ${sbSession?.access_token || SB_KEY}`,
@@ -2528,7 +2806,15 @@ const sbHeaders = (extra={}) => ({
 async function sbReadResponse(response) {
   const raw = await response.text(); let data = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
-  if (!response.ok) throw new Error(data?.msg || data?.message || data?.error_description || data?.error || `Supabase HTTP ${response.status}`);
+  if (!response.ok) {
+    const msg = data?.msg || data?.message || data?.error_description || data?.error || `Supabase HTTP ${response.status}`;
+    /* v13: the server says this device is from before a reset -> clear it automatically instead of showing a dead-end error */
+    if (/server was reset/i.test(String(msg))) {
+      try { handleServerReset(); } catch {}
+      throw new Error('SERVER WAS RESET — clearing your old local + cloud data, reloading…');
+    }
+    throw new Error(msg);
+  }
   return data;
 }
 async function sbRefreshSession() {
@@ -2558,7 +2844,7 @@ function sbSaveSession(session) {
   if (!session) csReady = false;
   try { if(session) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(session)); else localStorage.removeItem(SB_SESSION_KEY); } catch {}
   updateOnlineAccountUI();
-  if (session?.user?.id && session.user.id !== prevId) setTimeout(() => { try { csPull(); } catch {} }, 0);
+  if (session?.user?.id) setTimeout(() => { try { csPull(); } catch {} }, 0);
 }
 async function sbRestoreSession() {
   if (!sbSession) return;
@@ -2600,7 +2886,7 @@ function createLeaderboardUI() {
   #ol-my-score{display:none;border:2px solid #111;padding:9px;margin:8px 0;font-size:11px;line-height:1.7;background:#f6f6f6}
   #combo{bottom:76px}
   #ol-account-btn{position:fixed;left:26px;bottom:22px;z-index:16;min-width:0;max-width:200px;padding:9px 14px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  /* ----- ranking rows ----- */
+  
   #ol-rows{display:flex;flex-direction:column}
   .ol-head,.ol-row{display:grid;grid-template-columns:48px 1fr auto 70px;align-items:center;gap:8px}
   .ol-head{font-size:10px;padding:6px 8px;border-bottom:2px solid #111;color:#555}
@@ -2627,7 +2913,6 @@ function createLeaderboardUI() {
   @media(max-width:760px){.ol-head,.ol-row{grid-template-columns:36px 1fr auto 46px;gap:5px}.ol-row{font-size:10px}.ol-top{font-size:12px}.ol-top1{font-size:13px}.ol-top .ol-rank{font-size:20px}#ol-account-btn{left:14px;bottom:14px;font-size:11px;padding:7px 10px;max-width:150px}}
   `; document.head.append(css);
   const button=document.createElement('button');button.id='leaderboard-button';button.className='control-button';button.type='button';button.textContent='LEADERBOARD';
-  // Keep the leaderboard inside the existing top navigation so it never covers SOUND: ON/OFF.
   const topControls=document.getElementById('top-controls');
   if(topControls)topControls.prepend(button);else document.body.append(button);
   const dialog=document.createElement('dialog');dialog.id='online-leaderboard';
@@ -2639,13 +2924,27 @@ function createLeaderboardUI() {
   <div id="ol-rows"><div class="ol-row"><span></span><span>Loading…</span></div></div>
   <p id="ol-note">Sign in with the SIGN IN button at the bottom right to appear on the board.</p>`;
   document.body.append(dialog);
-  // ----- account (sign in) lives in its own small window opened from the bottom-right button -----
   const authDialog=document.createElement('dialog');authDialog.id='ol-auth';
   authDialog.innerHTML=`<div class="panel-header"><h2 style="font-weight:normal;font-size:20px;margin:0">ACCOUNT</h2><button id="ol-auth-close" type="button" style="font:inherit;border:2px solid #111;background:#fff;padding:5px 10px">X</button></div>
   <div id="ol-account-row"><span id="ol-account-status">NOT SIGNED IN</span><button id="ol-logout" type="button" hidden>SIGN OUT</button></div>
   <form id="ol-login-form"><input id="ol-username" maxlength="20" placeholder="USERNAME (ONLY FOR NEW ACCOUNT)" autocomplete="nickname"><input id="ol-email" type="email" placeholder="EMAIL" autocomplete="email" required><input id="ol-password" type="password" placeholder="PASSWORD (min 6 chars)" minlength="6" autocomplete="current-password" required><div class="ol-auth-actions"><button id="ol-signup" type="button">CREATE ACCOUNT</button><button id="ol-signin" type="button">SIGN IN</button></div></form>
-  <div id="ol-message" role="status">Create an account or sign in to submit your score.</div>`;
+  <div id="ol-message" role="status">Create an account or sign in to submit your score.</div><button id="ol-cloud-sync" type="button" style="margin-top:8px;width:100%;font:inherit;font-size:11px;padding:9px;border:2px solid #111;background:#fff;color:#111;cursor:pointer">SYNC CLOUD SAVE</button><button id="ol-restore-backup" type="button" style="margin-top:6px;width:100%;font:inherit;font-size:11px;padding:9px;border:2px solid #111;background:#fff;color:#111;cursor:pointer">RESTORE PRE-CLOUD BACKUP</button>`;
   document.body.append(authDialog);
+const cloudSyncBtn=document.getElementById('ol-cloud-sync');
+if(cloudSyncBtn)cloudSyncBtn.addEventListener('click',()=>{
+  if(!sbCurrentUser()){onlineMessage('Sign in first.',true);return}
+  onlineMessage('SYNCING CLOUD SAVE...');
+  csPull(false).then(()=>csPush()).then(()=>onlineMessage('CLOUD SAVE SYNCED.')).catch(e=>onlineMessage('CLOUD SYNC FAILED: '+(e&&e.message?e.message:'error'),true));
+});
+const restoreBackupBtn=document.getElementById('ol-restore-backup');
+if(restoreBackupBtn)restoreBackupBtn.addEventListener('click',()=>{
+  let raw='';try{raw=localStorage.getItem('max_click_simulator_pre_cloud_backup')||''}catch{}
+  const parsed=raw?parseSave(raw):null;
+  if(!parsed){onlineMessage('No valid pre-cloud backup found on this device.',true);return}
+  if(!confirm('Restore the biggest local pre-cloud backup? Current progress will be replaced.'))return;
+  applyCloudRaw(raw,parsed);saveGame();updateUI();renderAchievements();updateRebirth();updatePerkBtn();
+  onlineMessage('LOCAL BACKUP RESTORED ('+state.inventory.length+' MAX). Click SYNC CLOUD SAVE to upload it.');
+});
   const accountBtn=document.createElement('button');accountBtn.id='ol-account-btn';accountBtn.className='control-button';accountBtn.type='button';accountBtn.textContent='SIGN IN';
   document.body.append(accountBtn);
   accountBtn.addEventListener('click',async()=>{
@@ -2660,8 +2959,6 @@ function createLeaderboardUI() {
     dialog.showModal();
     try { await sbRestoreSession(); } catch {}
     updateOnlineAccountUI();
-    // A player may sign in after already earning progress. Always publish the
-    // current local snapshot when opening the board, then render fresh rows.
     loadOnlineLeaderboard();
     if(sbCurrentUser()) syncOnlineScore();
   });
@@ -2698,7 +2995,6 @@ function createLeaderboardUI() {
           onlineMessage('ACCOUNT CREATED. Check your email for the confirmation link, then use SIGN IN. If confirmation is disabled, try SIGN IN now.');
         }
       } else {
-        // Sign-in never attempts signup, even if the username field still contains text.
         data=await sbRequest('/auth/v1/token?grant_type=password',{
           method:'POST',
           headers:{Authorization:`Bearer ${SB_KEY}`},
@@ -2711,7 +3007,11 @@ function createLeaderboardUI() {
         try { await syncOnlineScore(); } catch {}
       }
     }catch(err){
-      onlineMessage(err.message||'Authentication failed.',true);
+      let m=err.message||'Authentication failed.';
+      if(action==='signin'&&/invalid login|invalid credentials/i.test(m)){
+        try{if(await fetchServerResetAt())m+=' — If the server was reset, old accounts were deleted. Press SIGN UP to create a new one.'}catch{}
+      }
+      onlineMessage(m,true);
     }finally{
       leaderboardBusy=false;
       updateOnlineAccountUI();
@@ -2723,10 +3023,6 @@ function createLeaderboardUI() {
   updateOnlineAccountUI();
 }
 function leaderboardNumber(v){const n=Number(v||0);return Number.isFinite(n)?fmtBig(Math.floor(n),true):'0'}
-// Names/flags are fetched separately from the score rows. Embedding
-// profiles(username) breaks whenever the database has more than one FK between
-// leaderboard_scores and profiles, so the leaderboard does not depend on
-// PostgREST embedding at all.
 async function sbProfileMap(ids){
   const list=[...new Set((ids||[]).filter(Boolean))];
   if(!list.length)return {};
@@ -2788,6 +3084,7 @@ function scheduleOnlineScoreSync(){if(!sbCurrentUser())return;clearTimeout(onlin
 async function syncOnlineScore(){
   if(!sbCurrentUser()){onlineMessage('Sign in first to submit your score.',true);return}
   try{
+    if(!lastGlobalReset&&typeof ensureResetMarker==="function")await ensureResetMarker();
     const total=Math.max(0,Number(state.total)||0);
     const rebirths=Math.max(0,Number(bu.rebirths)||0);
     const collection=Math.max(0,Number(state.inventory?.length)||0);
@@ -2797,23 +3094,27 @@ async function syncOnlineScore(){
       body:JSON.stringify({
         p_total_max:total<=Number.MAX_SAFE_INTEGER?Math.floor(total):BigInt(Math.floor(total)).toString(),
         p_rebirths:Math.floor(rebirths),
-        p_collection_count:Math.floor(collection)
+        p_collection_count:Math.floor(collection),
+        p_reset_at:lastGlobalReset||null
       })
     });
     onlineMessage(`SYNC SUCCESS — ${leaderboardNumber(total)} MAX · ${leaderboardNumber(rebirths)} REBIRTH.`);
     if(document.getElementById('online-leaderboard')?.open)await loadOnlineLeaderboard();
   }catch(err){onlineMessage(err.message||'Score sync failed. Run the SQL setup first.',true)}
 }
-// Wrap the existing local save without changing its save format or stored game data.
 const _saveGameWithOnline = saveGame;
 saveGame = function(){const result=_saveGameWithOnline();scheduleOnlineScoreSync();return result};
 createLeaderboardUI();
 sbRestoreSession().then(()=>{updateOnlineAccountUI();if(sbCurrentUser())csPull()}).catch(()=>{});
-console.log('ONLINE LEADERBOARD UI READY — separate SIGN UP / SIGN IN with refreshable Supabase sessions.');
 
-// ===== CLOUD SAVE: signing in loads everything saved on that account; progress is uploaded automatically =====
-// Needs the public.game_saves table + RLS policies from supabase_cloud_save.sql (run it once in the Supabase SQL editor).
-var csReady=false,csTimer=null;
+var csReady=false,csTimer=null,lastPushedSig="",csLastCloudAt="",csPulling=false;
+function csAtNum(a){const n=Date.parse(a||"");return isNaN(n)?0:n}
+function localSig(){
+  try{
+    const inv=state.inventory.map(i=>i.uid+":"+i.id+":"+(Array.isArray(i.m)?i.m.join("+"):"")+":"+(i.t||"")+":"+(i.fe||0)).join("|");
+    return [state.balance,state.total,state.manual,state.bestCombo,state.clickLevel,state.autoLevel,state.equippedUid,(state.achievementClaims||[]).join(","),(state.eggCollection||[]).join(","),bu.rebirths,bu.rp,JSON.stringify(bu.perks||{}),inv].join("~");
+  }catch(e){return ""}
+}
 const CS_TABLE='/rest/v1/game_saves';
 function csStatus(t,err){const row=document.getElementById('ol-account-row');if(!row)return;let el=document.getElementById('cs-status');if(!el){el=document.createElement('div');el.id='cs-status';el.style.cssText='font-size:11px;margin-top:6px';row.after(el)}el.textContent=t;el.style.color=err?'#b00020':'#333'}
 function applyCloudRaw(raw,parsed){
@@ -2828,44 +3129,297 @@ function applyCloudRaw(raw,parsed){
   unlocked=earned();checkShopUnlocks();saveGame();collectAuto(Date.now(),true);checkAchievements(true);
   updateUI();renderAchievements();updateRebirth();updatePerkBtn();
 }
-async function csPull(){
-  const id=sbCurrentUser()?.id;if(!id)return;
-  csReady=false;
-  try{
-    const rows=await sbRequest(`${CS_TABLE}?select=save&user_id=eq.${encodeURIComponent(id)}&limit=1`);
-    const saved=rows?.[0]?.save,raw=typeof saved==='string'?saved:(saved?JSON.stringify(saved):''),parsed=raw?parseSave(raw):null;
-    if(parsed){
-      try{localStorage.setItem('max_click_simulator_pre_cloud_backup',lastSavedRaw||'')}catch{}
-      applyCloudRaw(raw,parsed);csReady=true;
-      csStatus('CLOUD SAVE: LOADED '+new Date().toLocaleTimeString());
-      notify('CLOUD SAVE LOADED','EVERYTHING ON YOUR ACCOUNT IS BACK');
-    }else{
-      csReady=true;await csPush();notify('CLOUD SAVE CREATED','YOUR PROGRESS IS NOW ON YOUR ACCOUNT');
+function mergeInventoryLists(base,extra){
+  let changed=false;
+  const used=new Set(base.map(i=>i.uid));
+  let next=Math.max(1,state.nextInventoryUid||1,...base.map(i=>i.uid+1));
+  for(const src of extra||[]){
+    if(!src||typeof src.id!=="number")continue;
+    const same=base.find(i=>i.uid===src.uid&&i.id===src.id);
+    if(same){
+      const union=Array.from(new Set([...(same.m||[]),...(src.m||[])]));
+      if(union.length!==(same.m||[]).length){same.m=WEATHER_ORDER.filter(k=>union.includes(k));changed=true}
+      if(src.t&&TIER_DEFS[src.t]&&(!same.t||TIER_DEFS[src.t].rank>TIER_DEFS[same.t].rank)){same.t=src.t;changed=true}
+      if(src.fe&&!same.fe){same.fe=src.fe;changed=true}
+      continue;
     }
-  }catch(e){console.warn('Cloud load failed',e);csStatus('CLOUD SAVE ERROR: '+(e.message||'failed')+' (run the SQL setup)',true)}
+    const copy={...src};
+    if(used.has(copy.uid)){while(used.has(next))next++;copy.uid=next;next++}
+    used.add(copy.uid);base.push(copy);changed=true;
+  }
+  if(changed)state.nextInventoryUid=Math.max(state.nextInventoryUid||1,next);
+  return changed;
+}
+async function csPull(quiet=false){
+  const id=sbCurrentUser()?.id;if(!id)return;
+  if(forceFreshReset){
+    /* v13: right after a reset wipe. If this account ALREADY has a cloud save written after the reset
+       (e.g. played on another device), load that one instead of overwriting it with an empty save. */
+    let live=false;
+    try{
+      const fr=await sbRequest(`${CS_TABLE}?select=save,reset_at&user_id=eq.${encodeURIComponent(id)}&limit=1`);
+      const frow=fr&&fr[0];
+      if(frow&&frow.save&&lastGlobalReset&&sameReset(frow.reset_at,lastGlobalReset))live=true;
+    }catch{}
+    if(!live){
+      csReady=true;
+      saveGame();
+      lastPushedSig="";
+      return;
+    }
+    forceFreshReset=false;
+    try{localStorage.removeItem(FORCE_FRESH_KEY)}catch{}
+  }
+  if(quiet&&(localSig()!==lastPushedSig||csTimer||csPulling))return;   /* never let the cloud overwrite unsynced local changes (rebirth / egg / spend) */
+  if(typeof checkGlobalReset==="function"&&!(await checkGlobalReset()))return;
+  const sigAtStart=localSig();
+  if(!quiet)csReady=false;
+  csPulling=true;
+  try{
+    const rows=await sbRequest(`${CS_TABLE}?select=save,reset_at,updated_at&user_id=eq.${encodeURIComponent(id)}&limit=1`);
+    let row=rows&&rows[0];
+    if(quiet){
+      /* background check: only load when ANOTHER device wrote a newer save AND nothing changed here meanwhile */
+      if(!row||!row.save||localSig()!==sigAtStart||localSig()!==lastPushedSig||csTimer||csAtNum(row.updated_at)<=csAtNum(csLastCloudAt)){csPulling=false;return}
+    }
+    /* v13: a cloud save written BEFORE the last server reset is stale -> delete it (server only removes stale rows), never load it */
+    if(row&&lastServerReset&&!sameReset(row.reset_at,lastServerReset)){
+      try{await wipeMyCloudData()}catch{}
+      row=null;
+    }
+    const saved=row?.save,raw=typeof saved==='string'?saved:(saved?JSON.stringify(saved):''),parsed=raw?parseSave(raw):null;
+    if(parsed){
+      const beforeState=state;
+      const beforeInv=state.inventory.slice();
+      const beforeClaims=state.achievementClaims.slice();
+      const beforeBu={...bu,perks:{...(bu.perks||{})}};
+      const localDirty=localSig()!==lastPushedSig;
+      try{
+        const oldRaw=localStorage.getItem('max_click_simulator_pre_cloud_backup')||'';
+        const oldParsed=oldRaw?parseSave(oldRaw):null;
+        const oldCount=oldParsed&&Array.isArray(oldParsed.inventory)?oldParsed.inventory.length:0;
+        if(beforeInv.length>=oldCount)localStorage.setItem('max_click_simulator_pre_cloud_backup',lastSavedRaw||'');
+      }catch{}
+      /* NO merging of old cloud values into local (that was the "MAX comes back after rebirth/egg" bug + a duplication exploit).
+         The save with MORE total progress wins as a whole; ties go to this device. */
+      let cloudTotal=0;try{cloudTotal=Number(parsed.total)||0}catch{}
+      if(localDirty&&!quiet&&Number(state.total)>=cloudTotal&&beforeInv){
+        csReady=true;csLastCloudAt=row.updated_at||csLastCloudAt;
+        csStatus('CLOUD SAVE: KEPT THIS DEVICE (MORE PROGRESS)');
+        csPulling=false;
+        await csPush();
+        return;
+      }
+      applyCloudRaw(raw,parsed);
+      csReady=true;
+      csLastCloudAt=row.updated_at||csLastCloudAt;
+      lastPushedSig=localSig();csPulling=false;
+      csStatus('CLOUD SAVE: LOADED '+state.inventory.length+' MAX · '+new Date().toLocaleTimeString());
+      if(!quiet)notify('CLOUD SAVE LOADED','EVERYTHING ON YOUR ACCOUNT IS BACK');
+    }else{
+      csReady=true;csPulling=false;await csPush();if(!quiet)notify('CLOUD SAVE CREATED','YOUR PROGRESS IS NOW ON YOUR ACCOUNT');
+    }
+  }catch(e){csPulling=false;csStatus('CLOUD SAVE ERROR: '+(e.message||'failed')+' (run the SQL setup)',true);try{csAutoRecover(e)}catch{}}
+}
+async function ensureResetMarker(){
+  if(lastGlobalReset)return;
+  try{
+    await checkGlobalReset();
+    try{lastGlobalReset=localStorage.getItem(GLOBAL_RESET_KEY)||""}catch{}
+  }catch{}
 }
 async function csPush(){
   const id=sbCurrentUser()?.id;if(!csReady||!id)return;
-  await sbRequest(`${CS_TABLE}?on_conflict=user_id`,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:id,save:lastSavedRaw||JSON.stringify(snapshot()),updated_at:new Date().toISOString()})});
+  await ensureResetMarker();
+  if(!lastPushedSig&&typeof checkGlobalReset==="function"&&!(await checkGlobalReset()))return;
+  const fresh=forceFreshReset;
+  if(!fresh){
+    try{
+      const rows=await sbRequest(`${CS_TABLE}?select=save,updated_at&user_id=eq.${encodeURIComponent(id)}&limit=1`);
+      const saved=rows?.[0]?.save,raw=typeof saved==='string'?saved:(saved?JSON.stringify(saved):''),cAt=rows?.[0]?.updated_at||"";
+      /* another device wrote to this account since we last synced: the save with more total progress wins WHOLE (no value merging, so nothing "comes back") */
+      if(raw&&csLastCloudAt&&csAtNum(cAt)>csAtNum(csLastCloudAt)){
+        const cloud=loadGame(raw);
+        if(Number(cloud.total)>Number(state.total)){
+          applyCloudRaw(raw,parseSave(raw));csLastCloudAt=cAt;lastPushedSig=localSig();
+          csStatus('CLOUD SAVE: LOADED NEWER SAVE FROM ANOTHER DEVICE');return;
+        }
+      }
+    }catch{}
+  }
+  const pushAt=new Date().toISOString();
+  await sbRequest(`${CS_TABLE}?on_conflict=user_id`,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:id,save:lastSavedRaw||JSON.stringify(snapshot()),updated_at:pushAt,reset_at:lastGlobalReset||null})});
+  csLastCloudAt=pushAt;
+  if(fresh){
+    forceFreshReset=false;
+    try{localStorage.removeItem(FORCE_FRESH_KEY)}catch{}
+  }
+  lastPushedSig=localSig();
   csStatus('CLOUD SAVE: SYNCED '+new Date().toLocaleTimeString());
+}
+var csErrCount=0;
+/* cloud error that means "this device is out of date / broken" -> clear it automatically so the player can sign up or sign in again */
+function csAutoRecover(e){
+  const m=String((e&&e.message)||e||"");
+  if(/failed to fetch|networkerror|network request|load failed|timeout|aborted/i.test(m))return;   /* plain offline: do nothing */
+  if(/server was reset|reload|reset the game|jwt|token|expired|session|not authenticated|unauthor|invalid api|schema cache|relation .* does not exist|row-level security|permission denied|42501|PGRST/i.test(m)){
+    csErrCount++;
+    if(/server was reset|reload/i.test(m)||csErrCount>=2){
+      try{handleServerReset()}catch{}
+    }
+  }
 }
 function csSchedule(){
   if(!csReady||!sbCurrentUser())return;
-  if(csTimer)return; // already scheduled: keep the 4s cloud-save throttle
+  if(csTimer)return;
+  if(localSig()===lastPushedSig)return;
   csTimer=setTimeout(()=>{
     csTimer=null;
-    csPush().catch(e=>csStatus('CLOUD SAVE ERROR: '+(e.message||'failed'),true));
-  },4000);
+    csPush().catch(e=>{csStatus('CLOUD SAVE ERROR: '+(e.message||'failed'),true);try{csAutoRecover(e)}catch{}});
+  },1200);
 }
 const _saveGameCloud=saveGame;
 saveGame=function(){const r=_saveGameCloud();csSchedule();return r};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&csReady&&sbCurrentUser()){if(csTimer){clearTimeout(csTimer);csTimer=null}csPush().catch(()=>{})}});
-console.log('CLOUD SAVE READY — sign in and your whole account progress loads.');
+setInterval(()=>{if(sbCurrentUser()&&csReady&&document.visibilityState==='visible')csPull(true).catch(()=>{})},30000);
+window.addEventListener('focus',()=>{if(sbCurrentUser()&&csReady)setTimeout(()=>csPull(true).catch(()=>{}),700)});
+
+async function sessionStillValid(raw){
+  let t=null;
+  try{
+    const sess=JSON.parse(raw),ctl=new AbortController();
+    t=setTimeout(()=>ctl.abort(),4000);
+    let r=await fetch(SB_URL+"/auth/v1/user",{headers:{apikey:SB_KEY,Authorization:"Bearer "+sess.access_token},signal:ctl.signal});
+    if(r.ok){clearTimeout(t);return raw}
+    if((r.status===401||r.status===403)&&sess.refresh_token){
+      r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:sess.refresh_token}),signal:ctl.signal});
+      if(r.ok){const fresh=await r.json();clearTimeout(t);if(fresh&&fresh.access_token&&fresh.user)return JSON.stringify(fresh)}
+    }
+  }catch{}
+  if(t)clearTimeout(t);
+  return null;
+}
+/* ===== v13: robust reset handling ===== */
+var lastServerReset="";                      /* newest reset_at the server told us about */
+var RESET_GUARD_KEY="mcs_reset_guard_v13";   /* NOT max_click_simulator_* so the wipe keeps it (stops reload loops) */
+var __resetRecovering=false;
+/* ms-precision compare: the server sends microseconds, JS only has milliseconds */
+function resetMs(x){
+  if(!x)return 0;
+  const t=Date.parse(String(x).replace(/(\.\d{3})\d+/,"$1"));
+  return Number.isFinite(t)?t:0;
+}
+function sameReset(a,b){return !!a&&!!b&&Math.abs(resetMs(a)-resetMs(b))<5}
+/* reads the reset marker with the PUBLIC key only, so a dead / expired / deleted account token can never block it */
+async function fetchServerResetAt(){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/global_state?select=reset_at&id=eq.1&limit=1",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},signal:ctl.signal});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const rows=await r.json();
+    return (rows&&rows[0]&&rows[0].reset_at)||"";
+  }finally{clearTimeout(t)}
+}
+/* asks the server to delete THIS account's cloud data that is older than the last reset (never touches newer data) */
+async function wipeMyCloudData(){
+  if(!sbSession||!sbSession.access_token)return false;
+  try{await sbRequest("/rest/v1/rpc/wipe_my_data",{method:"POST",headers:{Prefer:"return=minimal"},body:"{}"});return true}catch{return false}
+}
+async function wipeCloudWithToken(rawSession){
+  try{
+    const sess=JSON.parse(rawSession);
+    if(!sess||!sess.access_token)return;
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);
+    try{await fetch(SB_URL+"/rest/v1/rpc/wipe_my_data",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+sess.access_token,"Content-Type":"application/json"},body:"{}",signal:ctl.signal})}
+    finally{clearTimeout(t)}
+  }catch{}
+}
+/* called when ANY request comes back "Server was reset. Reload the game." */
+async function handleServerReset(){
+  if(__resetRecovering||__wiping)return;
+  __resetRecovering=true;
+  try{
+    let g={};
+    try{g=JSON.parse(localStorage.getItem(RESET_GUARD_KEY)||"{}")||{}}catch{g={}}
+    const now=Date.now();
+    if(!(now-Number(g.t||0)<60000))g={t:now,n:0};
+    if((g.n|0)>=2){
+      if(!g.f){
+        /* last resort: wipe this device + sign out, so the player can SIGN UP again or sign in to an old account */
+        g.f=1;try{localStorage.setItem(RESET_GUARD_KEY,JSON.stringify(g))}catch{}
+        try{notify("CLOUD ERROR","RESETTING THIS DEVICE - SIGN UP OR SIGN IN AGAIN")}catch{}
+        let at2="";try{at2=await fetchServerResetAt()}catch{}
+        await hardLocalReset(at2||"",false);
+        return;
+      }
+      onlineMessage("Cloud error. Close the game and open it again, then sign up or sign in.",true);
+      setTimeout(()=>{__resetRecovering=false},60000);
+      return;
+    }
+    let at="";
+    try{at=await fetchServerResetAt()}catch{}
+    if(!at){setTimeout(()=>{__resetRecovering=false},10000);return}
+    g.n=(g.n|0)+1;
+    try{localStorage.setItem(RESET_GUARD_KEY,JSON.stringify(g))}catch{}
+    try{notify("SERVER WAS RESET","CLEARING YOUR OLD LOCAL + CLOUD DATA…")}catch{}
+    lastServerReset=at;
+    await applyGlobalReset(at,"verify");
+  }catch{__resetRecovering=false}
+}
+
+/* mode: true = keep the sign-in, false = sign out, "verify" = keep it only if the account still exists */
+async function hardLocalReset(at,mode){
+  if(__wiping)return;
+  __wiping=true;
+  csReady=false;
+  if(csTimer){clearTimeout(csTimer);csTimer=null}
+  let keep=null;
+  try{
+    keep=localStorage.getItem(SB_SESSION_KEY);
+    if(mode===false)keep=null;
+    else if(keep&&mode==="verify")keep=await sessionStillValid(keep);
+  }catch{keep=null}
+  /* v13: the account still exists -> its old CLOUD data goes too (server only deletes rows older than the reset) */
+  if(keep&&at&&mode!==false)await wipeCloudWithToken(keep);
+  try{
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("max_click_simulator_"))keys.push(k)}
+    for(const k of keys)localStorage.removeItem(k);
+    if(keep)localStorage.setItem(SB_SESSION_KEY,keep);
+    localStorage.setItem(FORCE_FRESH_KEY,"1");
+    if(at)localStorage.setItem(GLOBAL_RESET_KEY,at);
+  }catch{}
+  try{sessionStorage.clear()}catch{}
+  try{location.reload()}catch{}
+}
+function applyGlobalReset(at,mode){return hardLocalReset(at||new Date().toISOString(),mode===undefined?"verify":mode)}
+async function checkGlobalReset(){
+  if(__wiping)return false;
+  let at="";
+  try{at=await fetchServerResetAt()}catch{return true}   /* offline / server hiccup: do nothing */
+  if(!at)return true;                                    /* the server has never been reset */
+  lastServerReset=at;
+  let seen="";
+  try{seen=localStorage.getItem(GLOBAL_RESET_KEY)||""}catch{}
+  if(sameReset(at,seen)){lastGlobalReset=seen;return true}
+  /* marker missing or DIFFERENT (older or not matching) -> this device is from before the reset */
+  if(!seen){
+    let hasData=true;
+    try{hasData=!!getSavedRaw()||!!localStorage.getItem(SB_SESSION_KEY)}catch{}
+    if(!hasData){lastGlobalReset=at;try{localStorage.setItem(GLOBAL_RESET_KEY,at)}catch{}return true}
+  }
+  try{notify("SERVER WAS RESET","OLD LOCAL + CLOUD DATA IS BEING CLEARED")}catch{}
+  applyGlobalReset(at,"verify");
+  return false;
+}
+setTimeout(checkGlobalReset,1200);
+setInterval(checkGlobalReset,8000);
+window.addEventListener("focus",()=>checkGlobalReset());
 
 </script>
 <script>
 "use strict";
-/* ===================== WEATHER ENGINE ===================== */
+
 (function(){
 if(typeof WEATHER_DEFS==="undefined"||typeof state==="undefined")return;
 const TAU=Math.PI*2;
@@ -2884,7 +3438,9 @@ const SCHED={
   snowy: {w:18,min:70,max:120,txt:"#3b7fb5"},
   sunny: {w:18,min:70,max:120,txt:"#c08a00"},
   heatwave:{w:10,min:60,max:100,txt:"#d2491f"},
-  // RARE: aurora < meteor in rarity order  aurora (rare) > goldshower (rarer) > rainbowshower (rarest)
+  sakura:{w:12,min:60,max:100,txt:"#d6578a"},
+  sandstorm:{w:8,min:60,max:100,txt:"#a8661f"},
+  bloodmoon:{w:2,min:50,max:80,txt:"#a3121c"},
   meteor:{w:5,  min:50,max:85, txt:"#ff9a4d"},
   aurora:{w:6,  min:60,max:100,txt:"#128a5c"},
   goldshower:{w:2.5,min:50,max:80,txt:"#b8860b"},
@@ -2893,7 +3449,7 @@ const SCHED={
 };
 const WX={manual:false,sid:0,type:null,phase:"clear",level:0,target:0,until:0,nextAt:performance.now()+rand(12000,28000),pending:null,wind:0,gust:.4,last:null,ls:0,dirty:false,cardOn:false};
 
-/* ---------- DOM ---------- */
+
 const back=document.createElement("canvas");back.id="wx-back";
 const front=document.createElement("canvas");front.id="wx-front";
 back.setAttribute("aria-hidden","true");front.setAttribute("aria-hidden","true");
@@ -2905,7 +3461,7 @@ const mutStatus=document.createElement("span");mutStatus.id="mutation-status";mu
 $("power-income").after(wxStatus,mutStatus);
 const frameEl=$("max-frame");
 
-/* ---------- sizing ---------- */
+
 let W=innerWidth,H=innerHeight,DPR=1;
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;
@@ -2914,11 +3470,11 @@ function resize(){
   sizeRain();sizeSnow();sizeWind();initClouds();buildStars();buildFrost();
 }
 
-/* ---------- helpers ---------- */
+
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function gust(t){return clamp(.5+.5*(Math.sin(t*.55)*.55+Math.sin(t*1.27+1.7)*.3+Math.sin(t*2.9+.4)*.15),0,1)}
 
-/* ---------- clouds ---------- */
+
 const PAL={gold:{hi:[255,246,205],lo:[214,170,80]},light:{hi:[255,255,255],lo:[176,190,206]},mid:{hi:[178,188,200],lo:[92,104,120]},dark:{hi:[98,104,124],lo:[22,26,40]},ice:{hi:[255,255,255],lo:[184,210,236]}};
 const WX_PAL={windy:"light",rainy:"mid",frozen:"ice",stormy:"dark",aurora:"dark",fog:"light",meteor:"dark",goldshower:"gold",rainbowshower:"light",snowy:"ice",sunny:"light",heatwave:"light"};
 const CLOUD_SPEED={windy:70,rainy:22,frozen:12,stormy:48,aurora:5,fog:9,meteor:0,goldshower:16,rainbowshower:14,snowy:10,sunny:0,heatwave:0};
@@ -2961,7 +3517,7 @@ function drawClouds(dt,lv,type){
   bctx.globalAlpha=1;
 }
 
-/* ---------- sky tint ---------- */
+
 const SKY={
   windy:["rgba(105,150,172,.5)","rgba(160,198,212,.28)","rgba(215,235,240,.12)"],
   rainy:["rgba(58,72,92,.62)","rgba(92,108,126,.45)","rgba(120,138,155,.32)"],
@@ -2973,6 +3529,9 @@ const SKY={
   snowy:["rgba(150,180,215,.5)","rgba(196,216,238,.4)","rgba(232,243,252,.3)"],
   sunny:["rgba(255,214,102,.34)","rgba(255,232,150,.24)","rgba(255,246,208,.16)"],
   heatwave:["rgba(255,146,72,.3)","rgba(255,180,104,.21)","rgba(255,220,164,.14)"],
+  sakura:["rgba(255,196,218,.55)","rgba(255,222,234,.44)","rgba(255,242,247,.34)"],
+  sandstorm:["rgba(150,96,40,.68)","rgba(204,148,76,.58)","rgba(236,194,118,.48)"],
+  bloodmoon:["rgba(28,0,6,.95)","rgba(72,4,14,.9)","rgba(120,14,26,.8)"],
   heavenly:["rgba(255,253,240,.94)","rgba(255,246,206,.86)","rgba(255,234,164,.74)"],
   goldshower:["rgba(255,170,30,.46)","rgba(255,203,86,.34)","rgba(255,232,150,.26)"],
   rainbowshower:["rgba(84,146,232,.46)","rgba(172,142,236,.32)","rgba(255,192,222,.26)"]
@@ -2982,7 +3541,6 @@ function drawSky(lv,type){
   g.addColorStop(0,s[0]);g.addColorStop(.55,s[1]);g.addColorStop(1,s[2]);
   bctx.globalAlpha=lv;bctx.fillStyle=g;bctx.fillRect(0,0,W,H);bctx.globalAlpha=1;
 }
-// HEAVENLY background: bright glow + slow god rays behind the game UI.
 function drawHeavenlyBg(t,lv){
   const cx=W*.5,cy=H*.32,R=Math.max(W,H)*.95;
   bctx.globalCompositeOperation="lighter";
@@ -3002,11 +3560,10 @@ function drawHeavenlyBg(t,lv){
   }
   bctx.restore();
   bctx.globalCompositeOperation="source-over";
-  // soft bright wash over the whole screen (UI stays readable) for the entire weather
   fctx.fillStyle=`rgba(255,247,214,${(.15*lv).toFixed(3)})`;fctx.fillRect(0,0,W,H);
 }
 
-/* ---------- aurora ---------- */
+
 let strips=null;
 function makeStrip(h1,h2){
   const c=document.createElement("canvas");c.width=8;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);
@@ -3019,7 +3576,6 @@ let stars=[],shoot=null;
 function buildStars(){stars=[];const n=clamp(Math.round(W*H/9000),60,200);for(let i=0;i<n;i++)stars.push({x:rand(0,W),y:rand(0,H*.75),r:rand(.7,1.7),ph:rand(0,TAU),sp:rand(.8,2.6)})}
 function drawAurora(t,dt,lv){
   if(!strips)strips=[makeStrip(135,285),makeStrip(165,255),makeStrip(310,200)];
-  // stars
   bctx.fillStyle="#fff";
   for(const s of stars){const tw=.5+.5*Math.sin(t*s.sp+s.ph);bctx.globalAlpha=lv*(.25+.75*tw*tw);bctx.fillRect(s.x,s.y,s.r,s.r)}
   if(!shoot&&Math.random()<dt*.12&&!rm.matches)shoot={x:rand(W*.1,W*.8),y:rand(0,H*.25),vx:rand(420,700),vy:rand(160,300),life:0};
@@ -3053,7 +3609,7 @@ function drawAurora(t,dt,lv){
   bctx.globalCompositeOperation="source-over";bctx.globalAlpha=1;
 }
 
-/* ---------- rain ---------- */
+
 const RAIN=[],SPL=[];let rainN=0;
 function sizeRain(){rainN=clamp(Math.round(W*H/2300),220,950);while(RAIN.length<rainN)RAIN.push({on:false,x:0,y:0,z:0,v:0,len:0,g:0})}
 function dropReset(d,init,storm){
@@ -3088,7 +3644,7 @@ function drawRain(dt,lv,storm){
   fctx.fillStyle=mg;fctx.fillRect(0,H*.7,W,H*.3);
 }
 
-/* ---------- snow / frost ---------- */
+
 const SNOW=[];let snowN=0,flakeSprite=null,frost=null;
 function sizeSnow(){snowN=clamp(Math.round(W*H/5200),140,460);while(SNOW.length<snowN)SNOW.push({on:false,x:0,y:0,z:0,r:0,vy:0,ph:0,sw:0,big:false})}
 function makeFlake(){
@@ -3149,7 +3705,7 @@ function drawGlints(dt,lv){
   }
 }
 
-/* ---------- wind ---------- */
+
 const STR=[],LEAF=[],LEAF_COLORS=["#8a9a3b","#c58b2c","#b5502b","#6f8f3a","#d1a13a"];
 function newLeaf(init){return{x:init?rand(-100,W):rand(-120,-20),y:rand(H*.1,H*.95),z:rand(.35,1),rot:rand(0,TAU),vr:rand(-4,4),ph:rand(0,TAU),s:rand(5,11),c:LEAF_COLORS[Math.floor(rand(0,LEAF_COLORS.length))]}}
 function sizeWind(){
@@ -3183,7 +3739,7 @@ function drawWind(t,dt,lv,storm){
   fctx.globalAlpha=1;
 }
 
-/* ---------- lightning + thunder ---------- */
+
 const L={next:0,flash:0,bolt:null};
 function makeBolt(){
   const pts=[],branches=[];let x=rand(W*.15,W*.85);const y=-10,tx=x+rand(-W*.12,W*.12),ty=rand(H*.45,H*.85),segs=14+Math.floor(rand(0,8));
@@ -3239,7 +3795,7 @@ function drawLightning(t,dt,lv){
   }
 }
 
-/* ---------- aurora sparks ---------- */
+
 const SPARK=[];let sparkSprites=null;
 function makeSpark(h){const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d"),gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,`hsla(${h},100%,85%,1)`);gr.addColorStop(.3,`hsla(${h},100%,65%,.55)`);gr.addColorStop(1,`hsla(${h},100%,60%,0)`);g.fillStyle=gr;g.fillRect(0,0,32,32);return c}
 function drawSparks(t,dt,lv){
@@ -3255,7 +3811,7 @@ function drawSparks(t,dt,lv){
   fctx.globalCompositeOperation="source-over";fctx.globalAlpha=1;
 }
 
-/* ---------- FOG + METEOR SHOWER (page-wide) ---------- */
+
 const FOG=[];
 function drawFog(t,dt,lv){
   if(!FOG.length)for(let i=0;i<9;i++)FOG.push({x:rand(-.3,1.2),y:rand(.35,1),r:rand(.28,.55),sp:rand(.006,.02),a:rand(.5,1)});
@@ -3286,7 +3842,7 @@ function drawMeteors(t,dt,lv){
   }
 }
 
-/* ---------- GOLDEN SHOWER + RAINBOW SHOWER ---------- */
+
 const COINS=[],SPR=[],RBD=[];let coinSprite=null;
 const RB_HUES=[350,32,52,140,200,255,310];
 function makeCoin(){
@@ -3311,7 +3867,6 @@ function drawSparkles(dt,lv,gold){
   }
 }
 function drawGoldShower(t,dt,lv){
-  // warm light + sun beams (back canvas)
   bctx.globalCompositeOperation="lighter";
   let g=bctx.createRadialGradient(W*.5,-H*.1,0,W*.5,-H*.1,Math.max(W,H)*.95);
   g.addColorStop(0,`rgba(255,210,80,${.42*lv})`);g.addColorStop(.5,`rgba(255,170,40,${.12*lv})`);g.addColorStop(1,"rgba(255,160,30,0)");
@@ -3323,7 +3878,6 @@ function drawGoldShower(t,dt,lv){
     bctx.fillStyle=bg;bctx.beginPath();bctx.moveTo(-8,0);bctx.lineTo(8,0);bctx.lineTo(70+i*8,H*1.2);bctx.lineTo(-70-i*8,H*1.2);bctx.fill();bctx.restore();
   }
   bctx.globalCompositeOperation="source-over";
-  // falling coins (front canvas)
   if(!coinSprite)coinSprite=makeCoin();
   const n=clamp(Math.round(W*H/7000),90,230),want=Math.round(n*lv);
   while(COINS.length<230)COINS.push({on:false});
@@ -3341,14 +3895,12 @@ function drawGoldShower(t,dt,lv){
   fctx.fillStyle=mg;fctx.fillRect(0,H*.72,W,H*.28);
 }
 function drawRainbowShower(t,dt,lv){
-  // big rainbow arc (back canvas)
   const cx=W*.5,cy=H*1.02,R=Math.min(W*.62,H*.95),bw=Math.max(10,R*.045);
   bctx.lineCap="butt";
   for(let i=0;i<7;i++){
     bctx.strokeStyle=`hsla(${RB_HUES[i]},100%,62%,${(.3+.06*Math.sin(t*.8+i))*lv})`;bctx.lineWidth=bw+1;
     bctx.beginPath();bctx.arc(cx,cy,R-i*bw,Math.PI,TAU);bctx.stroke();
   }
-  // coloured rain (front canvas)
   const n=clamp(Math.round(W*H/2600),200,640),want=Math.round(n*lv),paths=RB_HUES.map(()=>new Path2D());
   while(RBD.length<640)RBD.push({on:false});
   for(let i=0;i<RBD.length;i++){
@@ -3364,7 +3916,7 @@ function drawRainbowShower(t,dt,lv){
 }
 function rbReset(d,init){d.x=rand(-W*.1,W*1.1);d.y=init?rand(-H,H):rand(-80,-5);d.z=Math.random();d.v=420+d.z*520;d.len=10+d.z*20;d.c=Math.floor(rand(0,7));d.on=true}
 
-/* ---------- card FX (the equipped MAX) ---------- */
+
 let lastSig="",curMuts=new Set(),curTier=null,refs={},swayOn=false,lastLook=-9;
 const el=(cls,style)=>{const e=document.createElement("span");e.className=cls;if(style)for(const k in style)k.startsWith("--")?e.style.setProperty(k,style[k]):(e.style[k]=style[k]);return e};
 function cardWeather(){return fxOn&&WX.type&&WX.level>.3?WX.type:""}
@@ -3430,6 +3982,15 @@ function buildFx(k,layer,weather){
   }else if(k==="rainbowshower"){
     layer.append(el("wx-rb-glow"));
     for(let i=0;i<(weather?18:0);i++)layer.append(el("wx-rbdrop",{left:rand(3,96)+"%","--sz":rand(4,8)+"px","--h":Math.floor(rand(0,360)),"--dur":rand(1.2,2.4)+"s","--dl":rand(0,2.4)+"s"}));
+  }else if(k==="sakura"){
+    layer.append(el("wx-sakglow"));
+    for(let i=0;i<(weather?14:7);i++)layer.append(el("wx-petal",{left:rand(2,96)+"%","--sz":rand(5,9)+"px","--dur":rand(3.5,6.5)+"s","--dl":(-rand(0,6))+"s"}));
+  }else if(k==="sandstorm"){
+    layer.append(el("wx-sandveil"));
+    for(let i=0;i<(weather?10:5);i++)layer.append(el("wx-sandstreak",{top:rand(4,96)+"%","--dur":rand(.7,1.5)+"s","--dl":(-rand(0,1.5))+"s"}));
+  }else if(k==="bloodmoon"){
+    layer.append(el("wx-bloodveil"),el("wx-bmoon"));
+    for(let i=0;i<(weather?10:5);i++)layer.append(el("wx-ember",{left:rand(4,96)+"%","--dur":rand(2.4,4.6)+"s","--dl":(-rand(0,4))+"s"}));
   }else if(k==="heavenly"){
     layer.append(el("wx-holy"));
   }
@@ -3444,7 +4005,6 @@ function buildCard(muts,w,tier){
     layer=document.createElement("span");layer.id="wx-card";layer.setAttribute("aria-hidden","true");vis.insertBefore(layer,$("card-shine"));
     const aura=document.createElement("span");aura.id="wx-aura";aura.setAttribute("aria-hidden","true");vis.insertBefore(aura,vis.firstChild);
   }
-  // GOLD / RAINBOW colour layer: a direct child of the card so its colour blend hits the MAX image itself.
   let tint=$("tier-tint");
   if(!tint){tint=document.createElement("span");tint.id="tier-tint";tint.setAttribute("aria-hidden","true");vis.insertBefore(tint,$("max-effect"))}
   tint.className=tier?"t-"+tier:"";
@@ -3481,7 +4041,7 @@ function applyCard(t){
   if(t-lastLook>.3&&type&&fxOn){lastLook=t;setLook()}
 }
 
-/* ---------- main loop ---------- */
+
 let raf=0,errors=0;
 function needLoop(){
   if(!fxOn||errors>5)return false;
@@ -3510,7 +4070,7 @@ function frameLoop(){
     bctx.clearRect(0,0,W,H);fctx.clearRect(0,0,W,H);
     if(lv>.004&&type){
       drawSky(lv,type);
-      if(type==="aurora")drawAurora(t,dt,lv);else if(type==="sunny"||type==="heatwave")drawSun(t,dt,lv,type==="heatwave");else if(type==="heavenly")drawHeavenlyBg(t,lv);else drawClouds(dt,lv,type);
+      if(type==="aurora")drawAurora(t,dt,lv);else if(type==="sunny"||type==="heatwave")drawSun(t,dt,lv,type==="heatwave");else if(type==="heavenly")drawHeavenlyBg(t,lv);else if(typeof NEWWX!=="undefined"&&NEWWX[type])NEWWX[type](t,dt,lv);else drawClouds(dt,lv,type);
       if(type==="rainy"||type==="stormy")drawRain(dt,lv,type==="stormy");
       if(type==="frozen"){drawSnow(t,dt,lv);fctx.globalAlpha=clamp(lv,0,1)*.9;fctx.drawImage(frost,0,0,W,H);fctx.globalAlpha=1;drawGlints(dt,lv)}
       if(type==="windy"||type==="stormy")drawWind(t,dt,lv,type==="stormy");
@@ -3523,14 +4083,113 @@ function frameLoop(){
       if(type==="snowy")drawSnow(t,dt,lv);
     }
     applyCard(t);
-  }catch(e){errors++;console.warn("weather fx error",e)}
+  }catch(e){errors++}
   if(needLoop())raf=requestAnimationFrame(frameLoop);else endLoop();
+}
+
+
+
+var PET=[],petSprite=null,SAND=[],BATS=[],EMB=[],NEWWX={sakura:drawSakura,sandstorm:drawSand,bloodmoon:drawBloodMoon};
+function makePetal(){
+  const c=document.createElement("canvas");c.width=24;c.height=24;const g=c.getContext("2d");
+  const gr=g.createLinearGradient(4,4,20,20);gr.addColorStop(0,"#fff0f5");gr.addColorStop(.55,"#ffb7cf");gr.addColorStop(1,"#f07fa6");
+  g.fillStyle=gr;g.beginPath();g.moveTo(12,2);g.bezierCurveTo(23,4,22,17,12,22);g.bezierCurveTo(2,17,1,4,12,2);g.fill();
+  g.strokeStyle="rgba(214,90,130,.45)";g.lineWidth=.8;g.beginPath();g.moveTo(12,5);g.lineTo(12,19);g.stroke();
+  return c;
+}
+function drawSakura(t,dt,lv){
+  bctx.globalCompositeOperation="lighter";
+  const g=bctx.createRadialGradient(W*.25,H*.1,0,W*.25,H*.1,Math.max(W,H)*.9);
+  g.addColorStop(0,`rgba(255,214,228,${.55*lv})`);g.addColorStop(.5,`rgba(255,182,208,${.2*lv})`);g.addColorStop(1,"rgba(255,170,200,0)");
+  bctx.fillStyle=g;bctx.fillRect(0,0,W,H);
+  for(let i=0;i<4;i++){
+    bctx.save();bctx.translate(W*.25,-20);bctx.rotate(.15+i*.2+Math.sin(t*.3+i)*.04);
+    const bg=bctx.createLinearGradient(0,0,0,H*1.3);bg.addColorStop(0,`rgba(255,230,238,${.17*lv})`);bg.addColorStop(1,"rgba(255,230,238,0)");
+    bctx.fillStyle=bg;bctx.beginPath();bctx.moveTo(-10,0);bctx.lineTo(10,0);bctx.lineTo(90,H*1.3);bctx.lineTo(-90,H*1.3);bctx.fill();bctx.restore();
+  }
+  bctx.globalCompositeOperation="source-over";
+  if(!petSprite)petSprite=makePetal();
+  const want=Math.round(Math.min(90,W/14)*lv);
+  for(let i=0;i<want;i++){
+    let p=PET[i];
+    if(!p)p=PET[i]={x:rand(-40,W),y:rand(-H*.3,H),z:Math.random(),ph:rand(0,6.28),rot:rand(0,6.28),vr:rand(-1.6,1.6)};
+    p.y+=(38+62*p.z)*dt;p.x+=(52+34*p.z+Math.sin(t*.9+p.ph)*38+WX.wind*60)*dt;p.rot+=p.vr*dt;
+    if(p.y>H+20||p.x>W+40){p.x=rand(-W*.3,W);p.y=rand(-40,-6)}
+    const s=9+p.z*17;
+    fctx.save();fctx.globalAlpha=(.5+.45*p.z)*Math.min(1,lv*1.4);fctx.translate(p.x,p.y);fctx.rotate(p.rot);
+    fctx.scale(1,.3+.7*Math.abs(Math.cos(t*2.1+p.ph)));fctx.drawImage(petSprite,-s/2,-s/2,s,s);fctx.restore();
+  }
+}
+function drawSand(t,dt,lv){
+  bctx.globalCompositeOperation="lighter";
+  let g=bctx.createRadialGradient(W*.78,H*.16,0,W*.78,H*.16,Math.min(W,H)*.5);
+  g.addColorStop(0,`rgba(255,214,140,${.5*lv})`);g.addColorStop(1,"rgba(255,170,80,0)");
+  bctx.fillStyle=g;bctx.fillRect(0,0,W,H);
+  bctx.globalCompositeOperation="source-over";
+  for(let i=0;i<4;i++){
+    const y=H*(.15+i*.22)+Math.sin(t*.4+i*2)*H*.04,x=((t*(90+i*40)+i*W*.37)%(W*1.6))-W*.3;
+    const gg=bctx.createRadialGradient(x+W*.3,y,0,x+W*.3,y,W*.5);
+    gg.addColorStop(0,`rgba(214,160,92,${.34*lv})`);gg.addColorStop(1,"rgba(214,160,92,0)");
+    bctx.fillStyle=gg;bctx.fillRect(0,y-H*.3,W,H*.6);
+  }
+  const want=Math.round(120*lv),gs=.6+.6*gust(t);
+  fctx.lineCap="round";fctx.strokeStyle="rgb(244,208,150)";fctx.fillStyle="rgb(236,196,138)";
+  for(let i=0;i<want;i++){
+    let d=SAND[i];
+    if(!d)d=SAND[i]={x:rand(0,W),y:rand(0,H),v:rand(500,1300),l:rand(14,70),a:rand(.15,.5),r:Math.random()<.35};
+    d.x+=d.v*gs*dt;d.y+=Math.sin(t*2+i)*14*dt;
+    if(d.x>W+80){d.x=-d.l-rand(0,200);d.y=rand(0,H)}
+    fctx.globalAlpha=d.a*Math.min(1,lv*1.3);
+    if(d.r)fctx.fillRect(d.x,d.y,2.2,2.2);
+    else{fctx.lineWidth=1+d.a*2;fctx.beginPath();fctx.moveTo(d.x-d.l,d.y);fctx.lineTo(d.x,d.y);fctx.stroke()}
+  }
+  fctx.globalAlpha=1;
+  fctx.fillStyle=`rgba(200,140,70,${((.09+.08*gust(t*.7))*lv).toFixed(3)})`;fctx.fillRect(0,0,W,H);
+}
+function drawBloodMoon(t,dt,lv){
+  const cx=W*.5,cy=H*.27,R=Math.min(W,H)*.19,pu=.5+.5*Math.sin(t*.9);
+  bctx.globalCompositeOperation="lighter";
+  let g=bctx.createRadialGradient(cx,cy,R*.8,cx,cy,R*4.2);
+  g.addColorStop(0,`rgba(255,60,50,${(.5+.15*pu)*lv})`);g.addColorStop(.4,`rgba(190,20,30,${.2*lv})`);g.addColorStop(1,"rgba(120,0,10,0)");
+  bctx.fillStyle=g;bctx.fillRect(0,0,W,H);
+  bctx.globalCompositeOperation="source-over";
+  bctx.save();bctx.globalAlpha=lv;
+  g=bctx.createRadialGradient(cx-R*.3,cy-R*.3,R*.1,cx,cy,R);
+  g.addColorStop(0,"#ff8f7a");g.addColorStop(.6,"#d4271f");g.addColorStop(1,"#7a0a10");
+  bctx.fillStyle=g;bctx.beginPath();bctx.arc(cx,cy,R,0,6.283);bctx.fill();bctx.clip();
+  bctx.fillStyle="rgba(90,0,8,.35)";
+  for(const c of [[-.35,-.1,.22],[.3,.25,.28],[.1,-.45,.14],[-.15,.4,.12],[.5,-.2,.1]]){bctx.beginPath();bctx.arc(cx+c[0]*R,cy+c[1]*R,c[2]*R,0,6.283);bctx.fill()}
+  bctx.restore();
+  for(let i=0;i<3;i++){
+    const y=H*(.7+i*.1),gg=bctx.createLinearGradient(0,y-60,0,y+60);
+    gg.addColorStop(0,"rgba(150,10,20,0)");gg.addColorStop(.5,`rgba(150,10,20,${((.16+.06*Math.sin(t*.5+i))*lv).toFixed(3)})`);gg.addColorStop(1,"rgba(150,10,20,0)");
+    bctx.fillStyle=gg;bctx.fillRect(0,y-60,W,120);
+  }
+  const n=Math.round(46*lv);
+  for(let i=0;i<n;i++){
+    let e=EMB[i];
+    if(!e)e=EMB[i]={x:rand(0,W),y:rand(0,H),v:rand(25,70),r:rand(1,2.6),ph:rand(0,6.28)};
+    e.y-=e.v*dt;e.x+=Math.sin(t+e.ph)*14*dt;
+    if(e.y<-10){e.y=H+10;e.x=rand(0,W)}
+    fctx.globalAlpha=(.35+.5*Math.abs(Math.sin(t*2+e.ph)))*lv;fctx.fillStyle="#ff7a3c";
+    fctx.beginPath();fctx.arc(e.x,e.y,e.r,0,6.283);fctx.fill();
+  }
+  if(!BATS.length)for(let i=0;i<6;i++)BATS.push({x:rand(0,W),y:rand(H*.08,H*.5),v:rand(70,150),s:rand(9,18),ph:rand(0,6.28),d:Math.random()<.5?1:-1});
+  for(const b of BATS){
+    b.x+=b.v*b.d*dt;if(b.d>0&&b.x>W+60)b.x=-60;if(b.d<0&&b.x<-60)b.x=W+60;
+    const y=b.y+Math.sin(t*1.3+b.ph)*24,f=.6+.4*Math.sin(t*14+b.ph),s=b.s;
+    fctx.save();fctx.globalAlpha=.9*lv;fctx.translate(b.x,y);fctx.scale(b.d,1);fctx.fillStyle="#0a0004";
+    for(const m of [1,-1]){
+      fctx.beginPath();fctx.moveTo(0,0);fctx.quadraticCurveTo(m*s*.7,-s*f,m*s*1.5,-s*.1*f);
+      fctx.quadraticCurveTo(m*s*.9,s*.2,m*s*.5,s*.1);fctx.quadraticCurveTo(m*s*.25,s*.45,0,s*.25);fctx.fill();
+    }
+    fctx.beginPath();fctx.ellipse(0,s*.1,s*.18,s*.3,0,0,6.283);fctx.fill();fctx.restore();
+  }
+  fctx.globalAlpha=1;
 }
 
 function drawSun(t,dt,lv,hot){
   const cx=W*.82,cy=H*.14,base=Math.min(W,H),hue=hot?"255,146,78":"255,226,130";
-  // Soft glow + a clean disc. The old rotating sun rays are gone for good: they
-  // read as hard laser bars and looked broken over the UI.
   bctx.globalCompositeOperation="lighter";
   const halo=bctx.createRadialGradient(cx,cy,0,cx,cy,base*(hot?.8:.66));
   halo.addColorStop(0,`rgba(${hue},${(hot?.28:.32)*lv})`);
@@ -3546,7 +4205,6 @@ function drawSun(t,dt,lv,hot){
   bctx.globalCompositeOperation="source-over";
   if(hot)drawHeatHaze(t,lv);
 }
-// HEATWAVE: shimmering heat bands rising from the ground instead of orange ray bars.
 function drawHeatHaze(t,lv){
   fctx.save();
   fctx.globalCompositeOperation="lighter";
@@ -3568,17 +4226,16 @@ function drawHeatHaze(t,lv){
   fctx.fillStyle=vg;fctx.fillRect(0,H*.55,W,H*.45);
   fctx.restore();
 }
-/* ---------- scheduler ---------- */
+
 function pickWeather(){
   const keys=Object.keys(SCHED).filter(k=>k!==WX.last);let r=Math.random()*keys.reduce((s,k)=>s+SCHED[k].w,0);
   for(const k of keys){r-=SCHED[k].w;if(r<0)return k}
   return keys[0];
 }
 let heavenlyAudio=null,heavenlyTimer=null,heavenlyFadeTimer=0,heavenlyBgTimer=0;
-const HEAVENLY_FADE_IN=3,HEAVENLY_FADE_OUT=4; // seconds: choir fades in at the start and out at the end of the song
+const HEAVENLY_FADE_IN=3,HEAVENLY_FADE_OUT=4;
 const heavenlyFade={mode:"idle",t0:0,v0:1,len:2};
 function syncHeavenlyLen(){
-  // HEAVENLY lasts exactly as long as the choir song (same for every player: duration comes from the file)
   const d=heavenlyAudio&&heavenlyAudio.duration;
   if(!isFinite(d)||d<5)return;
   const len=Math.min(Math.ceil(d),285);
@@ -3609,7 +4266,7 @@ function heavenlyFadeStep(){
   if(heavenlyFade.mode==="on"){
     v=Math.min(1,(now-heavenlyFade.t0)/(HEAVENLY_FADE_IN*1000));
     const d=a.duration;
-    if(isFinite(d)&&d>0)v=Math.min(v,Math.max(0,(d-a.currentTime)/HEAVENLY_FADE_OUT)); // fade-out near the end of the song
+    if(isFinite(d)&&d>0)v=Math.min(v,Math.max(0,(d-a.currentTime)/HEAVENLY_FADE_OUT));
     if(a.ended){heavenlyFade.mode="idle"}
   }else if(heavenlyFade.mode==="out"){
     v=Math.max(0,heavenlyFade.v0*(1-(now-heavenlyFade.t0)/(heavenlyFade.len*1000)));
@@ -3619,7 +4276,6 @@ function heavenlyFadeStep(){
   if(heavenlyFade.mode==="idle"){clearInterval(heavenlyFadeTimer);heavenlyFadeTimer=0}
 }
 function heavenlyBgBack(){
-  // normal music returns with a soft fade-in after the choir is gone
   clearTimeout(heavenlyBgTimer);
   heavenlyBgTimer=setTimeout(()=>{
     if(window.__heavenlyWx)return;
@@ -3640,7 +4296,7 @@ function startWeather(type,sec){
   if(type==="heavenly")startHeavenly();else stopHeavenly();
 }
 function endWeather(){WX.phase="out";WX.target=0;stopHeavenly()}
-/* ---------- SECRET HEAVENLY: choir + full white light ---------- */
+
 function heavenlyOverlay(){
   let f=document.getElementById("heavenly-white");
   if(!f){f=document.createElement("div");f.id="heavenly-white";f.setAttribute("aria-hidden","true");document.body.append(f)}
@@ -3696,15 +4352,14 @@ function startHeavenly(){
     f.classList.add("bg");
     setTimeout(()=>{f.style.display="none";f.classList.remove("bg");f.replaceChildren()},1500);
   },2600);
-  // normal background music fades out while the choir fades in
   try{if(typeof bgMusic!=="undefined"){fadeAudio(bgMusic,0,1500,()=>{try{bgMusic.pause();if(typeof bgMusicStarted!=="undefined")bgMusicStarted=false;bgMusic.volume=musicVolume}catch{}})}}catch{}
+  try{if(typeof bgVideo!=="undefined"&&bgVideo&&streamActive)bgVideo.pause()}catch{}
   try{
     const a=getHeavenlyAudio();
     a.loop=false;a.volume=0;
     heavenlyFade.mode="on";heavenlyFade.t0=performance.now();
     if(typeof soundEnabled==="undefined"||soundEnabled){
       const seek=()=>{
-        // joined late / refreshed mid-weather: continue the song where the weather clock is
         const rem=(WX.until-performance.now())/1000,d=a.duration;
         a.currentTime=(isFinite(d)&&rem>0&&rem<d-1)?Math.max(0,d-rem):0;
         const p=a.play();if(p&&p.catch)p.catch(()=>{});
@@ -3715,7 +4370,7 @@ function startHeavenly(){
   }catch{}
 }
 function stopHeavenly(){
-  if(!window.__heavenlyWx)return; // nothing to stop (called for every non-heavenly weather too)
+  if(!window.__heavenlyWx)return;
   window.__heavenlyWx=false;
   clearTimeout(heavenlyTimer);
   const f=document.getElementById("heavenly-white");
@@ -3726,7 +4381,6 @@ function stopHeavenly(){
   try{
     const a=heavenlyAudio;
     if(a&&!a.paused&&!a.ended){
-      // weather left early: choir fades out smoothly instead of cutting
       heavenlyFade.mode="out";heavenlyFade.t0=performance.now();heavenlyFade.v0=a.volume;heavenlyFade.len=2.5;
       if(!heavenlyFadeTimer)heavenlyFadeTimer=setInterval(heavenlyFadeStep,40);
     }else heavenlyFade.mode="idle";
@@ -3734,7 +4388,6 @@ function stopHeavenly(){
   heavenlyBgBack();
 }
 function updateHud(now){
-  // No countdowns, no chances, no "next weather" timer: only the current weather name.
   let txt,col="#555";
   if(WX.phase==="on"&&WX.type){
     const d=WEATHER_DEFS[WX.type],it=equippedItem(),owned=it&&(d.tier?(itemTier(it)&&TIER_DEFS[itemTier(it)].rank>=TIER_DEFS[d.tier].rank):itemMutations(it).includes(WX.type));
@@ -3756,20 +4409,21 @@ function tick(){
   updateHud(now);
 }
 window.wxActiveType=()=>WX.phase==="on"&&WX.level>=.55?WX.type:null;
-window.setWeather=function(type,sec){
+function setWeatherNow(type,sec){
   if(!type){WX.manual=false;if(WX.phase==="on")endWeather();return}
   WX.manual=true;
-  if(!SCHED[type])return console.warn("weather types:",Object.keys(SCHED).join(", "));
+  if(!SCHED[type])return;
   if(WX.phase==="clear")startWeather(type,sec);else{WX.pending={type,sec};endWeather()}
-};
+}
+window.addEventListener("mc-wx-set",e=>{const d=e.detail||{};setWeatherNow(d.type,d.sec)});
 
-/* ---------- GLOBAL WEATHER TIMELINE: real clock, GMT+3, identical for every player, survives F5 ---------- */
-const TZ_OFF=3*3600e3,SLOT=300e3; // Türkiye has no DST: GMT+3 all year. One 5-minute slot = at most one weather.
-const RARE=new Set(["aurora","meteor","goldshower","rainbowshower"]);
-const TIER_TXT={windy:"COMMON",rainy:"COMMON",fog:"COMMON",snowy:"COMMON",sunny:"COMMON",frozen:"UNCOMMON",stormy:"UNCOMMON",heatwave:"UNCOMMON",meteor:"RARE",aurora:"RARE",goldshower:"VERY RARE",rainbowshower:"RAREST",heavenly:"SECRET"};
+
+const TZ_OFF=3*3600e3,SLOT=300e3;
+const RARE=new Set(["aurora","meteor","goldshower","rainbowshower","bloodmoon"]);
+const TIER_TXT={windy:"COMMON",rainy:"COMMON",fog:"COMMON",snowy:"COMMON",sunny:"COMMON",sakura:"COMMON",sandstorm:"UNCOMMON",bloodmoon:"RARE",frozen:"UNCOMMON",stormy:"UNCOMMON",heatwave:"UNCOMMON",meteor:"RARE",aurora:"RARE",goldshower:"VERY RARE",rainbowshower:"RAREST",heavenly:"SECRET"};
 const slotCache=new Map();
 function istParts(ms){const d=new Date(ms+TZ_OFF);return{h:d.getUTCHours(),m:d.getUTCMinutes(),dow:d.getUTCDay(),day:Math.floor((ms+TZ_OFF)/864e5)}}
-function slotInfo(i){const p=istParts(i*SLOT),mod=p.h*60+p.m,wk=p.dow>=1&&p.dow<=5;return{win:wk&&mod>=760&&mod<810,morn:mod>=360&&mod<720}} // RARE HOUR Mon-Fri 12:40-13:30 · MORNING 06:00-12:00
+function slotInfo(i){const p=istParts(i*SLOT),mod=p.h*60+p.m,wk=p.dow>=1&&p.dow<=5;return{win:wk&&mod>=760&&mod<810,morn:mod>=360&&mod<720}}
 function slotWx(i){
   if(slotCache.has(i))return slotCache.get(i);
   const r=rng((Math.imul(i,2654435761)^0x9E3779B9)|0);r();r();
@@ -3787,7 +4441,7 @@ function slotWx(i){
 window.wxNow=ms=>{const e=slotWx(Math.floor(ms/SLOT));return e&&ms>=e.start&&ms<e.end?e:null};
 function wxUpcoming(ms,hours){const out=[],i0=Math.floor(ms/SLOT),n=Math.ceil(hours*3600e3/SLOT);for(let i=i0;i<=i0+n;i++){const e=slotWx(i);if(e&&e.end>ms&&e.type!=="heavenly")out.push(e)}return out}
 
-/* ---------- FORECAST (unlocked with the WEATHER FORECAST perk, 10 RP) ---------- */
+
 const fcStyle=document.createElement("style");
 fcStyle.textContent=`#wx-fc-btn{position:fixed;bottom:22px;z-index:16;min-width:0;padding:9px 14px;font-size:13px;white-space:nowrap}
 #wx-fc-list{max-height:48vh;overflow:auto;margin:10px 0;border:2px solid #111}
@@ -3834,32 +4488,30 @@ fcDlg.addEventListener("click",e=>{if(e.target!==fcDlg)return;const r=fcDlg.getB
 document.addEventListener("keydown",e=>{if(fcDlg.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
 setInterval(()=>{placeFc();if(fcDlg.open)renderFc()},1000);placeFc();addEventListener("resize",placeFc);
 
-/* ---------- settings toggle ---------- */
+
 const fxBtn=$("weather-fx-toggle");
 function paintFxBtn(){if(!fxBtn)return;fxBtn.setAttribute("aria-pressed",String(fxOn));fxBtn.textContent=`WEATHER EFFECTS: ${fxOn?"ON":"OFF"}`}
 if(fxBtn)fxBtn.addEventListener("click",()=>{fxOn=!fxOn;write(FX_KEY,fxOn?"on":"off");paintFxBtn();errors=0;if(!fxOn){if(raf){cancelAnimationFrame(raf);raf=0}endLoop()}window.wxCardSync(true);ensureLoop()});
 paintFxBtn();
 
-/* ---------- boot ---------- */
+
 let rzT=0;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(resize,150)});
 resize();
 window.wxCardSync(true);
 setInterval(tick,250);tick();
 const hm=location.hash.match(/weather=(\w+)/);
-if(hm&&SCHED[hm[1]])setTimeout(()=>window.setWeather(hm[1],3600),800);
-console.log("WEATHER SYSTEM READY (real-clock GMT+3 timeline) — windy / rainy / frozen / stormy / aurora / fog / meteor / goldshower / rainbowshower / snowy / sunny / heatwave. Test: setWeather('stormy') or add #weather=stormy to the URL.");
+if(hm&&SCHED[hm[1]])setTimeout(()=>setWeatherNow(hm[1],3600),800);
 })();
 
 </script>
 <script>
-/* ===== ADMIN PANEL — account "zazaboy" (server flag: profiles.is_admin) ===== */
+
 (function(){
 "use strict";
 const ADMIN_USERNAME="zazaboy";
-const MUT_KEYS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","heavenly"];
-const MUT_LABELS={windy:"WINDY",fog:"FOGGY",rainy:"RAINY",frozen:"FROZEN",stormy:"STORMY",meteor:"METEOR",aurora:"AURORA",snowy:"SNOWY",sunny:"SUNNY",heatwave:"HEATWAVE",heavenly:"HEAVENLY"};
+const MUT_KEYS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon","heavenly"];
+const MUT_LABELS={windy:"WINDY",fog:"FOGGY",rainy:"RAINY",frozen:"FROZEN",stormy:"STORMY",meteor:"METEOR",aurora:"AURORA",snowy:"SNOWY",sunny:"SUNNY",heatwave:"HEATWAVE",sakura:"SAKURA",sandstorm:"SANDSTORM",bloodmoon:"BLOOD MOON",heavenly:"HEAVENLY"};
 const WX_TYPES=MUT_KEYS.concat(["goldshower","rainbowshower"]);
-// Only the signed-in "zazaboy" account (or profiles.is_admin) may ever see the button.
 let serverAdmin=false,wxSig="";
 const isAdmin=()=>serverAdmin;
 try{localStorage.removeItem("max_click_simulator_admin_local")}catch{}
@@ -3938,10 +4590,38 @@ dlg.innerHTML=`
 <p class="adm-note">Banned players are hidden from the leaderboard and their score sync is rejected. Needs SQL v7.</p>
 </div>
 <div class="adm-sec"><h3>SAVE</h3>
-<div class="adm-row"><button data-act="save">SAVE NOW</button><button data-act="cloud">PUSH CLOUD SAVE</button><button data-act="reset" class="adm-danger">RESET LOCAL SAVE</button></div>
+<div class="adm-row"><button data-act="save">SAVE NOW</button><button data-act="cloud">PUSH CLOUD SAVE</button><button data-act="reset" class="adm-danger">RESET MY DATA (CLOUD+LOCAL)</button></div>
+<div class="adm-row"><button data-act="reset-all" class="adm-danger">RESET ALL + DELETE ACCOUNTS</button><button data-act="delete-everything" class="adm-danger">DELETE EVERYTHING (INCL. ME)</button><button data-act="reset-forecast" class="adm-danger">RESET FORECAST</button></div>
+<div id="adm-reset-out" class="adm-note" role="status"></div>
 </div>`;
 document.body.append(dlg);
 
+function admOut(t,err){
+  const el=$id("adm-reset-out");
+  if(el){el.textContent=t;el.style.color=err?"#b00020":"#111";el.style.fontWeight="bold";try{el.scrollIntoView({block:"nearest"})}catch{}}
+  try{notify(err?"ADMIN ERROR":"ADMIN",String(t).slice(0,80))}catch{}
+}
+function admConfirm(msg){
+  return new Promise(res=>{
+    const d=document.createElement("dialog");
+    d.style.cssText="width:min(460px,calc(100vw - 24px));padding:18px;border:4px solid #b00020;background:#fff;color:#111;font-family:inherit";
+    const p=document.createElement("p");
+    p.style.cssText="white-space:pre-wrap;font-size:13px;line-height:1.5;margin:0 0 14px";
+    p.textContent=msg;
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;gap:8px;justify-content:flex-end";
+    const mk=(t,bad)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.style.cssText="font:inherit;font-size:12px;padding:9px 14px;border:3px solid "+(bad?"#b00020":"#111")+";background:"+(bad?"#b00020":"#fff")+";color:"+(bad?"#fff":"#111")+";cursor:pointer";return b};
+    const no=mk("CANCEL",false),yes=mk("YES, DO IT",true);
+    let done=false;
+    const fin=v=>{if(done)return;done=true;try{d.close()}catch{}d.remove();res(v)};
+    yes.addEventListener("click",()=>fin(true));
+    no.addEventListener("click",()=>fin(false));
+    d.addEventListener("cancel",e=>{e.preventDefault();fin(false)});
+    d.addEventListener("keydown",e=>e.stopPropagation());
+    row.append(no,yes);d.append(p,row);document.body.append(d);
+    try{d.showModal()}catch{d.setAttribute("open","");d.style.display="block";d.style.position="fixed";d.style.inset="0";d.style.margin="auto";d.style.zIndex="99999"}
+  });
+}
 function num(id){const el=$id(id);const v=Number(el&&el.value);return Number.isFinite(v)?v:0}
 function rbNow(){return Math.max(0,Math.floor(Number(bu.rebirths)||0))}
 
@@ -4074,19 +4754,19 @@ async function lookupEmail(name){
   }
 }
 
-/* ---------- GLOBAL weather (every player) ---------- */
+
 async function setGlobalWeather(type,seconds){
   const sec=Math.max(10,Math.floor(Number(seconds)||120));
   if(sbCurrentUser()){
     try{
       await sbRequest("/rest/v1/rpc/admin_set_weather",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_type:type||null,p_seconds:sec})});
       wxSig=type||"";
-      if(window.setWeather)window.setWeather(type||null,sec);
+      window.dispatchEvent(new CustomEvent("mc-wx-set",{detail:{type:type||null,sec}}));
       notify("GLOBAL WEATHER",type?type.toUpperCase():"CLEARED");
       return;
     }catch(e){notify("WEATHER FAILED",e&&e.message?e.message:"Run SQL v7 first")}
   }
-  if(window.setWeather)window.setWeather(type||null,sec);
+  window.dispatchEvent(new CustomEvent("mc-wx-set",{detail:{type:type||null,sec}}));
 }
 
 async function pollGlobalWeather(){
@@ -4094,17 +4774,17 @@ async function pollGlobalWeather(){
     const rows=await sbRequest("/rest/v1/weather_state?select=type,until&id=eq.1&limit=1");
     const row=rows&&rows[0];
     if(!row||Date.parse(row.until)<=Date.now()){
-      if(wxSig){wxSig="";if(window.setWeather)window.setWeather(null)}
+      if(wxSig){wxSig="";window.dispatchEvent(new CustomEvent("mc-wx-set",{detail:{type:null,sec:0}}))}
       return;
     }
     if(row.type===wxSig)return;
     wxSig=row.type;
     const sec=Math.max(15,Math.round((Date.parse(row.until)-Date.now())/1000));
-    if(window.setWeather)window.setWeather(row.type,sec);
+    window.dispatchEvent(new CustomEvent("mc-wx-set",{detail:{type:row.type,sec}}));
   }catch{}
 }
 
-/* ---------- GIVE THINGS TO OTHER PLAYERS (by username) ---------- */
+
 function targetMutationPayload(mutations){
   const tier=($id("adm-tier")&&$id("adm-tier").value)||"";
   const payload={mutations:mutations};
@@ -4171,7 +4851,7 @@ async function pollAdminActions(){
 }
 
 btn.addEventListener("click",()=>{
-  if(!isAdmin())return; // button is hidden for non-admins; double-check anyway
+  if(!isAdmin())return;
   refreshAdmin().catch(()=>{});
   loadBanned().catch(()=>{});
   if(!dlg.open)dlg.showModal();
@@ -4222,13 +4902,64 @@ dlg.addEventListener("click",async e=>{
     else if(act==="ban-refresh"){await loadBanned()}
     else if(act==="save"){saveGame();notify("SAVE","SAVED")}
     else if(act==="cloud"){if(typeof csPush==="function"){await csPush();notify("CLOUD","PUSHED")}else notify("CLOUD","NOT READY")}
-    else if(act==="reset"){if(confirm("[ADMIN] Delete ALL local progress on this browser?")){try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(BACKUP_KEY);localStorage.removeItem(OLD_STORAGE_KEY);localStorage.removeItem("max_click_simulator_bigupdate3")}catch{}location.reload()}}
+    else if(act==="reset"){
+      if(!await admConfirm("Delete YOUR cloud save and ALL local data/backups on this browser?"))return;
+      admOut("Deleting your cloud save…");
+      try{
+        const u=sbCurrentUser();
+        if(u){
+          await sbRequest(`/rest/v1/game_saves?user_id=eq.${encodeURIComponent(u.id)}`,{method:"DELETE"});
+          await sbRequest(`/rest/v1/leaderboard_scores?user_id=eq.${encodeURIComponent(u.id)}`,{method:"DELETE"});
+        }
+      }catch(e){admOut("Cloud delete problem: "+(e&&e.message?e.message:e),true)}
+      hardLocalReset(undefined,true);
+    }
+    else if(act==="reset-all"||act==="delete-everything"){
+      const everything=act==="delete-everything";
+      const rpc=everything?"admin_delete_everything":"admin_reset_all_data";
+      if(!everything){
+        if(!await admConfirm("RESET EVERY PLAYER AND DELETE THEIR ACCOUNTS?\n\nThis deletes ALL cloud saves, leaderboard scores, trades, gifts, first editions, global weather AND every other account (profiles + login). Only YOUR admin account stays. Everyone else must sign up again.\n\nDevices that still hold old local data wipe themselves automatically the next time they open the game."))return;
+      }else{
+        if(!await admConfirm("DELETE ABSOLUTELY EVERYTHING?\n\nThis deletes every account INCLUDING YOURS, all logins, profiles and every game save. You will be signed out."))return;
+        if(!await admConfirm("LAST CHANCE — this cannot be undone. Delete everything?"))return;
+      }
+      admOut("Working on the server…");
+      let before="";
+      try{const r0=await sbRequest("/rest/v1/global_state?select=reset_at&id=eq.1&limit=1");before=(r0&&r0[0]&&r0[0].reset_at)||""}catch{}
+      let stamp="";
+      try{
+        const at=await sbRequest("/rest/v1/rpc/"+rpc,{method:"POST",headers:{Prefer:"return=representation"},body:"{}"});
+        let v=Array.isArray(at)?at[0]:at;
+        if(v&&typeof v==="object")v=v.reset_at||Object.values(v)[0];
+        stamp=typeof v==="string"?v:"";
+      }catch(e){
+        const m=e&&e.message?e.message:String(e);
+        const missing=/could not find|schema cache|PGRST202|does not exist|HTTP 404/i.test(m);
+        admOut("SERVER RESET FAILED: "+m+(missing?" — the SQL function is missing. Run reset_sql.sql in the Supabase SQL Editor, then press the button again.":""),true);
+        if(await admConfirm("Server reset FAILED:\n"+m+"\n\nClear only THIS device's data anyway?"))hardLocalReset(undefined,everything?false:true);
+        return;
+      }
+      let now="";
+      try{const r1=await sbRequest("/rest/v1/global_state?select=reset_at&id=eq.1&limit=1");now=(r1&&r1[0]&&r1[0].reset_at)||""}catch{}
+      if(!now||now===before){
+        stamp=new Date().toISOString();
+        try{await sbRequest("/rest/v1/global_state?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({reset_at:stamp})})}catch{}
+        try{const r2=await sbRequest("/rest/v1/global_state?select=reset_at&id=eq.1&limit=1");now=(r2&&r2[0]&&r2[0].reset_at)||""}catch{}
+      }
+      stamp=now||stamp||new Date().toISOString();
+      admOut(everything?"DONE — every account deleted. Signing you out…":"DONE — all players and accounts deleted (only yours stays). Reloading…");
+      applyGlobalReset(stamp,everything?false:true);
+    }
+    else if(act==="reset-forecast"){
+      if(!confirm("Reset the global weather/forecast for every player?"))return;
+      await setGlobalWeather(null,0);
+      notify("FORECAST RESET","GLOBAL WEATHER CLEARED FOR EVERYONE");
+    }
   }catch(err){notify("ADMIN ERROR",err&&err.message?err.message:String(err))}
 });
 
-window.adminPanel=()=>{if(!isAdmin())return "ADMIN LOCKED";refreshAdmin().catch(()=>{});loadBanned().catch(()=>{});if(!dlg.open)dlg.showModal();return "ADMIN PANEL OPEN"};
 
-// The button starts hidden and only ever appears for the zazaboy account.
+
 btn.hidden=true;
 setTimeout(()=>{refreshAdmin().catch(()=>{})},700);
 let adminUid=null;
@@ -4238,17 +4969,16 @@ setInterval(()=>{
 },1000);
 setInterval(()=>{refreshAdmin().catch(()=>{})},30000);
 
-// Global admin weather + gifts for other players (works for every signed-in player).
 setTimeout(()=>{pollGlobalWeather();pollAdminActions();},1800);
 setInterval(pollGlobalWeather,8000);
 setInterval(pollAdminActions,8000);
 })();
 </script>
 <script>
-/* ===== TRADE MARKET — offer MAX cards + mutations, trade by username ===== */
+
 (function(){
 "use strict";
-const MUTS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave"];
+const MUTS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon"];
 const gid=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -4317,7 +5047,6 @@ function offerImage(id){
   return img;
 }
 
-// Visual picker that looks exactly like the inventory grid (image tiles).
 function buildGrid(items,selectedKey,onSelect,opts){
   opts=opts||{};
   const key=opts.key||(it=>it.uid);
@@ -4603,7 +5332,7 @@ setInterval(()=>{if(dlg.open&&tab==="offers")renderOffers()},15000);
 })();
 </script>
 <script>
-/* ===== ACCOUNT RECOVERY: change email (needs password) / change password (needs email) ===== */
+
 (function(){
 "use strict";
 const gid=id=>document.getElementById(id);
@@ -4710,7 +5439,7 @@ gid("ol-rec-pass").addEventListener("click",changePassword);
 })();
 </script>
 <script>
-/* ===== SAME ACCOUNT · SHARED CLICKS BETWEEN DEVICES ===== */
+
 (function(){
 "use strict";
 if(typeof creditManualHit!=="function")return;
@@ -4751,8 +5480,7 @@ setInterval(()=>{sync().catch(()=>{})},1800);
 })();
 </script>
 <script>
-/* the boot overlay only disappears once every game script has run */
-// AUTOSAVE: write the local save every second (cloud push is throttled to 4s).
+
 setInterval(()=>{try{if(typeof saveGame==="function")saveGame()}catch{}},1000);
 setTimeout(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()}catch{}},3000);
 setInterval(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()}catch{}},30000);
