@@ -840,9 +840,113 @@ body.shop-visible #max-hud #music-cover{display:block}
 @media(min-width:761px) and (max-width:1024px){#max-hud #music-cover{width:56px;height:56px}}
 /* Hide save export/import controls; the admin panel is shown only after server verification. */
 .save-tools,.save-hint{display:none !important;visibility:hidden !important;pointer-events:none !important}
+
+/* ===================== AERO BACKGROUND (FRUTIGER AERO) ===================== */
+#aero-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;user-select:none;
+  background:linear-gradient(180deg,#0b5189 0%,#1467a2 8%,#2a83bd 19%,#49a1d1 32%,#6fbae2 44%,#98d3ee 55%,#c2e8f8 66%,#e2f6ff 74%,#f4fdff 79%)}
+#aero-bg[hidden]{display:none!important}
+#aero-bg *{pointer-events:none}
+.ae-art{position:absolute;inset:0}
+
+.ae-sunwrap{position:absolute;top:-24vh;right:-2vw;width:min(96vh,820px);height:min(96vh,820px);mix-blend-mode:screen}
+.ae-sun{position:absolute;left:50%;top:50%;width:44%;height:44%;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#fff 0%,#fffdf0 26%,#fff3c4 42%,rgba(255,231,160,.6) 58%,rgba(255,222,140,0) 72%);filter:blur(1px)}
+.ae-rays{position:absolute;inset:-22%;border-radius:50%;opacity:.5;filter:blur(1.5px);
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.26) 0deg 2.2deg,rgba(255,255,255,0) 2.2deg 11deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,#000 24%,rgba(0,0,0,.4) 46%,transparent 64%);
+  mask-image:radial-gradient(circle,#000 0%,#000 24%,rgba(0,0,0,.4) 46%,transparent 64%);
+  animation:aeSpin 260s linear infinite}
+@keyframes aeSpin{to{transform:rotate(360deg)}}
+
+.ae-cloud{position:absolute;width:var(--w);height:calc(var(--w) * .625);opacity:0;
+  background-repeat:no-repeat;background-position:50% 50%;background-size:100% 100%;
+  transition:opacity .9s ease;
+  animation:aeCloud var(--t,70s) ease-in-out infinite alternate;animation-delay:var(--d,0s);will-change:transform}
+.ae-art.clouds-ready .ae-cloud{opacity:var(--o,.9)}
+@keyframes aeCloud{from{transform:translateX(calc(var(--w) * -.055))}to{transform:translateX(calc(var(--w) * .055))}}
+
+.ae-wave{position:absolute;left:-2%;width:104%;height:clamp(34px,5vh,60px);display:block;bottom:calc(26.6% - 3px)}
+.ae-wave1{fill:#eaf9ff;opacity:.85;animation:aeWave 13s ease-in-out infinite alternate}
+.ae-wave2{fill:#d8f3ff;bottom:calc(26.2% - 3px);animation:aeWave 17s ease-in-out infinite alternate-reverse}
+@keyframes aeWave{from{transform:translateX(-1.1%)}to{transform:translateX(1.1%)}}
+
+.ae-water{position:absolute;left:-3%;right:-3%;bottom:0;height:27%;overflow:hidden;
+  background:linear-gradient(180deg,#d8f3ff 0%,#a2dff6 11%,#6ccae9 29%,#41b1d9 54%,#2896c0 76%,#1a7aa2 100%);
+  box-shadow:inset 0 15px 28px -12px rgba(255,255,255,.95),inset 0 -46px 74px -34px rgba(3,42,64,.65)}
+.ae-water::before{content:"";position:absolute;inset:0;opacity:.45;mix-blend-mode:screen;
+  background:repeating-linear-gradient(178deg,rgba(255,255,255,.2) 0 1px,rgba(255,255,255,0) 1px 10px)}
+.ae-water::after{content:"";position:absolute;inset:0;opacity:.92;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 46% 132% at 69% 0%,rgba(255,255,255,.9),rgba(255,251,225,.42) 40%,rgba(255,255,255,0) 72%)}
+.ae-bubbles{position:absolute;inset:0}
+.ae-bubbles span{position:absolute;bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;opacity:0;
+  background:radial-gradient(circle at 32% 27%,rgba(255,255,255,.95),rgba(255,255,255,.3) 45%,rgba(170,230,252,.1) 72%);
+  box-shadow:inset 0 0 6px rgba(255,255,255,.75),0 0 9px rgba(215,248,255,.55);
+  animation:aeRise var(--t,9s) linear infinite;animation-delay:var(--d,0s)}
+@keyframes aeRise{0%{transform:translateY(0) scale(.65);opacity:0}14%{opacity:.9}78%{opacity:.7}100%{transform:translateY(calc(var(--rise,120px) * -1)) scale(1.12);opacity:0}}
+
+.ae-gloss{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 20%,rgba(255,255,255,0) 76%,rgba(2,38,58,.18))}
+
+#aero-photo{position:absolute;inset:0;display:none;background-position:center center;background-size:cover;background-repeat:no-repeat}
+#aero-bg.has-photo #aero-photo{display:block}
+#aero-bg.has-photo .ae-art{display:none}
+
+/* water drop click effect */
+#aero-fx{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.dp{position:absolute;width:0;height:0}
+.dp i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin-left:calc(var(--s) * -0.5);margin-top:calc(var(--s) * -0.5);
+  border-radius:50%;will-change:transform,opacity}
+.dp-ring{border:2.5px solid rgba(255,255,255,.98);animation:dpRing 780ms cubic-bezier(.18,.62,.25,1) forwards;
+  box-shadow:0 0 0 1px rgba(120,205,236,.6),0 0 26px rgba(200,244,255,.95),inset 0 0 22px rgba(255,255,255,.8)}
+.dp-ring2{border:2px solid rgba(255,255,255,.65);animation:dpRing 1080ms cubic-bezier(.18,.62,.25,1) 80ms forwards}
+.dp-core{animation:dpCore 560ms ease-out forwards;
+  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.92) 0%,rgba(240,252,255,.5) 34%,rgba(170,228,247,.32) 62%,rgba(120,200,232,0) 74%)}
+.dp-hi{background:#fff;box-shadow:0 0 12px #fff,0 0 28px rgba(200,242,255,.9);animation:dpHi 460ms ease-out forwards}
+.dp-splash{background:radial-gradient(circle at 30% 28%,#fff,#a9e2f7);box-shadow:0 0 8px rgba(215,247,255,.9);
+  animation:dpSplash 660ms ease-out forwards}
+@keyframes dpRing{0%{transform:scale(.06);opacity:0}12%{opacity:1}70%{opacity:.4}100%{transform:scale(1);opacity:0}}
+@keyframes dpCore{0%{transform:scale(.2);opacity:1}60%{transform:scale(.86);opacity:.85}100%{transform:scale(1.2);opacity:0}}
+@keyframes dpHi{0%{transform:scale(.35);opacity:1}45%{transform:scale(1.15);opacity:.95}100%{transform:scale(.2);opacity:0}}
+@keyframes dpSplash{0%{transform:translate(0,0) scale(.5);opacity:0}22%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+/* background settings block */
+.aero-set{display:flex;flex-direction:column;gap:9px;padding-top:2px;border-top:3px solid #111}
+.aero-set .aero-title{font-size:11px;letter-spacing:1px;color:#555;padding-top:11px}
+.aero-imgrow{display:flex;gap:8px}
+.aero-imgrow .settings-toggle{flex:1 1 0;min-width:0;min-height:40px;font-size:11px;padding:6px 4px}
+#aero-status{font-size:10px;line-height:1.35;color:#555;margin:0;min-height:13px}
+#aero-status.err{color:#111;font-weight:bold}
 </style>
 </head>
 <body>
+<div id="aero-bg" aria-hidden="true">
+  <div class="ae-art">
+    <div class="ae-sunwrap"><div class="ae-rays"></div><div class="ae-sun"></div></div>
+    <div class="ae-cloud" data-cl="0" style="--w:700px;--o:.92;--t:96s;--d:-12s;left:-12%;top:-1%"></div>
+    <div class="ae-cloud" data-cl="1" style="--w:480px;--o:.8;--t:76s;--d:-30s;left:20%;top:-5%"></div>
+    <div class="ae-cloud" data-cl="2" style="--w:300px;--o:.6;--t:64s;--d:-6s;left:5%;top:22%"></div>
+    <div class="ae-cloud" data-cl="2" style="--w:620px;--o:.82;--t:88s;--d:-48s;left:54%;top:26%"></div>
+    <div class="ae-cloud" data-cl="1" style="--w:520px;--o:.7;--t:82s;--d:-36s;left:70%;top:-3%"></div>
+    <div class="ae-cloud" data-cl="0" style="--w:260px;--o:.48;--t:56s;--d:-20s;left:40%;top:10%"></div>
+    <div class="ae-cloud" data-cl="1" style="--w:560px;--o:.32;--t:72s;--d:-40s;left:64%;top:46%"></div>
+    <svg class="ae-wave ae-wave1" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,36 C120,6 262,4 382,32 C502,60 620,60 742,34 C864,8 984,8 1104,36 C1224,64 1332,58 1440,30 L1440,60 L0,60 Z"/></svg>
+    <svg class="ae-wave ae-wave2" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C110,58 250,58 372,32 C494,6 610,6 730,30 C850,54 970,56 1092,32 C1214,8 1330,12 1440,38 L1440,60 L0,60 Z"/></svg>
+    <div class="ae-water">
+      <div class="ae-bubbles">
+        <span style="--s:10px;--t:9s;--d:-1s;--rise:130px;left:11%"></span>
+        <span style="--s:6px;--t:7s;--d:-3s;--rise:110px;left:19%"></span>
+        <span style="--s:14px;--t:12s;--d:-6s;--rise:170px;left:31%"></span>
+        <span style="--s:8px;--t:8s;--d:-2s;--rise:140px;left:44%"></span>
+        <span style="--s:5px;--t:6.5s;--d:-4s;--rise:100px;left:56%"></span>
+        <span style="--s:12px;--t:11s;--d:-8s;--rise:160px;left:67%"></span>
+        <span style="--s:7px;--t:7.5s;--d:-5s;--rise:125px;left:78%"></span>
+        <span style="--s:9px;--t:10s;--d:-9s;--rise:150px;left:88%"></span>
+      </div>
+    </div>
+    <div class="ae-gloss"></div>
+  </div>
+  <div id="aero-photo"></div>
+</div>
 <div id="boot-screen">
   <div id="boot-wx" aria-hidden="true"></div>
   <div id="boot-cards" aria-hidden="true"></div>
@@ -2808,6 +2912,9 @@ let sbSession = null;
 try { sbSession = JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null'); } catch {}
 let leaderboardMode = 'total_max';
 let leaderboardBusy = false;
+/* these usernames never appear on the global leaderboard (and their own row stays hidden) */
+const HIDDEN_PLAYERS = ['piplo','zazaboy','buseferhileyoksoz'];
+const isHiddenPlayer = name => HIDDEN_PLAYERS.includes(String(name || '').trim().toLowerCase());
 const sbHeaders = (extra={}) => ({
   apikey: SB_KEY,
   Authorization: `Bearer ${sbSession?.access_token || SB_KEY}`,
@@ -2977,7 +3084,10 @@ if(restoreBackupBtn)restoreBackupBtn.addEventListener('click',()=>{
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   document.getElementById('ol-tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b)return;leaderboardMode=b.dataset.mode;document.querySelectorAll('#ol-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));loadOnlineLeaderboard()});
   document.getElementById('ol-refresh').addEventListener('click',loadOnlineLeaderboard);
-  document.getElementById('ol-logout').addEventListener('click',()=>{sbSaveSession(null);onlineMessage('Signed out.')});
+  document.getElementById('ol-logout').addEventListener('click',()=>{
+    if(!confirm('SIGN OUT\n\nThis DEVICE is wiped completely (save, inventory, achievements, settings) and the game restarts at 0 MAX.\nYour cloud save stays on your account and comes back when you sign in again.\n\nContinue?'))return;
+    signOutWipeLocal();
+  });
   const authEmail=()=>document.getElementById('ol-email').value.trim();
   const authPassword=()=>document.getElementById('ol-password').value;
   async function runAuth(action){
@@ -3056,13 +3166,13 @@ async function loadOnlineLeaderboard(){
     const rows=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count&order=${leaderboardMode}.desc&limit=100`);
     const user=sbCurrentUser();
     const prof=await sbProfileMap((rows||[]).map(r=>r.user_id));
-    const hiddenAccount = !!user && (['piplo','zazaboy'].includes(String(onlineUsername()||'').toLowerCase()) || !!prof[user.id]?.is_tester);
+    const hiddenAccount = !!user && (isHiddenPlayer(onlineUsername()) || !!prof[user.id]?.is_tester);
     let own=hiddenAccount?null:((rows||[]).find(r=>r.user_id===user?.id)||null);
     if(user&&!hiddenAccount&&!own){
       const personal=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count&user_id=eq.${encodeURIComponent(user.id)}&limit=1`);
       own=personal?.[0]||null;
     }
-    const visible=(rows||[]).filter(r=>!prof[r.user_id]?.is_banned && !prof[r.user_id]?.is_tester && !['piplo','zazaboy'].includes(String(prof[r.user_id]?.username||'').toLowerCase())).slice(0,50);
+    const visible=(rows||[]).filter(r=>!prof[r.user_id]?.is_banned && !prof[r.user_id]?.is_tester && !isHiddenPlayer(prof[r.user_id]?.username)).slice(0,50);
     body.replaceChildren();
     if(!visible.length){body.innerHTML='<div class="ol-row"><span></span><span>No players yet. Be the first!</span></div>';}
     else{
@@ -3407,6 +3517,28 @@ async function hardLocalReset(at,mode){
   try{location.reload()}catch{}
 }
 function applyGlobalReset(at,mode){return hardLocalReset(at||new Date().toISOString(),mode===undefined?"verify":mode)}
+
+/* SIGN OUT = this device forgets everything, the cloud save is NOT touched.
+   Sign in again and csPull() brings the account data back. */
+function signOutWipeLocal(){
+  __wiping=true;                      /* stop every pending save/write */
+  csReady=false;
+  if(csTimer){clearTimeout(csTimer);csTimer=null}
+  const marker=lastGlobalReset||"";
+  try{sbSaveSession(null)}catch{}
+  try{
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!k)continue;
+      if(k.startsWith("max_click_simulator_")||k.startsWith("max_click_power_")||k==="maxNumberAbbrev"||k==="max_heavenly_intro_seen_v1")keys.push(k);
+    }
+    for(const k of keys)localStorage.removeItem(k);
+    if(marker)localStorage.setItem(GLOBAL_RESET_KEY,marker);   /* keep the server-reset marker: no surprise wipe on the next load */
+  }catch{}
+  try{sessionStorage.clear()}catch{}
+  try{location.reload()}catch{}
+}
 async function checkGlobalReset(){
   if(__wiping)return false;
   let at="";
@@ -5623,6 +5755,267 @@ setTimeout(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()
 setInterval(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()}catch{}},30000);
 setTimeout(()=>{try{if(window.bootReady)window.bootReady()}catch{}},500);
 window.addEventListener("load",()=>{try{if(window.bootReady)window.bootReady()}catch{}});
+</script>
+<div id="aero-fx" aria-hidden="true"></div>
+<script>
+(function(){
+"use strict";
+var IMG_KEY="mcs_aero_bg_image_v1",ON_KEY="mcs_aero_bg_on_v2";
+var MAX_SIDE=1800,LIMIT=2100000;
+var bg=document.getElementById("aero-bg");
+var photo=document.getElementById("aero-photo");
+var fx=document.getElementById("aero-fx");
+if(!bg||!photo||!fx)return;
+var img="",on=false;
+try{img=localStorage.getItem(IMG_KEY)||""}catch(e){img=""}
+try{on=localStorage.getItem(ON_KEY)==="on"}catch(e){}
+if(img.indexOf("data:image/")!==0)img="";
+
+function paint(){
+  bg.hidden=!on;
+  var has=!!img;
+  bg.classList.toggle("has-photo",has);
+  photo.style.backgroundImage=has?'url("'+img+'")':"none";
+  if(on&&!has)queueClouds();
+}
+
+var tgl=null,pick=null,clr=null,file=null,st=null;
+(function buildSettings(){
+  var body=document.querySelector("#settings-panel .settings-body");
+  if(!body)return;
+  var wrap=document.createElement("div");
+  wrap.className="aero-set";
+  wrap.innerHTML='<div class="aero-title">BACKGROUND / FRUTIGER AERO</div>'+
+    '<button id="aero-toggle" class="settings-toggle" type="button" aria-pressed="false">FRUTIGER AERO: OFF</button>'+
+    '<div class="aero-imgrow"><button id="aero-pick" class="settings-toggle" type="button">UPLOAD IMAGE</button>'+
+    '<button id="aero-clear" class="settings-toggle" type="button">REMOVE IMAGE</button></div>'+
+    '<input id="aero-file" type="file" accept="image/*" hidden>'+
+    '<p id="aero-status"></p>';
+  body.appendChild(wrap);
+  tgl=document.getElementById("aero-toggle");
+  pick=document.getElementById("aero-pick");
+  clr=document.getElementById("aero-clear");
+  file=document.getElementById("aero-file");
+  st=document.getElementById("aero-status");
+})();
+
+function status(t,bad){if(!st)return;st.textContent=t;st.className=bad?"err":""}
+function paintToggle(){if(!tgl)return;tgl.setAttribute("aria-pressed",on?"true":"false");tgl.textContent="FRUTIGER AERO: "+(on?"ON":"OFF")}
+function defaultStatus(){return img?"IMAGE: LOCAL ONLY / THIS BROWSER":(on?"FRUTIGER AERO / LOCAL ONLY":"WHITE BACKGROUND (DEFAULT)")}
+
+if(tgl)tgl.addEventListener("click",function(){
+  on=!on;
+  try{localStorage.setItem(ON_KEY,on?"on":"off")}catch(e){}
+  paint();paintToggle();status(defaultStatus());
+});
+if(pick)pick.addEventListener("click",function(){if(file)file.click()});
+if(clr)clr.addEventListener("click",function(){
+  img="";
+  try{localStorage.removeItem(IMG_KEY)}catch(e){}
+  paint();status("IMAGE REMOVED");
+});
+if(file)file.addEventListener("change",function(){
+  var f=file.files&&file.files[0];
+  file.value="";
+  if(f)loadFile(f);
+});
+
+function loadFile(f){
+  if(!/^image\//i.test(f.type||"")){status("PLEASE PICK AN IMAGE FILE",true);return}
+  if(f.size>12*1024*1024){status("IMAGE TOO BIG (MAX 12 MB)",true);return}
+  status("LOADING IMAGE...");
+  var fr=new FileReader();
+  fr.onerror=function(){status("COULD NOT READ FILE",true)};
+  fr.onload=function(){
+    var im=new Image();
+    im.onerror=function(){status("COULD NOT DECODE IMAGE",true)};
+    im.onload=function(){encode(im)};
+    im.src=String(fr.result||"");
+  };
+  fr.readAsDataURL(f);
+}
+
+function encode(im){
+  var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+  if(!w||!h){status("COULD NOT DECODE IMAGE",true);return}
+  var s=Math.min(1,MAX_SIDE/Math.max(w,h));
+  var cw=Math.max(1,Math.round(w*s)),ch=Math.max(1,Math.round(h*s));
+  var q=0.86,url="",c=null;
+  try{
+    for(var i=0;i<5;i++){
+      c=document.createElement("canvas");c.width=cw;c.height=ch;
+      var ctx=c.getContext("2d");
+      ctx.fillStyle="#0b3c58";ctx.fillRect(0,0,cw,ch);
+      ctx.drawImage(im,0,0,cw,ch);
+      url=c.toDataURL("image/jpeg",q);
+      if(url.length<=LIMIT)break;
+      q=Math.max(0.35,q-0.13);
+      cw=Math.max(320,Math.round(cw*0.82));
+      ch=Math.max(180,Math.round(ch*0.82));
+    }
+  }catch(e){status("COULD NOT PROCESS IMAGE",true);return}
+  if(!url){status("COULD NOT PROCESS IMAGE",true);return}
+  try{
+    localStorage.setItem(IMG_KEY,url);
+  }catch(e){
+    var ok=false;
+    try{
+      var c2=document.createElement("canvas");
+      c2.width=Math.max(320,Math.round(cw*0.7));
+      c2.height=Math.max(180,Math.round(ch*0.7));
+      c2.getContext("2d").drawImage(im,0,0,c2.width,c2.height);
+      var u2=c2.toDataURL("image/jpeg",0.58);
+      localStorage.setItem(IMG_KEY,u2);url=u2;ok=true;
+    }catch(e2){ok=false}
+    if(!ok){status("NO LOCAL STORAGE SPACE - IMAGE NOT SAVED",true);return}
+  }
+  img=url;
+  on=true;
+  try{localStorage.setItem(ON_KEY,"on")}catch(e){}
+  paint();paintToggle();
+  status("BACKGROUND SAVED LOCALLY / "+Math.round(url.length/1024)+" KB");
+}
+
+/* ---- realistic cloud sprites (same recipe as the weather system, softer + shaded) ---- */
+var cloudSprites=null,cloudTimer=null;
+function cloudRng(seed){
+  return function(){
+    seed|=0;seed=seed+0x6D2B79F5|0;
+    var t=Math.imul(seed^seed>>>15,1|seed);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+function cloudNoiseGrid(seed){
+  var G=256,g=new Float32Array(G*G),r=cloudRng(seed);
+  for(var i=0;i<G*G;i++)g[i]=r();
+  return g;
+}
+function cloudNoise(g,x,y){
+  var xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+  var u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  var x0=xi&255,x1=(xi+1)&255,y0=(yi&255)*256,y1=((yi+1)&255)*256;
+  var a=g[y0+x0]+(g[y0+x1]-g[y0+x0])*u;
+  var b=g[y1+x0]+(g[y1+x1]-g[y1+x0])*u;
+  return a+(b-a)*v;
+}
+function cloudFbm(g,x,y){
+  var s=0,amp=.5,f=1,norm=0;
+  for(var i=0;i<5;i++){s+=amp*cloudNoise(g,x*f,y*f);norm+=amp;f*=2.07;amp*=.53}
+  return s/norm;
+}
+/* procedural cumulus: warped fractal noise, density gradient shading */
+function makeCloudSprite(seed){
+  var W=640,H=400;
+  var grid=cloudNoiseGrid(seed);
+  var dens=new Float32Array(W*H);
+  var ox=seed*7.13+2.7,oy=seed*3.31+9.4;
+  var x,y,i,px,py;
+  for(y=0;y<H;y++){
+    py=y/H;
+    for(x=0;x<W;x++){
+      px=x/W;
+      var wx=cloudFbm(grid,px*1.55+ox,py*1.7+oy)-.5;
+      var wy=cloudFbm(grid,px*1.75+ox*2.1,py*1.45+oy*1.7)-.5;
+      var nx=(px-.5)/.44+wx*.56,ny=(py-.50)/.46+wy*.56;
+      var rr=Math.sqrt(nx*nx+ny*ny);
+      var mask=1-rr;
+      mask=mask<0?0:mask>1?1:mask;
+      mask=mask*mask*(3-2*mask);
+      if(py>.76)mask*=Math.max(0,1-(py-.76)/.24);
+      var n=cloudFbm(grid,px*2.7+ox*.7,py*3.2+oy*.9);
+      dens[y*W+x]=n*mask*2.3;
+    }
+  }
+  var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  var ctx=cv.getContext("2d");
+  var img=ctx.createImageData(W,H),dd=img.data;
+  for(y=0;y<H;y++){
+    py=y/H;
+    for(x=0;x<W;x++){
+      i=y*W+x;
+      var d=dens[i];
+      var a=(d-.36)/.17;
+      a=a<0?0:a>1?1:a;
+      var o=i*4;
+      if(a<=0){dd[o+3]=0;continue}
+      var du=(x<W-6&&y>5)?dens[i-W*5+5]:d;
+      var shade=.73+(d-du)*4.4+(.56-py)*.82;
+      shade=shade<0?0:shade>1?1:shade;
+      dd[o]=(148+(255-148)*shade)|0;
+      dd[o+1]=(170+(255-170)*shade)|0;
+      dd[o+2]=(198+(255-198)*shade)|0;
+      dd[o+3]=(a*255)|0;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  var out=document.createElement("canvas");out.width=W;out.height=H;
+  var og=out.getContext("2d");
+  try{
+    og.filter="blur(7px)";og.globalAlpha=.34;og.drawImage(cv,0,0);
+    og.filter="blur(.9px)";og.globalAlpha=1;og.drawImage(cv,0,0);
+  }catch(e){og.drawImage(cv,0,0)}
+  return out;
+}
+function paintClouds(){
+  if(cloudSprites)return;
+  var urls=[makeCloudSprite(11),makeCloudSprite(23),makeCloudSprite(37)].map(function(c){try{return c.toDataURL("image/png")}catch(e){return ""}});
+  cloudSprites=urls;
+  var nodes=bg.querySelectorAll(".ae-cloud"),art=bg.querySelector(".ae-art");
+  for(var i=0;i<nodes.length;i++){
+    var u=urls[Number(nodes[i].getAttribute("data-cl"))||0];
+    if(u)nodes[i].style.backgroundImage='url("'+u+'")';
+  }
+  if(art)art.classList.add("clouds-ready");
+}
+function queueClouds(){
+  if(cloudSprites||cloudTimer)return;
+  cloudTimer=setTimeout(function(){cloudTimer=null;try{paintClouds()}catch(e){}},90);
+}
+
+/* ---- water drop click effect on the background ---- */
+var UI_SEL="button,a,input,textarea,select,label,dialog,[role=menu],[contenteditable=true],"+
+  "#top-controls,#stage,#shop,#max-hud,#egg-offer,#quest-box,#rebirth-btn,#perk-btn,#egg-shop-btn,#trade-btn,"+
+  "#wx-fc-btn,#ol-account-btn,#leaderboard-button,#tester-btn,#admin-btn,#collection-grid,#achievement-list,.music-row,#boot-screen";
+var reduce=false;
+try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+
+function bit(cls,size,dx,dy){
+  var i=document.createElement("i");
+  i.className=cls;
+  i.style.setProperty("--s",size+"px");
+  if(dx!==undefined){i.style.setProperty("--dx",dx+"px");i.style.setProperty("--dy",dy+"px")}
+  return i;
+}
+function ripple(x,y,big){
+  if(fx.children.length>9)fx.removeChild(fx.firstChild);
+  var k=big?1.32:1,d=document.createElement("div");
+  d.className="dp";
+  d.style.left=x+"px";d.style.top=y+"px";
+  d.appendChild(bit("dp-ring",150*k));
+  d.appendChild(bit("dp-ring2",196*k));
+  d.appendChild(bit("dp-core",72*k));
+  d.appendChild(bit("dp-hi",9*k));
+  for(var j=0;j<5;j++){
+    var a=(Math.PI*2*j)/5+Math.random()*0.6,dist=(34+Math.random()*40)*k;
+    d.appendChild(bit("dp-splash",(5+Math.random()*3)*k,Math.cos(a)*dist,Math.sin(a)*dist*0.7+8*k));
+  }
+  fx.appendChild(d);
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},1200);
+}
+addEventListener("pointerdown",function(e){
+  if(!on||reduce)return;
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  var t=e.target;
+  if(!t||t.nodeType!==1)return;
+  if(t.closest&&t.closest(UI_SEL))return;
+  ripple(e.clientX,e.clientY,e.pointerType!=="mouse");
+},{passive:true});
+
+paint();
+paintToggle();
+status(defaultStatus());
+})();
 </script>
 </body>
 </html>
