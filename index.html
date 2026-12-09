@@ -1913,7 +1913,7 @@ function startBackgroundMusic(){
   const start=bgMusic.play();
   if(start && typeof start.catch==="function")start.then(()=>{bgMusicStarted=true}).catch(()=>{});
 }
-function unlockAudio(){if(audioCtx && audioCtx.state!=="running")audioCtx.resume().catch(()=>{});startBackgroundMusic()}
+function unlockAudio(){if(audioCtx && audioCtx.state!=="running")audioCtx.resume().catch(()=>{});if(window.__heavenlyWx)startHeavenlyAudio();else startBackgroundMusic()}
 function playSound(i){
   if(!soundEnabled)return;unlockAudio();
   if(sfxVolume<=0)return;
@@ -4247,8 +4247,9 @@ function pickWeather(){
   for(const k of keys){r-=SCHED[k].w;if(r<0)return k}
   return keys[0];
 }
-let heavenlyAudio=null,heavenlyTimer=null,heavenlyFadeTimer=0,heavenlyBgTimer=0;
+let heavenlyAudio=null,heavenlyTimer=null,heavenlyFadeTimer=0,heavenlyBgTimer=0,heavenlyUnlockHandler=null,heavenlyIntroShown=false;
 const HEAVENLY_FADE_IN=3,HEAVENLY_FADE_OUT=4;
+const HEAVENLY_INTRO_KEY="max_heavenly_intro_seen_v1";
 const heavenlyFade={mode:"idle",t0:0,v0:1,len:2};
 function syncHeavenlyLen(){
   const d=heavenlyAudio&&heavenlyAudio.duration;
@@ -4357,36 +4358,72 @@ function buildHeavenly(f){
     scene.append(p);
   }
 }
+function removeHeavenlyUnlock(){
+  if(!heavenlyUnlockHandler)return;
+  for(const ev of ["pointerdown","keydown","touchstart"])window.removeEventListener(ev,heavenlyUnlockHandler);
+  heavenlyUnlockHandler=null;
+}
+function startHeavenlyAudio(){
+  const a=getHeavenlyAudio();
+  if(!window.__heavenlyWx||!soundEnabled)return;
+  const tryPlay=()=>{
+    if(!window.__heavenlyWx||!soundEnabled)return;
+    const d=a.duration,remaining=Math.max(0,(WX.until-performance.now())/1000);
+    if(isFinite(d)&&d>0){
+      const elapsed=Math.max(0,d-remaining);
+      if(elapsed>=d-.15)return;
+      try{a.currentTime=Math.min(elapsed,Math.max(0,d-.05))}catch{}
+    }
+    a.volume=0;
+    let result;
+    try{result=a.play()}catch{return}
+    if(result&&typeof result.then==="function"){
+      result.then(()=>{
+        if(!window.__heavenlyWx){try{a.pause()}catch{}return}
+        removeHeavenlyUnlock();
+        heavenlyFade.mode="on";heavenlyFade.t0=performance.now();
+        clearInterval(heavenlyFadeTimer);heavenlyFadeTimer=setInterval(heavenlyFadeStep,40);
+      }).catch(()=>{});
+    }else{
+      if(!window.__heavenlyWx){try{a.pause()}catch{}return}
+      removeHeavenlyUnlock();heavenlyFade.mode="on";heavenlyFade.t0=performance.now();
+      clearInterval(heavenlyFadeTimer);heavenlyFadeTimer=setInterval(heavenlyFadeStep,40);
+    }
+  };
+  if(a.readyState>=1)tryPlay();
+  else a.addEventListener("loadedmetadata",tryPlay,{once:true});
+  if(!heavenlyUnlockHandler){
+    heavenlyUnlockHandler=()=>{if(!window.__heavenlyWx||!soundEnabled){removeHeavenlyUnlock();return}tryPlay()};
+    for(const ev of ["pointerdown","keydown","touchstart"])window.addEventListener(ev,heavenlyUnlockHandler,{passive:true});
+  }
+}
 function startHeavenly(){
   const f=heavenlyOverlay();
-  buildHeavenly(f);
+  let showIntro=false;
+  try{showIntro=!localStorage.getItem(HEAVENLY_INTRO_KEY);if(showIntro)localStorage.setItem(HEAVENLY_INTRO_KEY,"1")}catch{showIntro=!heavenlyIntroShown}
+  heavenlyIntroShown=true;
+  if(showIntro){
+    buildHeavenly(f);f.style.display="block";f.classList.remove("fade","soft","bg");
+    clearTimeout(heavenlyTimer);
+    heavenlyTimer=setTimeout(()=>{
+      f.classList.add("bg");
+      setTimeout(()=>{f.style.display="none";f.classList.remove("bg");f.replaceChildren()},1500);
+    },2600);
+  }else{clearTimeout(heavenlyTimer);f.style.display="none";f.replaceChildren()}
   window.__heavenlyWx=true;clearTimeout(heavenlyBgTimer);window.__bgFadeIn=false;
-  f.style.display="block";f.classList.remove("fade","soft","bg");
-  clearTimeout(heavenlyTimer);
-  heavenlyTimer=setTimeout(()=>{
-    f.classList.add("bg");
-    setTimeout(()=>{f.style.display="none";f.classList.remove("bg");f.replaceChildren()},1500);
-  },2600);
   try{if(typeof bgMusic!=="undefined"){fadeAudio(bgMusic,0,1500,()=>{try{bgMusic.pause();if(typeof bgMusicStarted!=="undefined")bgMusicStarted=false;bgMusic.volume=musicVolume}catch{}})}}catch{}
   try{if(typeof bgVideo!=="undefined"&&bgVideo&&streamActive)bgVideo.pause()}catch{}
   try{
-    const a=getHeavenlyAudio();
-    a.loop=false;a.volume=0;
-    heavenlyFade.mode="on";heavenlyFade.t0=performance.now();
-    if(typeof soundEnabled==="undefined"||soundEnabled){
-      const seek=()=>{
-        const rem=(WX.until-performance.now())/1000,d=a.duration;
-        a.currentTime=(isFinite(d)&&rem>0&&rem<d-1)?Math.max(0,d-rem):0;
-        const p=a.play();if(p&&p.catch)p.catch(()=>{});
-      };
-      if(a.readyState>=1)seek();else{a.addEventListener("loadedmetadata",seek,{once:true});try{a.load()}catch{}}
-    }
-    clearInterval(heavenlyFadeTimer);heavenlyFadeTimer=setInterval(heavenlyFadeStep,40);
+    const a=getHeavenlyAudio();a.loop=false;a.pause();a.volume=0;
+    heavenlyFade.mode="idle";
+    startHeavenlyAudio();
   }catch{}
 }
+
 function stopHeavenly(){
   if(!window.__heavenlyWx)return;
   window.__heavenlyWx=false;
+  removeHeavenlyUnlock();
   clearTimeout(heavenlyTimer);
   const f=document.getElementById("heavenly-white");
   if(f&&f.style.display!=="none"){
