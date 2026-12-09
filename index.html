@@ -557,6 +557,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #tier-tint{position:absolute;inset:0;z-index:1;pointer-events:none;display:none;mix-blend-mode:color}
 #tier-tint.t-gold{display:block;opacity:.92;background:linear-gradient(125deg,#a46a12,#ffe3a2 34%,#f2b72b 62%,#ffe79a 85%,#ad7414)}
 #tier-tint.t-rainbow{display:block;opacity:.92;background:linear-gradient(120deg,#ff365a,#ffbb25,#f5ff38,#35ed8b,#38bfff,#7155ff,#ff46d7);animation:rainbowHit 4s linear infinite}
+#tier-tint.t-gold.t-rainbow{display:block;opacity:1;background:linear-gradient(125deg,rgba(164,106,18,.78),rgba(255,227,162,.72) 34%,rgba(242,183,43,.78) 62%,rgba(255,231,154,.72) 85%,rgba(173,116,20,.78)),linear-gradient(120deg,#ff365a,#ffbb25,#f5ff38,#35ed8b,#38bfff,#7155ff,#ff46d7);background-blend-mode:screen,color;animation:rainbowHit 4s linear infinite}
 #wx-card .tier-sheen{inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.62) 50%,transparent 65%);background-size:200% 100%;background-repeat:repeat-x;animation:moonSweep 3.4s linear infinite}
 #wx-card .tg-glint,#wx-card .tr-glint{width:15px;height:15px;opacity:0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:wxGlint 2.4s ease-in-out infinite}
 #wx-card .tg-glint{background:radial-gradient(circle,#fff 0 14%,rgba(255,226,130,.9) 18% 34%,transparent 66%)}
@@ -1109,7 +1110,7 @@ const WEATHER_DEFS={
   sakura:    {label:"SAKURA",    chance:.0035,mult:1.6,color:"#ff8fb3",chip:"#ffd3e2"},
   sandstorm: {label:"SANDSTORM", chance:.0025,mult:1.9,color:"#c98a3d",chip:"#f0d3a0"},
   bloodmoon: {label:"BLOOD MOON",chance:.0008,mult:4,  color:"#c0151f",chip:"#ff9ea0"},
-  heavenly:{label:"HEAVENLY",chance:1,mult:50,color:"#fff6c9",chip:"#ffffff"},
+  heavenly:{label:"HEAVENLY",chance:.0001,mult:50,color:"#fff6c9",chip:"#ffffff"},
   goldshower:   {label:"GOLDEN SHOWER", chance:.003, mult:5,  tier:"gold",   color:"#e2ac20",chip:"#ffe08a"},
   rainbowshower:{label:"RAINBOW SHOWER",chance:.0015,mult:10, tier:"rainbow",color:"#af65ff",chip:"#e3c4ff"}
 };
@@ -1117,8 +1118,12 @@ const TIER_DEFS={
   gold:   {label:"GOLD",   mult:5, rank:1,color:"#e2ac20",chip:"#ffe08a"},
   rainbow:{label:"RAINBOW",mult:10,rank:2,color:"#af65ff",chip:"linear-gradient(90deg,#ffb3c1,#fff3a8,#b5f5d4,#b8dcff,#e3c4ff)"}
 };
-function itemTier(item){return item&&typeof item.t==="string"&&TIER_DEFS[item.t]?item.t:null}
-function mutLabels(item){const t=itemTier(item);return [...(t?[TIER_DEFS[t].label]:[]),...itemMutations(item).map(k=>WEATHER_DEFS[k].label)]}
+function itemTiers(item){
+  const raw=[...(item&&Array.isArray(item.ts)?item.ts:[]),item&&item.t];
+  return [...new Set(raw.filter(t=>typeof t==="string"&&TIER_DEFS[t]))];
+}
+function itemTier(item){const tiers=itemTiers(item);return tiers.includes("rainbow")?"rainbow":tiers[0]||null}
+function mutLabels(item){return [...itemTiers(item).map(t=>TIER_DEFS[t].label),...itemMutations(item).map(k=>WEATHER_DEFS[k].label)]}
 function itemHasMut(item){return mutLabels(item).length>0}
 function cleanMutations(raw){
   if(!Array.isArray(raw))return [];
@@ -1128,7 +1133,7 @@ function cleanMutations(raw){
 function itemMutations(item){return item&&Array.isArray(item.m)?item.m:[]}
 const FE_IDS=[14,21,22,23,25];
 const FE_MULT=2;
-function itemMutMult(item){let m=1;for(const k of itemMutations(item))m*=WEATHER_DEFS[k].mult;const t=itemTier(item);if(t)m*=TIER_DEFS[t].mult;return Math.round(m*100)/100}
+function itemMutMult(item){let m=1;for(const k of itemMutations(item))m*=WEATHER_DEFS[k].mult;for(const t of itemTiers(item))m*=TIER_DEFS[t].mult;return Math.round(m*100)/100}
 function itemMultiplier(item){const fe=item&&item.fe?FE_MULT:1;return Math.round(getMaxMeta(item.id).multiplier*itemMutMult(item)*fe*100)/100}
 function updateFeFlag(){
   const visual=$("max-visual"),it=equippedItem();
@@ -1218,18 +1223,20 @@ function parseSave(raw){
 }
 function sanitizeInventory(rawInventory,legacyEggs,equippedImage){
   const items=[],used=new Set();let nextUid=1;
-  const add=(rawId,rawUid,rawMut,rawTier,rawFe)=>{
+  const add=(rawId,rawUid,rawMut,rawTier,rawFe,rawTiers)=>{
     const id=Number(rawId);if(!MAX_IDS.includes(id))return;
     let uid=asInt(rawUid,0);
     if(uid<1||used.has(uid)){while(used.has(nextUid))nextUid++;uid=nextUid}
-    used.add(uid);nextUid=Math.max(nextUid,uid+1);const m=cleanMutations(rawMut);const o={uid,id};if(m.length)o.m=m;if(typeof rawTier==="string"&&TIER_DEFS[rawTier])o.t=rawTier;
+    used.add(uid);nextUid=Math.max(nextUid,uid+1);const m=cleanMutations(rawMut);const o={uid,id};if(m.length)o.m=m;
+    const tiers=[...new Set([...(Array.isArray(rawTiers)?rawTiers:[]),rawTier].filter(t=>typeof t==="string"&&TIER_DEFS[t]))];
+    if(tiers.length){o.ts=tiers;if(tiers.includes("rainbow"))o.t="rainbow";else if(tiers.includes("gold"))o.t="gold"}
     const fe=Math.floor(Number(rawFe)||0);if(fe>=1&&fe<=3)o.fe=fe;
     items.push(o);
   };
   if(Array.isArray(rawInventory)){
     for(const item of rawInventory){
       if(typeof item==="number")add(item,0);
-      else if(item&&typeof item==="object")add(item.id,item.uid,item.m,item.t,item.fe);
+      else if(item&&typeof item==="object")add(item.id,item.uid,item.m,item.t,item.fe,item.ts);
     }
   }else{
     if(Array.isArray(legacyEggs))for(const id of legacyEggs)add(id,0);
@@ -1450,10 +1457,12 @@ function rollWeatherMutation(){
   const w=window.wxActiveType&&window.wxActiveType();if(!w)return false;
   const item=equippedItem();if(!item)return false;
   if(WEATHER_DEFS[w].tier){
-    const tdef=WEATHER_DEFS[w],tier=tdef.tier,cur=itemTier(item);
-    if(cur&&TIER_DEFS[cur].rank>=TIER_DEFS[tier].rank)return false;
+    const tdef=WEATHER_DEFS[w],tier=tdef.tier,tiers=itemTiers(item);
+    if(tiers.includes(tier))return false;
     if(Math.random()>=tdef.chance*weatherLuck())return false;
-    item.t=tier;
+    const nextTiers=[...tiers,tier];
+    item.ts=nextTiers;
+    item.t=nextTiers.includes("rainbow")?"rainbow":"gold";
     saveGame();
     restartAnimation(maxImage,"mutation-pop");
     if(window.wxCardSync)window.wxCardSync(true);
@@ -1966,8 +1975,8 @@ const ACHIEVEMENTS=[
 ["weather_first","WEATHERED","Get your first weather mutation.",s=>s.inventory.some(i=>itemMutations(i).length>0),300],
 ["weather_aurora","NORTHERN LIGHTS","Get the AURORA mutation.",s=>s.inventory.some(i=>itemMutations(i).includes("aurora")),3000],
 ["weather_all","FULL FORECAST","Own one MAX with all 5 weather mutations.",s=>s.inventory.some(i=>itemMutations(i).length>=5),20000],
-["gold_first","GOLDEN TOUCH","Get a GOLD mutation (x5 all mutations).",s=>s.inventory.some(i=>itemTier(i)),5000],
-["rainbow_first","OVER THE RAINBOW","Get a RAINBOW mutation (x10 all mutations).",s=>s.inventory.some(i=>itemTier(i)==="rainbow"),25000],
+["gold_first","GOLDEN TOUCH","Get a GOLD mutation (x5 all mutations).",s=>s.inventory.some(i=>itemTiers(i).includes("gold")),5000],
+["rainbow_first","OVER THE RAINBOW","Get a RAINBOW mutation (x10 all mutations).",s=>s.inventory.some(i=>itemTiers(i).includes("rainbow")),25000],
 ["egg_gold","GOLD RUSH","Hatch MAX 33 or MAX 34 from a Gold Egg.",s=>s.inventory.some(i=>i.id===33||i.id===34),10000]
 ];
 function visibleAchievements(){return ACHIEVEMENTS.filter(a=>isAutoEnabled()||!a[0].startsWith("auto_")||a[3](state))}
@@ -2346,10 +2355,10 @@ function renderCollection(){
     if(item.fe){const fe=document.createElement("span");fe.className="fe-flag";fe.textContent="FIRST EDITION";picture.append(fe)}
     const muts=itemMutations(item);
     if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;for(const k of muts){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");if(k==="bloodmoon"){const bats=document.createElement("span");bats.className="bm-bats";for(let i=0;i<4;i++){const b=document.createElement("span");b.className="bm-bat";b.style.setProperty("--y",(12+Math.random()*68).toFixed(0)+"%");b.style.setProperty("--d",(3.2+Math.random()*2.8).toFixed(2)+"s");b.style.setProperty("--dl",(-Math.random()*4).toFixed(2)+"s");bats.append(b)}fx.append(bats)}picture.append(fx)}}
-    const tier=itemTier(item);
-    if(tier){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tier].color;picture.classList.add("tiered");for(const c of ["t-"+tier,"t-sheen"]){const fx=document.createElement("span");fx.className="mut-fx "+c;fx.setAttribute("aria-hidden","true");picture.append(fx)}}
+    const tiers=itemTiers(item);
+    if(tiers.length){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tiers[tiers.length-1]].color;picture.classList.add("tiered");for(const t of tiers){const fx=document.createElement("span");fx.className="mut-fx t-"+t;fx.setAttribute("aria-hidden","true");picture.append(fx)}const sheen=document.createElement("span");sheen.className="mut-fx t-sheen";sheen.setAttribute("aria-hidden","true");picture.append(sheen)}
     const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMultShort(itemMultiplier(item))}`;picture.append(mult);
-    if(muts.length||tier){const chips=document.createElement("span");chips.className="mut-chips";if(tier){const c=document.createElement("span");c.className="mut-chip";c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);chips.append(c)}for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}picture.append(chips)}
+    if(muts.length||tiers.length){const chips=document.createElement("span");chips.className="mut-chips";for(const tier of tiers){const c=document.createElement("span");c.className="mut-chip";c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);chips.append(c)}for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}picture.append(chips)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
     button.addEventListener("click",()=>{
@@ -3917,7 +3926,7 @@ function drawRainbowShower(t,dt,lv){
 function rbReset(d,init){d.x=rand(-W*.1,W*1.1);d.y=init?rand(-H,H):rand(-80,-5);d.z=Math.random();d.v=420+d.z*520;d.len=10+d.z*20;d.c=Math.floor(rand(0,7));d.on=true}
 
 
-let lastSig="",curMuts=new Set(),curTier=null,refs={},swayOn=false,lastLook=-9;
+let lastSig="",curMuts=new Set(),curTier=[],refs={},swayOn=false,lastLook=-9;
 const el=(cls,style)=>{const e=document.createElement("span");e.className=cls;if(style)for(const k in style)k.startsWith("--")?e.style.setProperty(k,style[k]):(e.style[k]=style[k]);return e};
 function cardWeather(){return fxOn&&WX.type&&WX.level>.3?WX.type:""}
 function strengths(){
@@ -3941,8 +3950,8 @@ function setLook(){
   maxImage.style.filter=parts.join(" ");
   const aura=$("wx-aura");
   if(aura){
-    const aur=fxOn&&s.aurora>.3,rbw=curTier==="rainbow"&&!aur;
-    if(curTier==="gold"&&!aur)auras.unshift(AURA.gold);
+    const aur=fxOn&&s.aurora>.3,rbw=curTier.includes("rainbow")&&!aur;
+    if(curTier.includes("gold")&&!aur)auras.unshift(AURA.gold);
     aura.classList.toggle("aur",aur);aura.classList.toggle("rbw",rbw);
     aura.style.boxShadow=(aur||rbw)?"":auras.join(",");
   }
@@ -3995,9 +4004,13 @@ function buildFx(k,layer,weather){
     layer.append(el("wx-holy"));
   }
 }
-function buildTier(tier,layer){
+function buildTier(tiers,layer){
+  const list=Array.isArray(tiers)?tiers:(tiers?[tiers]:[]);
+  if(!list.length)return;
   layer.append(el("tier-sheen"));
-  for(let i=0;i<(tier==="gold"?5:6);i++)layer.append(el(tier==="gold"?"tg-glint":"tr-glint",{left:rand(6,88)+"%",top:rand(6,88)+"%",animationDelay:rand(0,2.6)+"s"}));
+  for(const tier of list){
+    for(let i=0;i<(tier==="gold"?5:6);i++)layer.append(el(tier==="gold"?"tg-glint":"tr-glint",{left:rand(6,88)+"%",top:rand(6,88)+"%",animationDelay:rand(0,2.6)+"s"}));
+  }
 }
 function buildCard(muts,w,tier){
   const vis=$("max-visual");let layer=$("wx-card");
@@ -4007,27 +4020,29 @@ function buildCard(muts,w,tier){
   }
   let tint=$("tier-tint");
   if(!tint){tint=document.createElement("span");tint.id="tier-tint";tint.setAttribute("aria-hidden","true");vis.insertBefore(tint,$("max-effect"))}
-  tint.className=tier?"t-"+tier:"";
-  vis.classList.toggle("tier-gold",tier==="gold");vis.classList.toggle("tier-rainbow",tier==="rainbow");
+  const tiers=itemTiers(equippedItem());
+  tint.className=tiers.map(t=>"t-"+t).join(" ");
+  vis.classList.toggle("tier-gold",tiers.includes("gold"));vis.classList.toggle("tier-rainbow",tiers.includes("rainbow"));
   layer.replaceChildren();refs={};
   for(const k of [...WEATHER_ORDER,"goldshower","rainbowshower"]){
     const m=fxOn&&muts.includes(k),on=m||(fxOn&&w===k);
     vis.classList.toggle("wxc-"+k,m);vis.classList.toggle("wxw-"+k,fxOn&&w===k);
     if(on)buildFx(k,layer,w===k);
   }
-  if(tier)buildTier(tier,layer);
+  if(tiers.length)buildTier(tiers,layer);
   setLook();
 }
-function updateMutHud(muts,tier){
-  const names=[...(tier?[TIER_DEFS[tier].label]:[]),...muts.map(k=>WEATHER_DEFS[k].label)];
+function updateMutHud(muts,tiers){
+  const list=Array.isArray(tiers)?tiers:(tiers?[tiers]:[]);
+  const names=[...list.map(t=>TIER_DEFS[t].label),...muts.map(k=>WEATHER_DEFS[k].label)];
   mutStatus.hidden=!names.length;
   mutStatus.textContent=names.length?"MUTATIONS: "+names.join(" · "):"";
 }
 window.wxCardSync=function(force){
   document.body.classList.toggle("wx-night",fxOn&&["rainy","stormy","aurora","meteor"].includes(WX.type)&&WX.level>.3);
-  const it=equippedItem(),muts=it?itemMutations(it):[],tier=itemTier(it),w=cardWeather(),sig=(it?it.uid:0)+"|"+muts.join(",")+"|"+(tier||"")+"|"+w+"|"+fxOn;
+  const it=equippedItem(),muts=it?itemMutations(it):[],tiers=it?itemTiers(it):[],w=cardWeather(),sig=(it?it.uid:0)+"|"+muts.join(",")+"|"+tiers.join(",")+"|"+w+"|"+fxOn;
   if(!force&&sig===lastSig)return;
-  lastSig=sig;curMuts=new Set(muts);curTier=tier;updateMutHud(muts,tier);buildCard(muts,w,tier);ensureLoop();
+  lastSig=sig;curMuts=new Set(muts);curTier=tiers;updateMutHud(muts,tiers);buildCard(muts,w,tiers);ensureLoop();
 };
 function applyCard(t){
   const hasW=curMuts.has("windy")&&fxOn,type=WX.type,lv=WX.level;
@@ -4390,7 +4405,7 @@ function stopHeavenly(){
 function updateHud(now){
   let txt,col="#555";
   if(WX.phase==="on"&&WX.type){
-    const d=WEATHER_DEFS[WX.type],it=equippedItem(),owned=it&&(d.tier?(itemTier(it)&&TIER_DEFS[itemTier(it)].rank>=TIER_DEFS[d.tier].rank):itemMutations(it).includes(WX.type));
+    const d=WEATHER_DEFS[WX.type],it=equippedItem(),owned=it&&(d.tier?itemTiers(it).includes(d.tier):itemMutations(it).includes(WX.type));
     txt=`${d.label}${owned?" · OWNED":""}`;col=SCHED[WX.type].txt;
   }else txt="WEATHER: CLEAR SKY";
   if(wxStatus.textContent!==txt){wxStatus.textContent=txt;wxStatus.style.color=col}
@@ -4659,15 +4674,23 @@ async function refreshAdmin(){
   if(!ok&&dlg.open)dlg.close();
 }
 
-function applyMut(keys,tier,clear){
+function applyMut(keys,tier,clear,tiers){
   const it=equippedItem();
   if(!it){notify("NO MAX EQUIPPED","EQUIP A MAX FIRST");return}
-  if(clear){delete it.m;delete it.t}
+  if(clear){delete it.m;delete it.t;delete it.ts}
   else{
     const set=new Set(itemMutations(it));
     for(const k of keys||[])if(MUT_KEYS.indexOf(k)>=0)set.add(k);
     it.m=MUT_KEYS.filter(k=>set.has(k));
-    if(tier!==undefined){if(tier)it.t=tier;else delete it.t}
+    if(tiers!==undefined){
+      const next=[...new Set((Array.isArray(tiers)?tiers:[]).filter(t=>TIER_DEFS[t]))];
+      if(next.length){it.ts=next;it.t=next.includes("rainbow")?"rainbow":"gold"}else{delete it.ts;delete it.t}
+    }else if(tier!==undefined){
+      const next=new Set(itemTiers(it));
+      if(tier)next.add(tier);else next.clear();
+      const arr=[...next];
+      if(arr.length){it.ts=arr;it.t=arr.includes("rainbow")?"rainbow":"gold"}else{delete it.ts;delete it.t}
+    }
   }
   saveGame();
   if(window.wxCardSync)window.wxCardSync(true);
@@ -4811,7 +4834,7 @@ function applyRemoteAction(a){
     const id=Math.floor(Number(p.id));
     if(MAX_IDS.includes(id)){const inv=addInventoryItem(id);if(inv)assignFirstEdition(inv);saveGame();updateUI();if(collectionPanel.open)renderCollection();notify("ADMIN GIFT","MAX "+id+" ADDED")}
   }else if(kind==="mutation"){
-    applyMut(Array.isArray(p.mutations)?p.mutations:[],p.tier===undefined?undefined:(p.tier||null));
+    applyMut(Array.isArray(p.mutations)?p.mutations:[],p.tier===undefined?undefined:(p.tier||null),false,Array.isArray(p.tiers)?p.tiers:undefined);
   }else if(kind==="rebirth"){
     const n=Math.max(0,Math.floor(Number(p.rebirths)||0));
     bu.rebirths=n;saveBU();updateUI();notify("ADMIN GIFT","REBIRTH SET TO "+n);
@@ -4826,7 +4849,7 @@ function applyRemoteAction(a){
       if(it){
         const muts=Array.isArray(add.mutations)?add.mutations.filter(k=>MUT_KEYS.indexOf(k)>=0):[];
         if(muts.length)it.m=MUT_KEYS.filter(k=>muts.indexOf(k)>=0);
-        if(add.tier==="gold"||add.tier==="rainbow")it.t=add.tier;
+        const tiers=[...new Set([...(Array.isArray(add.tiers)?add.tiers:[]),add.tier].filter(t=>TIER_DEFS[t]))];if(tiers.length){it.ts=tiers;it.t=tiers.includes("rainbow")?"rainbow":"gold"}
         if(Number(add.fe)>0)it.fe=Number(add.fe);else assignFirstEdition(it);
       }
     }
@@ -5006,16 +5029,17 @@ function ensureImages(ids){
   })));
 }
 
-function itemSnapshot(it){return {uid:it.uid,id:it.id,mutations:itemMutations(it).slice(),tier:itemTier(it)||null,fe:it.fe||0}}
-function pseudoItem(o){return {id:Number(o.id)||1,m:Array.isArray(o.mutations)?o.mutations:[],t:o.tier||undefined,fe:Number(o.fe)>0?Number(o.fe):0}}
+function itemSnapshot(it){return {uid:it.uid,id:it.id,mutations:itemMutations(it).slice(),tier:itemTier(it)||null,tiers:itemTiers(it),fe:it.fe||0}}
+function pseudoItem(o){return {id:Number(o.id)||1,m:Array.isArray(o.mutations)?o.mutations:[],t:o.tier||undefined,ts:Array.isArray(o.tiers)?o.tiers:undefined,fe:Number(o.fe)>0?Number(o.fe):0}}
 function snapLabel(o){const it=pseudoItem(o),muts=mutLabels(it);return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · x${itemMultiplier(it)}`+(Number(o.fe)>0?" · FIRST EDITION":"")+(muts.length?" · "+muts.join(", "):"")}
 function itemLine(it){return `MAX ${it.id} · ${getMaxMeta(it.id).rarity} · ${mutLabels(it).join(", ")||"NO MUTATION"}`+(it.fe?" · FIRST EDITION":"")}
 function feInline(){const s=document.createElement("span");s.className="trade-fe-inline";s.textContent="FIRST EDITION";return s}
-function makeChips(mutations,tier){
+function makeChips(mutations,tierOrTiers){
   const list=(Array.isArray(mutations)?mutations:[]).filter(k=>WEATHER_DEFS[k]);
-  if(!list.length&&!tier)return null;
+  const tiers=Array.isArray(tierOrTiers)?tierOrTiers:(tierOrTiers?[tierOrTiers]:[]);
+  if(!list.length&&!tiers.length)return null;
   const box=document.createElement("span");box.className="trade-chips";
-  if(tier&&TIER_DEFS[tier]){
+  for(const tier of tiers.filter(t=>TIER_DEFS[t])){
     const c=document.createElement("span");c.className="trade-chip";
     c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);box.append(c);
   }
@@ -5065,7 +5089,7 @@ function buildGrid(items,selectedKey,onSelect,opts){
       img.replaceWith(fb);
     });
     tile.append(img);
-    const chips=makeChips(itemMutations(it),itemTier(it));
+    const chips=makeChips(itemMutations(it),itemTiers(it));
     if(chips)tile.append(chips);
     const badge=document.createElement("span");
     badge.className="trade-tile-badge";
@@ -5093,7 +5117,7 @@ function offerCard(o){
   ${o.note?`<div class="trade-note">"${esc(o.note)}"</div>`:""}
   <div class="trade-act"></div>`;
   if(Number(it.fe)>0){const line=info.querySelector(".trade-line");if(line)line.append(feInline())}
-  const mutChips=makeChips(Array.isArray(it.mutations)?it.mutations:[],it.tier||null);
+  const mutChips=makeChips(Array.isArray(it.mutations)?it.mutations:[],Array.isArray(it.tiers)?it.tiers:(it.tier?[it.tier]:[]));
   if(mutChips){const line=info.querySelector(".trade-muts");if(line)line.append(mutChips)}
   const wantChips=makeChips(wantMuts,null);
   if(wantChips){const line=info.querySelector(".trade-want");if(line)line.append(wantChips)}
@@ -5227,7 +5251,7 @@ function myOfferCard(o){
   ${o.note?`<div class="trade-note">"${esc(o.note)}"</div>`:""}
   <div class="trade-act"></div>`;
   if(Number(it.fe)>0){const line=info.querySelector(".trade-line");if(line)line.append(feInline())}
-  const mutChips=makeChips(Array.isArray(it.mutations)?it.mutations:[],it.tier||null);
+  const mutChips=makeChips(Array.isArray(it.mutations)?it.mutations:[],Array.isArray(it.tiers)?it.tiers:(it.tier?[it.tier]:[]));
   if(mutChips){const line=info.querySelector(".trade-line");if(line)line.append(mutChips)}
   const wantChips=makeChips(wantMuts,null);
   if(wantChips){const line=info.querySelector(".trade-want");if(line)line.append(wantChips)}
