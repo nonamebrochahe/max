@@ -795,8 +795,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #wx-card .wx-sandveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(214,160,92,.38),rgba(176,118,52,.45));animation:wxFogBreath 2.4s ease-in-out infinite alternate}
 #wx-card .wx-sandstreak{position:absolute;left:-60%;width:60%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,226,172,.9),transparent);animation:wxSandRun var(--dur,1.2s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes wxSandRun{from{transform:translateX(0)}to{transform:translateX(380%)}}
-#wx-card .wx-bloodveil{position:absolute;inset:0;background:radial-gradient(circle at 50% 24%,rgba(255,90,70,.5),rgba(150,10,20,.4) 45%,rgba(40,0,8,.55));animation:wxFogBreath 2.6s ease-in-out infinite alternate}
-#wx-card .wx-bmoon{position:absolute;left:33%;top:6%;width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9b86,#d4271f 60%,#7a0a10);animation:wxBMoon 3s ease-in-out infinite alternate}
+#wx-card .wx-bloodveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(150,10,20,.22),rgba(40,0,8,.32));animation:wxFogBreath 2.6s ease-in-out infinite alternate}
+#wx-card .wx-bmoon{display:none!important;position:absolute;left:33%;top:6%;width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9b86,#d4271f 60%,#7a0a10);animation:wxBMoon 3s ease-in-out infinite alternate}
 @keyframes wxBMoon{from{box-shadow:0 0 12px 3px rgba(255,50,40,.55)}to{box-shadow:0 0 28px 9px rgba(255,60,50,.9)}}
 #wx-card .wx-ember{position:absolute;bottom:-4%;width:3px;height:3px;border-radius:50%;background:#ff7a3c;box-shadow:0 0 5px 1px #ff5a2a;opacity:0;animation:wxEmber var(--dur,3s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes wxEmber{0%{bottom:-4%;opacity:0}15%{opacity:1}100%{bottom:104%;opacity:0;transform:translateX(12px)}}
@@ -3989,7 +3989,7 @@ function buildFx(k,layer,weather){
     layer.append(el("wx-sandveil"));
     for(let i=0;i<(weather?10:5);i++)layer.append(el("wx-sandstreak",{top:rand(4,96)+"%","--dur":rand(.7,1.5)+"s","--dl":(-rand(0,1.5))+"s"}));
   }else if(k==="bloodmoon"){
-    layer.append(el("wx-bloodveil"),el("wx-bmoon"));
+    layer.append(el("wx-bloodveil"));
     for(let i=0;i<(weather?10:5);i++)layer.append(el("wx-ember",{left:rand(4,96)+"%","--dur":rand(2.4,4.6)+"s","--dl":(-rand(0,4))+"s"}));
   }else if(k==="heavenly"){
     layer.append(el("wx-holy"));
