@@ -3040,7 +3040,7 @@ async function sbProfileMap(ids){
   const idsParam=list.map(encodeURIComponent).join(',');
   const toMap=rows=>{const m={};for(const p of rows||[])if(p&&p.id)m[p.id]=p;return m};
   try{
-    return toMap(await sbRequest(`/rest/v1/profiles?select=id,username,is_banned&id=in.(${idsParam})`));
+    return toMap(await sbRequest(`/rest/v1/profiles?select=id,username,is_banned,is_tester&id=in.(${idsParam})`));
   }catch{
     try{return toMap(await sbRequest(`/rest/v1/profiles?select=id,username&id=in.(${idsParam})`))}catch{return {}}
   }
@@ -3053,15 +3053,16 @@ async function loadOnlineLeaderboard(){
   try{
     const allowed=['total_max','weekly_max','rebirths','collection_count'];
     if(!allowed.includes(leaderboardMode))leaderboardMode='total_max';
-    const rows=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count&order=${leaderboardMode}.desc&limit=50`);
+    const rows=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count&order=${leaderboardMode}.desc&limit=100`);
     const user=sbCurrentUser();
-    let own=(rows||[]).find(r=>r.user_id===user?.id)||null;
-    if(user&&!own){
+    const prof=await sbProfileMap((rows||[]).map(r=>r.user_id));
+    const hiddenAccount = !!user && (['piplio','zazaboy'].includes(String(onlineUsername()||'').toLowerCase()) || !!prof[user.id]?.is_tester);
+    let own=hiddenAccount?null:((rows||[]).find(r=>r.user_id===user?.id)||null);
+    if(user&&!hiddenAccount&&!own){
       const personal=await sbRequest(`/rest/v1/leaderboard_scores?select=user_id,total_max,weekly_max,rebirths,collection_count&user_id=eq.${encodeURIComponent(user.id)}&limit=1`);
       own=personal?.[0]||null;
     }
-    const prof=await sbProfileMap((rows||[]).map(r=>r.user_id));
-    const visible=(rows||[]).filter(r=>!prof[r.user_id]?.is_banned);
+    const visible=(rows||[]).filter(r=>!prof[r.user_id]?.is_banned && !prof[r.user_id]?.is_tester && !['piplio','zazaboy'].includes(String(prof[r.user_id]?.username||'').toLowerCase())).slice(0,50);
     body.replaceChildren();
     if(!visible.length){body.innerHTML='<div class="ol-row"><span></span><span>No players yet. Be the first!</span></div>';}
     else{
@@ -3078,7 +3079,9 @@ async function loadOnlineLeaderboard(){
         body.append(row);
       });
     }
-    if(mine&&user&&own){
+    if(mine&&user&&hiddenAccount){
+      mine.style.display='none';mine.textContent='';
+    }else if(mine&&user&&own){
       mine.style.display='block';
       mine.textContent=`YOUR SCORE | ALL-TIME MAX: ${leaderboardNumber(own.total_max)} | REBIRTH: ${leaderboardNumber(own.rebirths)} | WEEKLY: ${leaderboardNumber(own.weekly_max)}`;
     }else if(mine&&user){
@@ -4571,9 +4574,69 @@ const isAdmin=()=>serverAdmin;
 try{localStorage.removeItem("max_click_simulator_admin_local")}catch{}
 const $id=id=>document.getElementById(id);
 
+const testerStyle=document.createElement("style");
+testerStyle.textContent=`
+#tester-btn{position:fixed;right:22px;top:80px;z-index:22;padding:9px 13px;border:3px solid #111;background:#f3d66b;color:#111;font:inherit;font-size:12px;letter-spacing:1px;box-shadow:4px 4px 0 #000;cursor:pointer}
+#tester-panel{width:min(520px,calc(100vw - 20px));max-height:90vh;overflow:auto;padding:16px;border:4px solid #111;background:#fff;color:#111;font-family:inherit}
+#tester-panel::backdrop{background:#000a}
+.tst-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;align-items:center}
+.tst-row select,.tst-row input,.tst-row button{font:inherit;font-size:12px;padding:8px;border:2px solid #111;background:#fff;color:#111}
+.tst-row button{cursor:pointer}.tst-row button:hover{background:#111;color:#fff}
+@media(max-width:760px){#tester-btn{right:12px;top:56px;font-size:10px;padding:7px 9px}}
+`;
+document.head.append(testerStyle);
+const testerBtn=document.createElement("button");
+testerBtn.id="tester-btn";testerBtn.type="button";testerBtn.textContent="TESTER";testerBtn.hidden=true;
+document.body.append(testerBtn);
+const testerDlg=document.createElement("dialog");testerDlg.id="tester-panel";
+const testerMutOptions=MUT_KEYS.map(k=>`<option value="${k}">${MUT_LABELS[k]}</option>`).join("");
+const testerWxOptions=WX_TYPES.map(k=>`<option value="${k}">${k.toUpperCase()}</option>`).join("");
+testerDlg.innerHTML=`
+<div class="adm-head"><h2 style="margin:0;font-size:18px;font-weight:normal">TESTER PANEL</h2><button id="tester-close" type="button" style="font:inherit;border:2px solid #111;background:#fff;padding:5px 10px">X</button></div>
+<div class="adm-sec"><h3>LOCAL WEATHER</h3>
+<div class="tst-row"><select id="tester-weather">${testerWxOptions}</select><input id="tester-weather-seconds" type="number" min="10" step="10" value="120" style="width:90px"><button type="button" data-tester="weather-start">START</button><button type="button" data-tester="weather-stop">STOP</button></div>
+</div>
+<div class="adm-sec"><h3>YOUR EQUIPPED MAX · MUTATIONS</h3>
+<div class="tst-row"><select id="tester-mutation">${testerMutOptions}</select><button type="button" data-tester="mutation-add">ADD MUTATION</button></div>
+<div class="tst-row"><button type="button" data-tester="mutation-all">ALL MUTATIONS</button><button type="button" data-tester="mutation-clear">CLEAR MUTATIONS</button><select id="tester-tier"><option value="">NO TIER</option><option value="gold">GOLD x5</option><option value="rainbow">RAINBOW x10</option></select><button type="button" data-tester="tier-set">SET TIER</button></div>
+</div>`;
+document.body.append(testerDlg);
+let serverTester=false;
+async function refreshTester(){
+  const u=sbCurrentUser();
+  if(!u){serverTester=false;testerBtn.hidden=true;if(testerDlg.open)testerDlg.close();return}
+  try{
+    const rows=await sbRequest(`/rest/v1/profiles?select=is_tester,is_admin&id=eq.${encodeURIComponent(u.id)}&limit=1`);
+    const row=(rows&&rows[0])||{};
+    serverTester=row.is_tester===true||row.is_admin===true;
+  }catch{serverTester=false}
+  testerBtn.hidden=!serverTester;
+  if(!serverTester&&testerDlg.open)testerDlg.close();
+}
+testerBtn.addEventListener("click",async()=>{await refreshTester();if(serverTester)testerDlg.showModal()});
+$id("tester-close").addEventListener("click",()=>testerDlg.close());
+testerDlg.addEventListener("click",e=>{if(e.target===testerDlg)testerDlg.close()});
+testerDlg.addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-tester]");if(!b)return;
+  await refreshTester();if(!serverTester)return;
+  const act=b.dataset.tester;
+  if(act==="weather-start"){
+    const type=$id("tester-weather").value;
+    const sec=Math.max(10,Math.floor(Number($id("tester-weather-seconds").value)||120));
+    window.dispatchEvent(new CustomEvent("mc-wx-set",{detail:{type,sec}}));
+    notify("LOCAL WEATHER",type.toUpperCase());
+  }else if(act==="weather-stop"){
+    window.dispatchEvent(new CustomEvent("mc-wx-set",{detail:{type:null,sec:0}}));
+    notify("LOCAL WEATHER","CLEARED");
+  }else if(act==="mutation-add")applyMut([$id("tester-mutation").value]);
+  else if(act==="mutation-all")applyMut(MUT_KEYS);
+  else if(act==="mutation-clear")applyMut([],undefined,true);
+  else if(act==="tier-set")applyMut([],$id("tester-tier").value||null);
+});
+
 const style=document.createElement("style");
 style.textContent=`
-#admin-btn{position:fixed;right:22px;top:80px;z-index:22;padding:9px 13px;border:3px solid #000;background:#111;color:#fff;font:inherit;font-size:12px;letter-spacing:1px;box-shadow:4px 4px 0 #000;cursor:pointer}
+#admin-btn{position:fixed;right:22px;top:128px;z-index:22;padding:9px 13px;border:3px solid #000;background:#111;color:#fff;font:inherit;font-size:12px;letter-spacing:1px;box-shadow:4px 4px 0 #000;cursor:pointer}
 #admin-btn:hover{background:#fff;color:#111}
 #admin-btn.adm-live{background:#d21f3c;border-color:#000}
 #admin-panel{width:min(760px,calc(100vw - 20px));max-height:90vh;overflow:auto;padding:18px;border:4px solid #111;background:#fff;color:#111;font-family:inherit}
@@ -4597,7 +4660,7 @@ style.textContent=`
 .adm-item:last-child{border-bottom:0}
 .adm-item button{font:inherit;font-size:10px;padding:3px 7px;border:2px solid #111;background:#fff;cursor:pointer}
 .adm-item button:hover{background:#111;color:#fff}
-@media(max-width:760px){#admin-btn{right:12px;top:56px;font-size:10px;padding:7px 9px}#admin-panel{padding:12px}}
+@media(max-width:760px){#admin-btn{right:12px;top:96px;font-size:10px;padding:7px 9px}#admin-panel{padding:12px}}
 `;
 document.head.append(style);
 
@@ -5034,13 +5097,13 @@ dlg.addEventListener("click",async e=>{
 
 
 btn.hidden=true;
-setTimeout(()=>{refreshAdmin().catch(()=>{})},700);
+setTimeout(()=>{refreshAdmin().catch(()=>{});refreshTester().catch(()=>{})},700);
 let adminUid=null;
 setInterval(()=>{
   const uid=sbCurrentUser()?.id||null;
-  if(uid!==adminUid){adminUid=uid;refreshAdmin().catch(()=>{})}
+  if(uid!==adminUid){adminUid=uid;refreshAdmin().catch(()=>{});refreshTester().catch(()=>{})}
 },1000);
-setInterval(()=>{refreshAdmin().catch(()=>{})},30000);
+setInterval(()=>{refreshAdmin().catch(()=>{});refreshTester().catch(()=>{})},30000);
 
 setTimeout(()=>{pollGlobalWeather();pollAdminActions();},1800);
 setInterval(pollGlobalWeather,8000);
