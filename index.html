@@ -2313,8 +2313,9 @@ function syncGame(){
 function collectAuto(now=Date.now(),force=false,animate=false){
   syncGame();
   if(!isAutoEnabled()){
+    // Auto-clicking is disabled in this build. Keep the in-memory timestamp current,
+    // but do not serialize the entire save on tab hide/close just to store it.
     state.autoTimestamp=now;state.autoRemainder=0;
-    if(force)saveGame();
     return 0;
   }
   const elapsed=Math.max(0,now-state.autoTimestamp);
@@ -3442,6 +3443,7 @@ function mergeInventoryLists(base,extra){
   const used=new Set(base.map(i=>i.uid));
   let next=Math.max(1,state.nextInventoryUid||1,...base.map(i=>i.uid+1));
   for(const src of extra||[]){
+    if(base.length>=INVENTORY_LIMIT)break;
     if(!src||typeof src.id!=="number")continue;
     const same=base.find(i=>i.uid===src.uid&&i.id===src.id);
     if(same){
@@ -5984,7 +5986,8 @@ setInterval(()=>{sync().catch(()=>{})},1800);
 </script>
 <script>
 
-setInterval(()=>{try{if(typeof saveGame==="function")saveGame()}catch{}},1000);
+// Game actions already save when progress changes. Avoid serializing a potentially
+// 6,000-item inventory every second; this was blocking startup and tab close.
 setTimeout(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()}catch{}},3000);
 setInterval(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()}catch{}},30000);
 setTimeout(()=>{try{if(window.bootReady)window.bootReady()}catch{}},500);
