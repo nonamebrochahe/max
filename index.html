@@ -17,7 +17,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 .control-button{padding:10px 16px;min-width:120px;background:#fff;color:#111;border:3px solid #000;font-size:18px;line-height:1;white-space:nowrap}
 .control-button:hover,#close-achievements:hover,.buy-button:not(:disabled):hover{background:#111;color:#fff}
 .control-button:active,.buy-button:not(:disabled):active{transform:translateY(2px)}
-#stage{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);transition:top 250ms ease}
+#stage{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);transition:top 250ms ease;z-index:9}
 #max-frame{width:min(420px,80vw,72vh);aspect-ratio:1;transform-origin:center bottom;position:relative}
 #max-button{display:block;width:100%;height:100%;padding:0;background:transparent;border:0;outline-offset:-2px;overflow:visible;position:relative}
 #max-visual{display:block;position:relative;width:100%;height:100%;background:#fff;border:4px solid #000;transform-origin:center bottom}
@@ -781,7 +781,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #hatch-stage.hatching .hatch-extra-egg{animation:eggShakeReliable 2.25s ease-in-out forwards!important}
 #hatch-stage.revealed .hatch-extra-egg{display:none}
 
-#heavenly-white{position:fixed;inset:0;z-index:99990;overflow:hidden;pointer-events:none;opacity:1;background:radial-gradient(circle at 50% 38%,#ffffff 0%,#fffdf4 32%,#ffeec0 66%,#ffe08a 100%);transition:opacity 1.4s ease}
+#heavenly-white{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none;opacity:1;background:radial-gradient(circle at 50% 38%,#ffffff 0%,#fffdf4 32%,#ffeec0 66%,#ffe08a 100%);transition:opacity 1.4s ease}
 #heavenly-white.soft{opacity:.94}
 #heavenly-white.bg{opacity:0}
 #heavenly-white.fade{opacity:0}
