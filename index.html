@@ -447,9 +447,8 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #wx-back,#wx-front{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}
 #wx-back{z-index:0}
 #wx-front{z-index:5}
-#weather-status,#mutation-status{font-size:11px;line-height:1.25;letter-spacing:.4px}
+#weather-status{font-size:11px;line-height:1.25;letter-spacing:.4px}
 #weather-status{font-weight:bold}
-#mutation-status{color:#3a2a8a}
 #max{transition:filter 1s ease}
 
 
@@ -519,10 +518,10 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @keyframes wxStormFlick{0%,90%,100%{opacity:1}92%{opacity:.15}94%{opacity:1}96%{opacity:.3}97%{opacity:1}}
 #collection-grid .mut-fx.aurora{mix-blend-mode:color;background-size:320% 320%;animation:wxAur 7s ease-in-out infinite;
  background-image:linear-gradient(115deg,rgba(40,255,160,0),rgba(40,255,170,.75) 25%,rgba(110,110,255,.7) 50%,rgba(255,90,210,.6) 75%,rgba(40,255,160,0))}
-#collection-grid .mut-chips{position:absolute;left:3px;bottom:3px;right:3px;z-index:4;display:flex;flex-wrap:wrap-reverse;gap:2px;pointer-events:none;align-content:flex-start;max-height:48%;overflow:visible}
-#collection-grid .mut-chip{font-size:8px;line-height:1;padding:2px 3px;border:1px solid #111;color:#111;background:var(--c,#fff);font-weight:bold;white-space:nowrap}
-#collection-grid .mut-chips{flex-wrap:wrap-reverse;overflow:visible;max-width:none}
-#collection-grid .mut-chip.more{background:#111;color:#fff}
+#collection-grid .mut-chips{position:absolute;left:3px;bottom:3px;right:3px;z-index:4;display:flex;flex-wrap:nowrap;gap:2px;pointer-events:none;align-items:center;overflow:hidden;max-width:calc(100% - 6px)}
+#collection-grid .mut-chip{font-size:7px;line-height:1;padding:2px 3px;border:1px solid #111;color:#111;background:var(--c,#fff);font-weight:bold;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#collection-grid .mut-chips{flex-wrap:nowrap;overflow:hidden;max-width:calc(100% - 6px)}
+#collection-grid .mut-chip.more{background:#111;color:#fff;flex:0 0 auto}
 #collection-grid .many-mut .mut-fx:not([class*=" t-"]){opacity:.5}
 
 @media(prefers-reduced-motion:reduce){#wx-card *,#collection-grid .mut-fx,#wx-aura{animation:none!important}}
@@ -636,7 +635,6 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   body.shop-visible #max-hud #music-cover,
   body.shop-visible #max-hud #music-title,
   body.shop-visible #max-hud #weather-status,
-  body.shop-visible #max-hud #mutation-status{display:none}
 }
 
 
@@ -744,7 +742,6 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   body.shop-visible #max-hud #music-cover,
   body.shop-visible #max-hud #music-title,
   body.shop-visible #max-hud #weather-status,
-  body.shop-visible #max-hud #mutation-status{display:none}
 }
 
 #egg-auto-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
@@ -2559,7 +2556,7 @@ function renderCollection(){
     const tiers=itemTiers(item);
     if(tiers.length){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tiers[tiers.length-1]].color;picture.classList.add("tiered");for(const t of tiers){const fx=document.createElement("span");fx.className="mut-fx t-"+t;fx.setAttribute("aria-hidden","true");picture.append(fx)}const sheen=document.createElement("span");sheen.className="mut-fx t-sheen";sheen.setAttribute("aria-hidden","true");picture.append(sheen)}
     const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMultShort(itemMultiplier(item))}`;picture.append(mult);
-    if(muts.length||tiers.length){const chips=document.createElement("span");chips.className="mut-chips";for(const tier of tiers){const c=document.createElement("span");c.className="mut-chip";c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);chips.append(c)}for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}{const all=[...chips.children];}picture.append(chips)}
+    if(muts.length||tiers.length){const chips=document.createElement("span");chips.className="mut-chips";const allLabels=[...tiers.map(t=>({label:TIER_DEFS[t].label,color:TIER_DEFS[t].chip})),...muts.map(k=>({label:WEATHER_DEFS[k].label,color:WEATHER_DEFS[k].chip}))];for(const entry of allLabels.slice(0,2)){const c=document.createElement("span");c.className="mut-chip";c.textContent=entry.label;c.style.setProperty("--c",entry.color);chips.append(c)}if(allLabels.length>2){const more=document.createElement("span");more.className="mut-chip more";more.textContent="+"+(allLabels.length-2);more.title=allLabels.slice(2).map(x=>x.label).join(" · ");chips.append(more)}picture.append(chips)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     if(item.fav){const s=document.createElement("span");s.className="inv-fav";s.textContent="★";picture.append(s)}
     if(invSel.has(item.uid)){button.classList.add("inv-selected");const s=document.createElement("span");s.className="inv-pick";s.textContent="✓";picture.append(s)}
@@ -3757,8 +3754,7 @@ document.body.insertBefore(back,document.body.firstChild);
 document.body.append(front);
 const bctx=back.getContext("2d"),fctx=front.getContext("2d");
 const wxStatus=document.createElement("span");wxStatus.id="weather-status";
-const mutStatus=document.createElement("span");mutStatus.id="mutation-status";mutStatus.hidden=true;
-$("power-income").after(wxStatus,mutStatus);
+$("power-income").after(wxStatus);
 const frameEl=$("max-frame");
 
 
@@ -4323,17 +4319,11 @@ function buildCard(muts,w,tier){
   if(tiers.length)buildTier(tiers,layer);
   setLook();
 }
-function updateMutHud(muts,tiers){
-  const list=Array.isArray(tiers)?tiers:(tiers?[tiers]:[]);
-  const names=[...list.map(t=>TIER_DEFS[t].label),...muts.map(k=>WEATHER_DEFS[k].label)];
-  mutStatus.hidden=!names.length;
-  mutStatus.textContent=names.length?"MUTATIONS: "+names.join(" · "):"";
-}
 window.wxCardSync=function(force){
   document.body.classList.toggle("wx-night",fxOn&&["rainy","stormy","aurora","meteor"].includes(WX.type)&&WX.level>.3);
   const it=equippedItem(),muts=it?itemMutations(it):[],tiers=it?itemTiers(it):[],w=cardWeather(),sig=(it?it.uid:0)+"|"+muts.join(",")+"|"+tiers.join(",")+"|"+w+"|"+fxOn;
   if(!force&&sig===lastSig)return;
-  lastSig=sig;curMuts=new Set(muts);curTier=tiers;updateMutHud(muts,tiers);buildCard(muts,w,tiers);ensureLoop();
+  lastSig=sig;curMuts=new Set(muts);curTier=tiers;buildCard(muts,w,tiers);ensureLoop();
 };
 function applyCard(t){
   const hasW=curMuts.has("windy")&&fxOn,type=WX.type,lv=WX.level;
