@@ -952,6 +952,8 @@ body.perf #collection-grid .mut-fx.t-shiny{animation:none}
 .context-item-name{font-size:11px;line-height:1.3}
 @media(max-width:760px){#hud-mutations{max-width:78vw;gap:2px}.hud-mut-chip{font-size:7px;padding:2px 3px}}
 
+#inv-pager button:disabled{opacity:.35;cursor:default}
+#inv-pager button:not(:disabled):hover{background:#111!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -1351,6 +1353,8 @@ const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpeg",35:"sly1.jpeg"};
 function maxSrc(id){return MAX_FILES[id]||`max${id}.png`}
 const EGG_MAXES=EGGS.rainbow.pool;
 const LIMIT = Number.MAX_VALUE;
+const INVENTORY_LIMIT = 6000;
+const AUTO_REWARD_BATCH_LIMIT = 1000000;
 const isInt = n => typeof n === "number" && Number.isFinite(n) && Number.isInteger(n);
 const ABBREV_KEY="maxNumberAbbrev";
 let abbrevOn=true;try{abbrevOn=localStorage.getItem(ABBREV_KEY)!=="off"}catch{}
@@ -1406,7 +1410,7 @@ function sanitizeInventory(rawInventory,legacyEggs,equippedImage){
     items.push(o);
   };
   if(Array.isArray(rawInventory)){
-    for(const item of rawInventory){
+    for(const item of rawInventory.slice(0,INVENTORY_LIMIT)){
       if(typeof item==="number")add(item,0);
       else if(item&&typeof item==="object")add(item.id,item.uid,item.m,item.t,item.fe,item.ts,item.fav);
     }
@@ -1532,7 +1536,7 @@ function binomial(n,p){
 }
 function autoRewards(clicks,room){
   state.lastReward=null;
-  const n=Number(clicks>BigInt(LIMIT)?BigInt(LIMIT):clicks);
+  const n=Number(clicks>BigInt(AUTO_REWARD_BATCH_LIMIT)?BigInt(AUTO_REWARD_BATCH_LIMIT):clicks);
   if(n===0)return 0;
   let reward=BigInt(HIT_MULTIPLIER[state.nextHit]);
   state.lastHit=state.nextHit;
@@ -1553,7 +1557,7 @@ let currentImage=0;
 const preloadedImages=MAX_IDS.map(id=>{const img=new Image();if(GOLD_EXTRA_IDS.includes(id))img.addEventListener("load",()=>{if(img.naturalWidth)IMG_OK[id]=true;if(typeof renderEggShop==="function"){const l=document.getElementById("egg-shop-list");if(l)l.dataset.sig=""}});img.src=maxSrc(id);return img});
 function availableImages(){return [...new Set(state.inventory.map(item=>item.id))]}
 function addInventoryItem(id){
-  if(!MAX_IDS.includes(id))return null;
+  if(!MAX_IDS.includes(id)||state.inventory.length>=INVENTORY_LIMIT)return null;
   let uid=Math.max(1,asInt(state.nextInventoryUid,1));
   while(state.inventory.some(item=>item.uid===uid))uid++;
   state.nextInventoryUid=uid+1;
@@ -2326,11 +2330,25 @@ function collectAuto(now=Date.now(),force=false,animate=false){
   const gain=whole>0n?autoRewards(whole,room):0;
   state.autoTimestamp=now;
   state.autoRemainder=Number(units%1000n);
-  if(gain>0)addMax(gain,true);else{paintHit();saveGame()}
+  if(gain>0){
+    state.balance+=gain;
+    state.total=plus(state.total,gain);
+    state.auto=plus(state.auto,gain);
+    checkShopUnlocks();
+    updateUI();
+    const nowMs=Date.now();
+    if(nowMs-lastAutoSaveAt>=2500){lastAutoSaveAt=nowMs;saveGame()}
+    if(nowMs-lastAutoAchievementAt>=5000){lastAutoAchievementAt=nowMs;checkAchievements()}
+  }else{
+    paintHit();
+    const nowMs=Date.now();
+    if(nowMs-lastAutoSaveAt>=5000){lastAutoSaveAt=nowMs;saveGame()}
+  }
   if(whole>0n&&animate)animateHit(true);
   return gain;
 }
-function startAuto(){clearInterval(autoTimer);autoTimer=null;if(!isAutoEnabled())return;autoTimer=setInterval(()=>collectAuto(Date.now(),false,true),100)}
+let lastAutoSaveAt=0,lastAutoAchievementAt=0;
+function startAuto(){clearInterval(autoTimer);autoTimer=null;if(!isAutoEnabled())return;autoTimer=setInterval(()=>collectAuto(Date.now(),false,true),500)}
 document.addEventListener("visibilitychange",()=>collectAuto(Date.now(),true));
 function stopMusicOnExit(){try{bgMusic.pause()}catch{}streamWantPlay=false;try{if(bgVideo)bgVideo.pause()}catch{}bgMusicStarted=false}
 window.addEventListener("pagehide",stopMusicOnExit);
@@ -2541,8 +2559,21 @@ function refreshEquippedCards(){
 }
 function renderCollection(){
   closeInventoryMenu();const grid=$("collection-grid");grid.replaceChildren();
-  const counts=new Map();for(const item of state.inventory)counts.set(item.id,(counts.get(item.id)||0)+1);
-  for(const item of invList()){
+  const allItems=invList();
+  const pageCount=Math.max(1,Math.ceil(allItems.length/INV_PAGE_SIZE));
+  invPage=Math.max(0,Math.min(invPage,pageCount-1));
+  let pager=$("inv-pager");
+  if(!pager){pager=document.createElement("div");pager.id="inv-pager";pager.style.cssText="display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 0;position:sticky;bottom:0;background:#fff;z-index:5";grid.before(pager)}
+  pager.replaceChildren();
+  const prev=document.createElement("button");prev.type="button";prev.textContent="◀ PREV";prev.disabled=invPage===0;
+  const label=document.createElement("span");label.textContent=`PAGE ${invPage+1} / ${pageCount} · ${allItems.length.toLocaleString("en-US")} ITEMS`;label.style.fontSize="11px";
+  const next=document.createElement("button");next.type="button";next.textContent="NEXT ▶";next.disabled=invPage>=pageCount-1;
+  for(const b of [prev,next])b.style.cssText="font:inherit;font-size:11px;padding:7px 9px;border:2px solid #111;background:#fff;color:#111";
+  prev.addEventListener("click",()=>{invPage=Math.max(0,invPage-1);renderCollection()});
+  next.addEventListener("click",()=>{invPage=Math.min(pageCount-1,invPage+1);renderCollection()});
+  pager.append(prev,label,next);
+  const pageItems=allItems.slice(invPage*INV_PAGE_SIZE,(invPage+1)*INV_PAGE_SIZE);
+  for(const item of pageItems){
     const meta=getMaxMeta(item.id),equipped=item.uid===state.equippedUid;
     const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"")+(item.id===SPECIAL_ID?" moon-item":"");button.dataset.uid=String(item.uid);
     button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${mutLabels(item).length?", "+mutLabels(item).join(" ")+" mutation":""}${equipped?", equipped":""}. Right-click for actions.`);
@@ -2583,7 +2614,8 @@ function renderCollection(){
   updateCollectionButton();
 }
 
-let invSelMode=false,invSel=new Set(),invSort="old",invFilter="all";
+let invSelMode=false,invSel=new Set(),invSort="old",invFilter="all",invPage=0;
+const INV_PAGE_SIZE=200;
 try{invSort=localStorage.getItem("max_inv_sort")||"old";invFilter=localStorage.getItem("max_inv_filter")||"all"}catch{}
 function invList(){
   let l=state.inventory.slice();
@@ -2629,8 +2661,8 @@ $("inv-unfav-sel").addEventListener("click",()=>{if(invFilter!=="fav"){notify("U
 $("inv-sell-sel").addEventListener("click",()=>invBulk(new Set(invSel),"sell"));
 $("inv-del-sel").addEventListener("click",()=>invBulk(new Set(invSel),"delete"));
 $("inv-sell-nofav").addEventListener("click",()=>invBulk(new Set(state.inventory.map(i=>i.uid)),"sell"));
-$("inv-filter").addEventListener("change",e=>{invFilter=e.target.value;try{localStorage.setItem("max_inv_filter",invFilter)}catch{}renderCollection()});
-$("inv-sort").addEventListener("change",e=>{invSort=e.target.value;try{localStorage.setItem("max_inv_sort",invSort)}catch{}renderCollection()});
+$("inv-filter").addEventListener("change",e=>{invFilter=e.target.value;invPage=0;try{localStorage.setItem("max_inv_filter",invFilter)}catch{}renderCollection()});
+$("inv-sort").addEventListener("change",e=>{invSort=e.target.value;invPage=0;try{localStorage.setItem("max_inv_sort",invSort)}catch{}renderCollection()});
 $("inventory-context-fav").addEventListener("click",()=>{const uid=contextItemUid;closeInventoryMenu();if(uid===null)return;const it=state.inventory.find(e=>e.uid===uid);if(!it)return;invSetFav(new Set([uid]),!it.fav)});
 function openCollection(){if(eggPanel.open||panel.open)return;syncGame();renderCollection();if(!collectionPanel.open)collectionPanel.showModal()}
 function rollCollectible(type){const pool=eggPool(type);let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
@@ -2711,6 +2743,9 @@ function buyEgg(shopType,count=1){
   const fromShop=typeof shopType==="string"&&EGGS[shopType]&&EGGS[shopType].shop;
   syncGame();const hatchType=fromShop?shopType:"rainbow",E=EGGS[hatchType],cost=eggPrice(hatchType);
   count=Math.max(1,Math.floor(Number(count)||1));
+  const freeInventorySlots=Math.max(0,INVENTORY_LIMIT-state.inventory.length);
+  count=Math.min(count,freeInventorySlots);
+  if(count<1){notify("INVENTORY FULL",`Inventory limit: ${INVENTORY_LIMIT.toLocaleString("en-US")} MAX.`);return}
   if(state.balance<cost*count||!eggAvailable(hatchType).length||(!fromShop&&state.eggOfferUntil<=Date.now())){renderEggOffer();if(typeof renderEggShop==="function")renderEggShop();return}
   const items=[];for(let i=0;i<count;i++){const it=rollCollectible(hatchType);if(it)items.push(it)}
   if(!items.length)return;
