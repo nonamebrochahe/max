@@ -434,7 +434,6 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #collection-grid .collection-card.moon-item{border-color:#6f9cff}
 #collection-grid .inventory-check{right:0;top:0;bottom:auto}
 #collection-grid .inventory-mult{position:absolute;right:4px;top:4px;z-index:4;pointer-events:none;font-size:12px;line-height:1;color:#fff;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:0 1px 0 #000}
-#collection-grid .inventory-stack-count{position:absolute;right:4px;top:22px;z-index:6;padding:2px 4px;background:#111;color:#fff;border:1px solid #fff;font-size:9px;font-weight:900;line-height:1.1;pointer-events:none}
 #settings-panel{width:min(420px,calc(100vw - 28px))}
 .settings-toggle{width:100%;min-height:48px;padding:8px 12px;border:3px solid #111;background:#fff;color:#111;font:inherit;font-size:14px}
 .settings-toggle[aria-pressed="true"]{background:#111;color:#fff}
@@ -2526,19 +2525,11 @@ function removeInventoryItem(uid,mode){
   if(mode==="sell")checkAchievements();
   return true;
 }
-function inventoryStackKey(item){
-  return JSON.stringify([item.id,itemTiers(item).slice().sort(),itemMutations(item).slice().sort(),item.fe||0,!!item.fav]);
-}
-function inventoryStacks(items){
-  const groups=new Map();
-  for(const item of items){const key=inventoryStackKey(item);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item)}
-  return [...groups.values()].map(items=>({items,count:items.length,equipped:items.some(i=>i.uid===state.equippedUid),item:items.find(i=>i.uid!==state.equippedUid)||items[0]}));
-}
 function refreshEquippedCards(){
   const grid=$("collection-grid");if(!grid)return;
   for(const el of grid.querySelectorAll(".collection-card")){
-    const uids=(el.dataset.uids||el.dataset.uid||"").split(",").map(Number);
-    const on=uids.includes(state.equippedUid);
+    const uid=Number(el.dataset.uid);
+    const on=uid===state.equippedUid;
     el.classList.toggle("equipped",on);
     el.setAttribute("aria-pressed",String(on));
     const pic=el.querySelector(".collection-picture");
@@ -2550,10 +2541,11 @@ function refreshEquippedCards(){
 }
 function renderCollection(){
   closeInventoryMenu();const grid=$("collection-grid");grid.replaceChildren();
-  for(const stack of inventoryStacks(invList())){
-    const item=stack.item,meta=getMaxMeta(item.id),equipped=stack.equipped;
-    const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"")+(item.id===SPECIAL_ID?" moon-item":"");button.dataset.uid=String(item.uid);button.dataset.uids=stack.items.map(i=>i.uid).join(",");
-    button.setAttribute("aria-label",`MAX ${item.id}${stack.count>1?`, stack of ${stack.count}`:""}, ${meta.rarity}${mutLabels(item).length?", "+mutLabels(item).join(" ")+" mutation":""}${equipped?", equipped":""}. Right-click for actions.`);
+  const counts=new Map();for(const item of state.inventory)counts.set(item.id,(counts.get(item.id)||0)+1);
+  for(const item of invList()){
+    const meta=getMaxMeta(item.id),equipped=item.uid===state.equippedUid;
+    const button=document.createElement("button");button.type="button";button.className="collection-card"+(equipped?" equipped":"")+(item.id===SPECIAL_ID?" moon-item":"");button.dataset.uid=String(item.uid);
+    button.setAttribute("aria-label",`MAX ${item.id}, ${meta.rarity}${mutLabels(item).length?", "+mutLabels(item).join(" ")+" mutation":""}${equipped?", equipped":""}. Right-click for actions.`);
     const picture=document.createElement("span");picture.className="collection-picture"+(item.id===SPECIAL_ID?" moon":"");picture.append(collectibleImage(item.id));
     if(item.id===SPECIAL_ID){const fx=document.createElement("span");fx.className="moon-fx";fx.setAttribute("aria-hidden","true");picture.append(fx)}
     const rarity=document.createElement("span");rarity.className="collection-rarity-chip r-"+String(meta.rarity).toLowerCase().replace(/[^a-z0-9]+/g,"-");rarity.textContent=String(meta.rarity);picture.append(rarity);
@@ -2564,7 +2556,6 @@ function renderCollection(){
     const tiers=itemTiers(item);
     if(tiers.length){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tiers[tiers.length-1]].color;picture.classList.add("tiered");for(const t of tiers){const fx=document.createElement("span");fx.className="mut-fx t-"+t;fx.setAttribute("aria-hidden","true");picture.append(fx)}const sheen=document.createElement("span");sheen.className="mut-fx t-sheen";sheen.setAttribute("aria-hidden","true");picture.append(sheen)}
     const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMultShort(itemMultiplier(item))}`;picture.append(mult);
-    if(stack.count>1){const count=document.createElement("span");count.className="inventory-stack-count";count.textContent=`×${stack.count}`;count.title=`${stack.count} identical MAX`;picture.append(count)}
     if(muts.length||tiers.length){const chips=document.createElement("span");chips.className="mut-chips";const allLabels=[...tiers.map(t=>({label:TIER_DEFS[t].label,color:TIER_DEFS[t].chip})),...muts.map(k=>({label:WEATHER_DEFS[k].label,color:WEATHER_DEFS[k].chip}))];for(const entry of allLabels.slice(0,2)){const c=document.createElement("span");c.className="mut-chip";c.textContent=entry.label;c.style.setProperty("--c",entry.color);chips.append(c)}if(allLabels.length>2){const more=document.createElement("span");more.className="mut-chip more";more.textContent="+"+(allLabels.length-2);more.title=allLabels.slice(2).map(x=>x.label).join(" · ");chips.append(more)}picture.append(chips)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     if(item.fav){const s=document.createElement("span");s.className="inv-fav";s.textContent="★";picture.append(s)}
@@ -2573,7 +2564,7 @@ function renderCollection(){
     button.addEventListener("click",()=>{
       if(button.dataset.longPress==="true"){button.dataset.longPress="false";return}
       if(invSelMode){if(item.fav||item.uid===state.equippedUid){notify("PROTECTED",item.fav?"Favorites can't be selected.":"Equipped MAX can't be selected.");return}invSel.has(item.uid)?invSel.delete(item.uid):invSel.add(item.uid);renderCollection();return}
-      if(stack.equipped)return;
+      if(item.uid===state.equippedUid)return;
       syncGame();if(equipInventoryItem(item.uid,true)){refreshEquippedCards();notify("EQUIPPED",`MAX ${item.id}`)}
     });
     button.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();openInventoryMenu(item.uid,e.clientX,e.clientY)});
