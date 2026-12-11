@@ -520,7 +520,10 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #collection-grid .mut-fx.aurora{mix-blend-mode:color;background-size:320% 320%;animation:wxAur 7s ease-in-out infinite;
  background-image:linear-gradient(115deg,rgba(40,255,160,0),rgba(40,255,170,.75) 25%,rgba(110,110,255,.7) 50%,rgba(255,90,210,.6) 75%,rgba(40,255,160,0))}
 #collection-grid .mut-chips{position:absolute;left:3px;bottom:3px;right:46px;z-index:4;display:flex;flex-wrap:wrap-reverse;gap:2px;pointer-events:none}
-#collection-grid .mut-chip{font-size:8px;line-height:1;padding:2px 3px;border:1px solid #111;color:#111;background:var(--c,#fff);font-weight:bold}
+#collection-grid .mut-chip{font-size:8px;line-height:1;padding:2px 3px;border:1px solid #111;color:#111;background:var(--c,#fff);font-weight:bold;white-space:nowrap}
+#collection-grid .mut-chips{flex-wrap:nowrap;overflow:hidden;max-width:calc(100% - 46px)}
+#collection-grid .mut-chip.more{background:#111;color:#fff}
+#collection-grid .many-mut .mut-fx:not([class*=" t-"]){opacity:.5}
 
 @media(prefers-reduced-motion:reduce){#wx-card *,#collection-grid .mut-fx,#wx-aura{animation:none!important}}
 #collection-grid .mut-fx.snowy{background:radial-gradient(2px 2px at 20% 25%,#fff,transparent),radial-gradient(2px 2px at 70% 40%,#fff,transparent),radial-gradient(2px 2px at 45% 75%,#fff,transparent),linear-gradient(180deg,rgba(220,238,255,.35),rgba(200,225,250,.15))}
@@ -678,12 +681,22 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .trade-tile-badge{position:absolute;right:0;top:0;background:#111;color:#fff;font-size:8px;line-height:1.2;padding:2px 3px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .trade-chips{display:inline-flex;flex-wrap:wrap;gap:2px;margin-top:4px;pointer-events:none}
 .trade-chip{font-size:8px;line-height:1.1;padding:2px 3px;border:1px solid #111;background:var(--c,#fff);color:#111;font-weight:bold;white-space:nowrap}
-.trade-tile .trade-chips{position:absolute;left:2px;right:2px;bottom:2px;margin:0;max-height:62%;overflow:hidden;z-index:3;align-content:flex-end}
+.trade-tile .trade-chips{position:absolute;left:2px;right:2px;bottom:2px;margin:0;max-height:34%;overflow:hidden;z-index:3;align-content:flex-end}
 .trade-tile .trade-chip{font-size:7px;padding:1px 2px;border-width:1px}
 .trade-pick-none{font-size:11px;color:#8a0b1d;flex:1 1 100%}
 #trade-create{font:inherit;font-size:13px;padding:11px;border:3px solid #111;background:#111;color:#fff;cursor:pointer}
 #trade-create:hover{background:#fff;color:#111}
 #trade-empty{font-size:12px;color:#555;padding:12px 0}
+.trade-filter{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.trade-filter input[type=search],.trade-filter select{font:inherit;font-size:11px;padding:6px;border:2px solid #111;background:#fff;color:#111;min-width:0}
+.trade-filter input[type=search]{flex:1 1 160px}
+.trade-filter label{font-size:11px;display:flex;gap:4px;align-items:center;cursor:pointer}
+.trade-count{font-size:10px;color:#555;margin:2px 0 4px}
+.trade-ago{font-size:10px;color:#666;margin-left:6px}
+.trade-offer.fit{border-color:#0a7a2f;box-shadow:3px 3px 0 #0a7a2f}
+.trade-fair{font-size:11px;line-height:1.4;padding:7px;border:2px dashed #111;overflow-wrap:anywhere}
+.trade-fair.warn{border-color:#8a0b1d;color:#8a0b1d}
+.trade-tile.listed{opacity:.4;cursor:not-allowed}
 .trade-cancel{font:inherit;font-size:11px;padding:6px 9px;border:2px solid #8a0b1d;background:#fff;color:#8a0b1d;cursor:pointer}
 .trade-cancel:hover{background:#8a0b1d;color:#fff}
 @media(max-width:760px){
@@ -2511,11 +2524,12 @@ function renderCollection(){
     const rarity=document.createElement("span");rarity.className="collection-rarity-chip r-"+String(meta.rarity).toLowerCase().replace(/[^a-z0-9]+/g,"-");rarity.textContent=String(meta.rarity);picture.append(rarity);
     if(item.fe){const fe=document.createElement("span");fe.className="fe-flag";fe.textContent="FIRST EDITION";picture.append(fe)}
     const muts=itemMutations(item);
-    if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;for(const k of muts){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");if(k==="bloodmoon"){const bats=document.createElement("span");bats.className="bm-bats";for(let i=0;i<4;i++){const b=document.createElement("span");b.className="bm-bat";b.style.setProperty("--y",(12+Math.random()*68).toFixed(0)+"%");b.style.setProperty("--d",(3.2+Math.random()*2.8).toFixed(2)+"s");b.style.setProperty("--dl",(-Math.random()*4).toFixed(2)+"s");bats.append(b)}fx.append(bats)}picture.append(fx)}}
+    if(mutLabels(item).length)button.title="MAX "+item.id+" · "+mutLabels(item).join(" · ");
+    if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;picture.classList.toggle("many-mut",muts.length>2);for(const k of muts.slice(-3)){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");if(k==="bloodmoon"){const bats=document.createElement("span");bats.className="bm-bats";for(let i=0;i<4;i++){const b=document.createElement("span");b.className="bm-bat";b.style.setProperty("--y",(12+Math.random()*68).toFixed(0)+"%");b.style.setProperty("--d",(3.2+Math.random()*2.8).toFixed(2)+"s");b.style.setProperty("--dl",(-Math.random()*4).toFixed(2)+"s");bats.append(b)}fx.append(bats)}picture.append(fx)}}
     const tiers=itemTiers(item);
     if(tiers.length){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tiers[tiers.length-1]].color;picture.classList.add("tiered");for(const t of tiers){const fx=document.createElement("span");fx.className="mut-fx t-"+t;fx.setAttribute("aria-hidden","true");picture.append(fx)}const sheen=document.createElement("span");sheen.className="mut-fx t-sheen";sheen.setAttribute("aria-hidden","true");picture.append(sheen)}
     const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMultShort(itemMultiplier(item))}`;picture.append(mult);
-    if(muts.length||tiers.length){const chips=document.createElement("span");chips.className="mut-chips";for(const tier of tiers){const c=document.createElement("span");c.className="mut-chip";c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);chips.append(c)}for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}picture.append(chips)}
+    if(muts.length||tiers.length){const chips=document.createElement("span");chips.className="mut-chips";for(const tier of tiers){const c=document.createElement("span");c.className="mut-chip";c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);chips.append(c)}for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}{const all=[...chips.children];if(all.length>2){all.slice(2).forEach(n=>n.remove());const more=document.createElement("span");more.className="mut-chip more";more.textContent="+"+(all.length-2);chips.append(more)}}picture.append(chips)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     if(item.fav){const s=document.createElement("span");s.className="inv-fav";s.textContent="★";picture.append(s)}
     if(invSel.has(item.uid)){button.classList.add("inv-selected");const s=document.createElement("span");s.className="inv-pick";s.textContent="✓";picture.append(s)}
@@ -5435,6 +5449,7 @@ function buildGrid(items,selectedKey,onSelect,opts){
     tile.type="button";
     tile.className="trade-tile"+(String(key(it))===String(selectedKey)?" sel":"");
     tile.title=opts.caption?opts.caption(it):itemLine(it);
+    if(opts.disabled&&opts.disabled(it)){tile.classList.add("listed");tile.disabled=true}
     const img=document.createElement("img");
     img.src=maxSrc(Number(it.id)||1);img.alt="MAX "+it.id;img.draggable=false;img.loading="lazy";
     img.addEventListener("error",()=>{
@@ -5460,12 +5475,12 @@ function buildGrid(items,selectedKey,onSelect,opts){
   return grid;
 }
 
-function offerCard(o){
+function offerCard(o,fitHint){
   const it=o.offer_item||{};
-  const card=document.createElement("div");card.className="trade-offer";
+  const card=document.createElement("div");card.className="trade-offer"+(fitHint?" fit":"");
   const info=document.createElement("div");
   const wantMuts=Array.isArray(o.want_mutations)?o.want_mutations:[];
-  info.innerHTML=`<div class="trade-line"><b>${esc(o.seller_name||"PLAYER")}</b> offers ${esc(snapLabel(it))}</div>
+  info.innerHTML=`<div class="trade-line"><b>${esc(o.seller_name||"PLAYER")}</b> offers ${esc(snapLabel(it))}<span class="trade-ago">${esc(ago(o.created_at))}</span></div>
   <div class="trade-muts">MUTATIONS: ${esc((Array.isArray(it.mutations)&&it.mutations.length)?it.mutations.join(", ").toUpperCase():"NONE")}</div>
   <div class="trade-want">WANTS: ${esc(o.want_item_id?"MAX "+o.want_item_id:"ANY MAX")}${wantMuts.length?" · "+esc(wantMuts.join(", ").toUpperCase()):""}</div>
   ${o.note?`<div class="trade-note">"${esc(o.note)}"</div>`:""}
@@ -5476,7 +5491,7 @@ function offerCard(o){
   const wantChips=makeChips(wantMuts,null);
   if(wantChips){const line=info.querySelector(".trade-want");if(line)line.append(wantChips)}
   const act=info.querySelector(".trade-act");
-  const eligible=eligibleItems(o);
+  const eligible=eligibleItems(o).sort((a,b)=>itemMultiplier(a)-itemMultiplier(b));
   let pickedUid=eligible.length?eligible[0].uid:null;
   if(eligible.length){
     const grid=buildGrid(eligible,pickedUid,it=>{pickedUid=it.uid},{key:it=>it.uid,mini:true,badge:it=>"x"+itemMultiplier(it)});
@@ -5493,17 +5508,50 @@ function offerCard(o){
   return card;
 }
 
-async function renderOffers(){
+const ui={q:"",sort:"fit",match:false};
+let offersRows=[],offersSig="",paintOffers=null;
+function ago(t){const s=(Date.now()-new Date(t).getTime())/1000;if(!isFinite(s))return"";return s<60?"now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":Math.floor(s/86400)+"d ago"}
+const sigOf=rows=>(rows||[]).map(o=>o.id+":"+o.status).join(",");
+function offerMult(o){return itemMultiplier(pseudoItem(o.offer_item||{}))}
+function buildOffersUI(body){
+  body.replaceChildren();
+  const bar=document.createElement("div");bar.className="trade-filter";
+  bar.innerHTML=`<input id="tr-q" type="search" placeholder="Search MAX #, seller, mutation..." value="${esc(ui.q)}"><select id="tr-sort"><option value="fit">MATCHES FIRST</option><option value="new">NEWEST</option><option value="best">BEST CARD</option></select><label><input id="tr-match" type="checkbox"${ui.match?" checked":""}> I CAN TRADE</label>`;
+  bar.querySelector("#tr-sort").value=ui.sort;
+  const count=document.createElement("div");count.className="trade-count";
+  const list=document.createElement("div");list.id="tr-offers-list";
+  body.append(bar,count,list);
+  paintOffers=()=>{
+    const q=ui.q.trim().toLowerCase();
+    let rows=offersRows.map(o=>({o,fit:eligibleItems(o).length>0}));
+    if(q)rows=rows.filter(({o})=>{const it=o.offer_item||{};return["max "+it.id,o.seller_name,(it.mutations||[]).join(" "),o.note].join(" ").toLowerCase().includes(q)});
+    if(ui.match)rows=rows.filter(r=>r.fit);
+    if(ui.sort==="best")rows.sort((x,y)=>offerMult(y.o)-offerMult(x.o));
+    else if(ui.sort==="fit")rows.sort((x,y)=>y.fit-x.fit);
+    count.textContent=rows.length+" / "+offersRows.length+" OFFERS · "+rows.filter(r=>r.fit).length+" YOU CAN TRADE";
+    list.replaceChildren();
+    if(!rows.length){list.innerHTML='<div id="trade-empty">'+(offersRows.length?"No offers match your filters.":"No open offers from other players yet. Create one!")+"</div>";return}
+    for(const r of rows)list.append(offerCard(r.o,r.fit));
+  };
+  bar.querySelector("#tr-q").addEventListener("input",e=>{ui.q=e.target.value;paintOffers()});
+  bar.querySelector("#tr-sort").addEventListener("change",e=>{ui.sort=e.target.value;paintOffers()});
+  bar.querySelector("#tr-match").addEventListener("change",e=>{ui.match=e.target.checked;paintOffers()});
+}
+async function renderOffers(silent){
   const body=gid("trade-body");
-  body.innerHTML='<div id="trade-empty">Loading offers…</div>';
+  if(!silent)body.innerHTML='<div id="trade-empty">Loading offers…</div>';
   try{
     const rows=await sbRequest("/rest/v1/trade_offers?select=*&status=eq.open&order=created_at.desc&limit=60");
+    if(tab!=="offers")return;
     const me=sbCurrentUser();
     const list=(rows||[]).filter(o=>!me||o.seller!==me.id);
-    body.replaceChildren();
-    if(!list.length){body.innerHTML='<div id="trade-empty">No open offers from other players yet. Create one!</div>';return}
-    for(const o of list)body.append(offerCard(o));
+    const sig=sigOf(list)+"|"+state.inventory.length;
+    if(silent&&sig===offersSig&&gid("tr-offers-list"))return;
+    offersRows=list;offersSig=sig;
+    if(!gid("tr-offers-list"))buildOffersUI(body);
+    paintOffers();
   }catch(e){
+    if(silent)return;
     body.innerHTML='<div id="trade-empty">Could not load offers — run the SQL setup (trade_offers).</div>';
     msg(e&&e.message?e.message:String(e),true);
   }
@@ -5514,7 +5562,8 @@ async function acceptOffer(o,uid){
   if(!sbCurrentUser()){msg("Sign in to accept a trade.",true);return}
   const item=state.inventory.find(i=>String(i.uid)===String(uid));
   if(!item){msg("Pick one of your MAX cards.",true);return}
-  if(!confirm(`SEND TRADE REQUEST to ${o.seller_name||"PLAYER"}?\n\nYOU GIVE: ${itemLine(item)}\nYOU GET: ${snapLabel(o.offer_item||{})}\n\nThe seller must confirm before the cards move.`))return;
+  const gv=itemMultiplier(item),gt=offerMult(o),warn=gv>gt*1.25?`\n\n!! YOU GIVE MORE VALUE (x${gv}) THAN YOU GET (x${gt})`:`\n\nVALUE: you give x${gv} / you get x${gt}`;
+  if(!confirm(`SEND TRADE REQUEST to ${o.seller_name||"PLAYER"}?\n\nYOU GIVE: ${itemLine(item)}\nYOU GET: ${snapLabel(o.offer_item||{})}${warn}\n\nThe seller must confirm before the cards move.`))return;
   busy=true;
   try{
     await sbRequest("/rest/v1/rpc/trade_request_offer",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_id:Number(o.id),p_my_item:itemSnapshot(item)})});
@@ -5529,15 +5578,19 @@ async function renderCreate(){
   if(!state.inventory.length){body.innerHTML='<div id="trade-empty">You have no MAX cards yet.</div>';return}
   body.innerHTML='<div id="trade-empty">Loading cards…</div>';
   await ensureImages(MAX_IDS);
+  const listed=new Set();
+  try{const u=sbCurrentUser();if(u){const r=await sbRequest(`/rest/v1/trade_offers?select=offer_item&seller=eq.${encodeURIComponent(u.id)}&status=in.(open,requested)&limit=100`);for(const x of r||[])if(x.offer_item&&x.offer_item.uid!=null)listed.add(String(x.offer_item.uid))}}catch{}
+  if(tab!=="create")return;
+  const firstFree=state.inventory.find(i=>!listed.has(String(i.uid)));
   const wantIds=MAX_IDS.filter(id=>imgOK[id]!==false||id===SLY_ID);
-  trOwnUid=state.inventory[0].uid;
+  trOwnUid=firstFree?firstFree.uid:null;
   trWantId=null;
   body.replaceChildren();
   const form=document.createElement("div");form.className="trade-form";
 
   const ownLabel=document.createElement("div");ownLabel.className="trade-pick-label";ownLabel.textContent="YOUR MAX — pick the card you give";
-  const ownInfo=document.createElement("div");ownInfo.className="trade-pick-note";ownInfo.textContent=itemLine(state.inventory[0]);
-  const ownGrid=buildGrid(state.inventory,trOwnUid,it=>{trOwnUid=it.uid;ownInfo.textContent=itemLine(it)},{key:it=>it.uid,badge:it=>"x"+itemMultiplier(it)});
+  const ownInfo=document.createElement("div");ownInfo.className="trade-pick-note";ownInfo.textContent=firstFree?itemLine(firstFree):"ALL YOUR MAX CARDS ARE ALREADY LISTED";
+  const ownGrid=buildGrid(state.inventory,trOwnUid,it=>{trOwnUid=it.uid;ownInfo.textContent=itemLine(it)},{key:it=>it.uid,badge:it=>listed.has(String(it.uid))?"LISTED":"x"+itemMultiplier(it),disabled:it=>listed.has(String(it.uid))});
   form.append(ownLabel,ownGrid,ownInfo);
 
   const wantLabel=document.createElement("div");wantLabel.className="trade-pick-label";wantLabel.textContent="YOU WANT — pick a MAX card (or ANY)";
@@ -5573,7 +5626,17 @@ async function renderCreate(){
   const create=document.createElement("button");
   create.id="trade-create";create.type="button";create.textContent="CREATE OFFER";
   create.addEventListener("click",createOffer);
-  form.append(create);
+  const prev=document.createElement("div");prev.className="trade-fair";
+  const updatePrev=()=>{
+    const it=state.inventory.find(i=>String(i.uid)===String(trOwnUid));
+    if(!it){prev.textContent="Pick a card to offer.";return}
+    const mine=itemMultiplier(it),sel=mutBox.querySelectorAll("input:checked").length;
+    const wm=trWantId?getMaxMeta(trWantId):null,hard=!!wm&&wm.multiplier>mine*1.5;
+    prev.classList.toggle("warn",hard);
+    prev.textContent=`YOU GIVE: MAX ${it.id} · x${mine}  ->  YOU WANT: ${wm?"MAX "+trWantId+" · "+wm.rarity+" · base x"+wm.multiplier:"ANY MAX"}${sel?" + "+sel+" MUTATION(S)":""}${hard?"  !! MUCH STRONGER CARD - FEW WILL ACCEPT":""}`;
+  };
+  form.addEventListener("click",updatePrev);form.addEventListener("change",updatePrev);updatePrev();
+  form.append(prev,create);
 
   body.append(form);
 }
@@ -5617,7 +5680,7 @@ function myOfferCard(o){
   const act=info.querySelector(".trade-act");
   if(status==="requested"){
     const ok=document.createElement("button");ok.type="button";ok.className="trade-cancel";ok.textContent="CONFIRM TRADE";
-    ok.addEventListener("click",()=>confirmOffer(o.id));
+    ok.addEventListener("click",()=>confirmOffer(o.id,o));
     const no=document.createElement("button");no.type="button";no.className="trade-cancel";no.textContent="DECLINE";
     no.addEventListener("click",()=>declineOffer(o.id));
     act.append(ok,no);
@@ -5639,8 +5702,10 @@ async function cancelOffer(id){
   finally{busy=false}
 }
 
-async function confirmOffer(id){
-  if(busy)return;busy=true;
+async function confirmOffer(id,o){
+  if(busy)return;
+  if(o&&!confirm(`CONFIRM TRADE with ${o.accepted_name||"PLAYER"}?\n\nYOU GIVE: ${snapLabel(o.offer_item||{})}\nYOU GET: ${snapLabel(o.accepted_item||{})}\n\nThis cannot be undone.`))return;
+  busy=true;
   try{
     await sbRequest("/rest/v1/rpc/trade_confirm_offer",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({p_id:Number(id)})});
     msg("TRADE CONFIRMED - both cards are delivered in a few seconds.");render();
@@ -5662,6 +5727,8 @@ async function pollTradeRequests(){
   const u=sbCurrentUser();if(!u)return;
   try{
     const rows=await sbRequest(`/rest/v1/trade_offers?select=id,accepted_name&seller=eq.${encodeURIComponent(u.id)}&status=eq.requested&limit=20`);
+    btn.textContent=rows&&rows.length?"TRADE ("+rows.length+")":"TRADE";
+    if(dlg.open&&tab==="mine")renderMine(true);
     for(const r of rows||[]){
       const key=String(r.id)+":"+String(r.accepted_name||"");
       if(tradeSeen.has(key))continue;
@@ -5673,18 +5740,21 @@ async function pollTradeRequests(){
 setTimeout(pollTradeRequests,3000);
 setInterval(pollTradeRequests,15000);
 
-async function renderMine(){
+let mineSig="";
+async function renderMine(silent){
   const body=gid("trade-body");
   const u=sbCurrentUser();
   if(!u){body.innerHTML='<div id="trade-empty">Sign in to see your offers.</div>';return}
-  body.innerHTML='<div id="trade-empty">Loading…</div>';
+  if(!silent)body.innerHTML='<div id="trade-empty">Loading…</div>';
   try{
     const rows=await sbRequest(`/rest/v1/trade_offers?select=*&seller=eq.${encodeURIComponent(u.id)}&order=created_at.desc&limit=30`);
-    body.replaceChildren();
+    if(tab!=="mine")return;
     const list=(rows||[]).filter(o=>o.status==="open"||o.status==="requested");
+    const sig=sigOf(list);if(silent&&sig===mineSig)return;mineSig=sig;
+    body.replaceChildren();
     if(!list.length){body.innerHTML='<div id="trade-empty">You have no open offers or pending requests.</div>';return}
     for(const o of list)body.append(myOfferCard(o));
-  }catch(e){body.innerHTML='<div id="trade-empty">Could not load your offers.</div>';msg(e&&e.message?e.message:"",true)}
+  }catch(e){if(silent)return;body.innerHTML='<div id="trade-empty">Could not load your offers.</div>';msg(e&&e.message?e.message:"",true)}
 }
 
 async function render(){
@@ -5706,7 +5776,7 @@ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener("click",e=>{const t=e.target.closest("button[data-tab]");if(!t)return;setTab(t.dataset.tab)});
 gid("trade-refresh").addEventListener("click",()=>render());
 document.addEventListener("keydown",e=>{if(dlg.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
-setInterval(()=>{if(dlg.open&&tab==="offers")renderOffers()},15000);
+setInterval(()=>{if(!dlg.open)return;if(tab==="offers")renderOffers(true);else if(tab==="mine")renderMine(true)},15000);
 })();
 </script>
 <script>
