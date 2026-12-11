@@ -519,9 +519,9 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @keyframes wxStormFlick{0%,90%,100%{opacity:1}92%{opacity:.15}94%{opacity:1}96%{opacity:.3}97%{opacity:1}}
 #collection-grid .mut-fx.aurora{mix-blend-mode:color;background-size:320% 320%;animation:wxAur 7s ease-in-out infinite;
  background-image:linear-gradient(115deg,rgba(40,255,160,0),rgba(40,255,170,.75) 25%,rgba(110,110,255,.7) 50%,rgba(255,90,210,.6) 75%,rgba(40,255,160,0))}
-#collection-grid .mut-chips{position:absolute;left:3px;bottom:3px;right:46px;z-index:4;display:flex;flex-wrap:wrap-reverse;gap:2px;pointer-events:none}
+#collection-grid .mut-chips{position:absolute;left:3px;bottom:3px;right:3px;z-index:4;display:flex;flex-wrap:wrap-reverse;gap:2px;pointer-events:none;align-content:flex-start;max-height:48%;overflow:visible}
 #collection-grid .mut-chip{font-size:8px;line-height:1;padding:2px 3px;border:1px solid #111;color:#111;background:var(--c,#fff);font-weight:bold;white-space:nowrap}
-#collection-grid .mut-chips{flex-wrap:nowrap;overflow:hidden;max-width:calc(100% - 46px)}
+#collection-grid .mut-chips{flex-wrap:wrap-reverse;overflow:visible;max-width:none}
 #collection-grid .mut-chip.more{background:#111;color:#fff}
 #collection-grid .many-mut .mut-fx:not([class*=" t-"]){opacity:.5}
 
@@ -942,22 +942,18 @@ body.perf #heavenly-white .h-feather{text-shadow:none!important}
 .inv-fav{position:absolute;left:3px;bottom:3px;z-index:6;font-size:18px;line-height:1;color:#ffd21f;-webkit-text-stroke:1px #000;pointer-events:none}
 .inv-pick{position:absolute;right:3px;bottom:3px;z-index:6;font-size:12px;line-height:1;background:#1b8f3a;color:#fff;padding:3px 5px;border:2px solid #000;pointer-events:none}
 #collection-grid .collection-card.inv-selected{outline:4px solid #1b8f3a;outline-offset:-4px}
-#collection-grid .mut-fx.t-shiny{mix-blend-mode:screen;background:radial-gradient(circle at 25% 25%,rgba(255,255,255,.95) 0 6%,transparent 7%),radial-gradient(circle at 75% 60%,rgba(255,255,255,.9) 0 5%,transparent 6%),linear-gradient(135deg,rgba(120,230,255,.55),rgba(255,255,255,.1) 50%,rgba(120,230,255,.55));animation:shinyTw 1.6s ease-in-out infinite}
+#collection-grid .mut-fx.t-shiny{mix-blend-mode:screen;background:linear-gradient(115deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.62) 42%,rgba(120,230,255,.28) 50%,rgba(255,255,255,.08) 58%,rgba(255,255,255,.08) 100%);background-size:220% 100%;animation:shinyTw 2.2s ease-in-out infinite}
 @keyframes shinyTw{0%,100%{opacity:.55}50%{opacity:1}}
 body.perf #collection-grid .mut-fx.t-shiny{animation:none}
 
 /* Equipped MAX mutation HUD */
-#hud-mutations{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:4px;max-width:min(360px,70vw);pointer-events:none}
-.hud-mut-chip{display:inline-flex;align-items:center;padding:4px 7px;border:2px solid #111;background:var(--mut-bg,#fff);color:#111;font-size:10px;line-height:1;font-weight:bold;white-space:nowrap;box-shadow:2px 2px 0 #111}
-.hud-mut-chip.more{background:#111;color:#fff;border-color:#111}
-#max-hud #ddd-status{font-size:10px;line-height:1.2;color:#333;white-space:nowrap}
-#ddd-status .ddd-count{font-weight:bold}
+#hud-mutations{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:2px 3px;max-width:min(420px,78vw);pointer-events:none}
+.hud-mut-chip{display:inline-flex;align-items:center;padding:2px 4px;border:1px solid #111;background:var(--mut-bg,#fff);color:#111;font-size:8px;line-height:1;font-weight:bold;white-space:nowrap;box-shadow:1px 1px 0 #111}
 #inventory-context-title{display:flex;flex-direction:column;gap:6px;padding:3px 4px 7px;border-bottom:2px solid #111;font-size:11px;line-height:1.25}
 .context-mut-chips{display:flex;flex-wrap:wrap;gap:4px}
 .context-mut-chip{display:inline-block;padding:4px 6px;border:2px solid #111;background:var(--mut-bg,#fff);color:#111;font-size:10px;font-weight:bold;line-height:1}
 .context-item-name{font-size:11px;line-height:1.3}
-body.wx-night #max-hud #ddd-status{color:#fff}
-@media(max-width:760px){#hud-mutations{max-width:70vw;gap:3px}.hud-mut-chip{font-size:8px;padding:3px 5px}#max-hud #ddd-status{font-size:8px}}
+@media(max-width:760px){#hud-mutations{max-width:78vw;gap:2px}.hud-mut-chip{font-size:7px;padding:2px 3px}}
 
 </style>
 </head>
@@ -1002,6 +998,7 @@ body.wx-night #max-hud #ddd-status{color:#fff}
   </div>
 </div>
 <script>
+try{localStorage.removeItem("max_click_simulator_ddd_v1")}catch{}
 (function(){
 "use strict";
 
@@ -1096,7 +1093,7 @@ setTimeout(()=>{if(!done)window.bootFail("timeout")},20000);
 <div id="stage"><div id="max-frame">
   <button id="max-button" type="button" aria-label="Click MAX"><span id="max-tilt"><span id="max-visual"><img id="max" src="max1.png" alt="MAX" draggable="false"><span id="max-effect" aria-hidden="true"></span><span id="card-shine" aria-hidden="true"></span><span id="rarity-tag" hidden></span></span></span></button>
 </div></div>
-<div id="max-hud"><img id="music-cover" src="music1.jpg" alt="Now playing" draggable="false" title="Right-click / long-press: SKIP"><span id="music-title"></span><span id="power-income">+1 MAX/click</span><div id="hud-mutations" aria-label="Equipped MAX mutations"></div><span id="ddd-status" aria-live="polite">DDD: <span class="ddd-count">0/10</span></span><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
+<div id="max-hud"><img id="music-cover" src="music1.jpg" alt="Now playing" draggable="false" title="Right-click / long-press: SKIP"><span id="music-title"></span><span id="power-income">+1 MAX/click</span><div id="hud-mutations" aria-label="Equipped MAX mutations"></div><span id="income" hidden>+0 MAX/sec</span><span id="counter">MAX: 0</span><span id="save-status" role="status">SAVE: READY</span></div>
 <div id="music-menu" hidden><button id="music-skip" type="button">SKIP ▶▶</button></div>
 <div id="combo">COMBO: x0</div>
 <aside id="egg-offer" hidden aria-label="Limited Rainbow Egg offer">
@@ -2299,8 +2296,7 @@ function updateHudMutations(){
     const weather=Object.entries(WEATHER_DEFS).find(([,d])=>d.label===label);
     return {label,color:tier?tier[1].chip:weather?weather[1].chip:"#fff"};
   });
-  all.slice(0,2).forEach(m=>{const chip=document.createElement("span");chip.className="hud-mut-chip";chip.textContent=m.label;chip.style.setProperty("--mut-bg",m.color);el.append(chip)});
-  if(all.length>2){const more=document.createElement("span");more.className="hud-mut-chip more";more.textContent=`+${all.length-2}`;more.title=all.slice(2).map(x=>x.label).join(" · ");el.append(more)}
+  all.forEach(m=>{const chip=document.createElement("span");chip.className="hud-mut-chip";chip.textContent=m.label;chip.style.setProperty("--mut-bg",m.color);el.append(chip)});
 }
 function updateUI(){updateAutoBuyButton();paintHit();renderEggOffer();updateCollectionButton();updateHudMutations();counter.textContent=`MAX: ${fmtBig(state.balance)}`;income.hidden=!isAutoEnabled();income.textContent=`+${state.autoLevel} MAX/sec`;
   $("power-income").textContent=`+${Math.floor(getClickPower()*equippedMultiplier())} MAX/click`;
@@ -2364,54 +2360,7 @@ function creditManualHit(){
   addMax(state.lastReward);
 }
 
-/* DDD — Demir Dero Detector.
-   Browser-side heuristic only: authoritative leaderboard bans must also be enforced by the server. */
-const DDD_KEY="max_click_simulator_ddd_v1";
-const DDD_LIMIT=10, DDD_TIMEOUT_MS=30000, DDD_WINDOW_MS=2500;
-let dddState={warnings:0,banned:false,timeoutUntil:0,lastWarningAt:0};
-try{const saved=JSON.parse(localStorage.getItem(DDD_KEY)||"{}");if(saved&&typeof saved==="object")dddState={...dddState,...saved}}catch{}
-let dddClickTimes=[];
-function saveDDD(){try{localStorage.setItem(DDD_KEY,JSON.stringify(dddState))}catch{}}
-function paintDDD(){
-  const el=$("ddd-status");if(!el)return;
-  const remaining=Math.max(0,dddState.timeoutUntil-Date.now());
-  const label=dddState.banned?"LEADERBOARD BANNED":remaining>0?`TIMEOUT ${Math.ceil(remaining/1000)}s`:`DDD: ${dddState.warnings}/${DDD_LIMIT}`;
-  el.innerHTML="";
-  const span=document.createElement("span");span.className="ddd-count";span.textContent=label;el.append(span);
-}
-function dddWarn(reason){
-  const now=Date.now();
-  if(now-dddState.lastWarningAt<5000||dddState.banned)return;
-  dddState.lastWarningAt=now;
-  dddState.warnings=Math.min(DDD_LIMIT,dddState.warnings+1);
-  if(dddState.warnings>=DDD_LIMIT){
-    dddState.banned=true;dddState.timeoutUntil=now+DDD_TIMEOUT_MS;
-    notify("DDD · LEADERBOARD BAN","10 WARNINGS · 30 SECOND TIMEOUT · THIS DEVICE IS LOCKED");
-  }else{
-    dddState.timeoutUntil=now+1500;
-    notify(`DDD WARNING ${dddState.warnings}/${DDD_LIMIT}`,reason+" · SLOW DOWN");
-  }
-  saveDDD();paintDDD();
-}
-function dddTrackClick(){
-  const now=performance.now();
-  dddClickTimes.push(now);
-  while(dddClickTimes.length&&now-dddClickTimes[0]>DDD_WINDOW_MS)dddClickTimes.shift();
-  if(dddClickTimes.length>=42){
-    const gaps=[];for(let i=1;i<dddClickTimes.length;i++)gaps.push(dddClickTimes[i]-dddClickTimes[i-1]);
-    const avg=gaps.reduce((a,b)=>a+b,0)/gaps.length;
-    const variance=gaps.reduce((a,b)=>a+(b-avg)*(b-avg),0)/gaps.length;
-    const cv=avg>0?Math.sqrt(variance)/avg:1;
-    if(avg<62&&cv<.22)dddWarn("UNNATURAL CLICK PATTERN");
-    else if(avg<42)dddWarn("EXTREME CLICK RATE");
-  }
-  if(dddState.timeoutUntil>Date.now())return false;
-  return !dddState.banned;
-}
-paintDDD();
-setInterval(paintDDD,500);
 function clickMax(){
-  if(!dddTrackClick())return;
   const now=performance.now();
   if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open||settingsPanel.open||eggShop.open||now-lastTrigger<15||state.balance>=LIMIT)return;
   lastTrigger=now;collectAuto();
@@ -2610,7 +2559,7 @@ function renderCollection(){
     const tiers=itemTiers(item);
     if(tiers.length){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tiers[tiers.length-1]].color;picture.classList.add("tiered");for(const t of tiers){const fx=document.createElement("span");fx.className="mut-fx t-"+t;fx.setAttribute("aria-hidden","true");picture.append(fx)}const sheen=document.createElement("span");sheen.className="mut-fx t-sheen";sheen.setAttribute("aria-hidden","true");picture.append(sheen)}
     const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMultShort(itemMultiplier(item))}`;picture.append(mult);
-    if(muts.length||tiers.length){const chips=document.createElement("span");chips.className="mut-chips";for(const tier of tiers){const c=document.createElement("span");c.className="mut-chip";c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);chips.append(c)}for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}{const all=[...chips.children];if(all.length>2){all.slice(2).forEach(n=>n.remove());const more=document.createElement("span");more.className="mut-chip more";more.textContent="+"+(all.length-2);chips.append(more)}}picture.append(chips)}
+    if(muts.length||tiers.length){const chips=document.createElement("span");chips.className="mut-chips";for(const tier of tiers){const c=document.createElement("span");c.className="mut-chip";c.textContent=TIER_DEFS[tier].label;c.style.setProperty("--c",TIER_DEFS[tier].chip);chips.append(c)}for(const k of muts){const c=document.createElement("span");c.className="mut-chip";c.textContent=WEATHER_DEFS[k].label;c.style.setProperty("--c",WEATHER_DEFS[k].chip);chips.append(c)}{const all=[...chips.children];}picture.append(chips)}
     if(equipped){const check=document.createElement("span");check.className="inventory-check";check.textContent="✓";picture.append(check)}
     if(item.fav){const s=document.createElement("span");s.className="inv-fav";s.textContent="★";picture.append(s)}
     if(invSel.has(item.uid)){button.classList.add("inv-selected");const s=document.createElement("span");s.className="inv-pick";s.textContent="✓";picture.append(s)}
@@ -3362,7 +3311,6 @@ async function loadOnlineLeaderboard(){
   const body=document.getElementById('ol-rows');
   const mine=document.getElementById('ol-my-score');
   if(!body)return;
-  if(dddState.banned){body.innerHTML='<div class="ol-row"><span></span><span>DDD BAN — leaderboard access is locked on this device.</span></div>';if(mine){mine.style.display='none';mine.textContent=''}return}
   if(!body.children.length)body.innerHTML='<div class="ol-row"><span></span><span>Loading…</span></div>';
   try{
     const allowed=['total_max','weekly_max','rebirths','collection_count'];
@@ -3410,8 +3358,6 @@ async function loadOnlineLeaderboard(){
 let onlineSyncTimer=null;
 function scheduleOnlineScoreSync(){if(!sbCurrentUser())return;clearTimeout(onlineSyncTimer);onlineSyncTimer=setTimeout(()=>syncOnlineScore().catch(()=>{}),1800)}
 async function syncOnlineScore(){
-  if(dddState.banned){onlineMessage('DDD BAN — score submission is disabled on this device.',true);return}
-  if(dddState.timeoutUntil>Date.now()){onlineMessage('DDD TIMEOUT — wait '+Math.ceil((dddState.timeoutUntil-Date.now())/1000)+' seconds.',true);return}
   if(!sbCurrentUser()){onlineMessage('Sign in first to submit your score.',true);return}
   try{
     if(!lastGlobalReset&&typeof ensureResetMarker==="function")await ensureResetMarker();
@@ -5254,8 +5200,8 @@ function targetMutationPayload(mutations){
   if(tier)payload.tier=tier;
   return payload;
 }
-async function queueForTarget(kind,payload){
-  const name=(($id("adm-target")&&$id("adm-target").value)||"").trim();
+async function queueForTarget(kind,payload,targetOverride){
+  const name=String(targetOverride||(($id("adm-target")&&$id("adm-target").value)||"")).trim();
   if(!name){notify("GIVE TO PLAYER","TYPE A USERNAME");return}
   if(!sbCurrentUser()){notify("GIVE TO PLAYER","SIGN IN FIRST");return}
   try{
