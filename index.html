@@ -735,6 +735,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .boot-heat #boot-wx{background:linear-gradient(180deg,rgba(255,160,80,.12),rgba(255,120,50,.2));animation:bootHeat 4s ease-in-out infinite alternate}
 @keyframes bootHeat{from{transform:translateY(4px) scaleY(.96)}to{transform:translateY(-6px) scaleY(1.04)}}
 @media(prefers-reduced-motion:reduce){#boot-cards img,#boot-wx{animation:none!important}}
+@media(min-width:761px){.boot-rain #boot-wx{background-image:radial-gradient(ellipse at 22% 30%,rgba(40,80,140,.16),transparent 45%),radial-gradient(ellipse at 78% 68%,rgba(40,80,140,.14),transparent 50%);background-size:auto;animation:none}}
+#boot-fill{transition:width .3s linear}
 
 @media (min-width:761px) and (max-width:1024px){
   #shop{top:46%;z-index:18}
@@ -822,6 +824,29 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .bm-bat::after{right:-8px;transform:rotate(14deg)}
 @keyframes bmFly{0%{left:-12%;transform:translateY(0) rotate(-8deg) scale(.8);opacity:0}12%{opacity:.9}50%{transform:translateY(-9px) rotate(6deg) scale(1)}88%{opacity:.9}100%{left:112%;transform:translateY(5px) rotate(-6deg) scale(1.05);opacity:0}}
 @media(prefers-reduced-motion:reduce){.bm-bat{animation:none!important;display:none}}
+#wx-card .wx-leaf{position:absolute;top:-8%;width:var(--sz,8px);height:var(--sz,8px);background:linear-gradient(135deg,#f3b34a,#c4501c);border-radius:0 80% 0 80%;opacity:0;animation:wxPetal var(--dur,5s) linear infinite;animation-delay:var(--dl,0s)}
+#wx-card .wx-autglow{position:absolute;inset:0;background:linear-gradient(180deg,rgba(236,150,60,.3),rgba(196,80,28,.16));animation:wxFogBreath 3.5s ease-in-out infinite alternate}
+#wx-card .wx-hailveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(70,92,120,.4),rgba(150,180,205,.18));animation:wxFogBreath 2s ease-in-out infinite alternate}
+#wx-card .wx-hail{position:absolute;top:-6%;width:var(--sz,4px);height:var(--sz,4px);border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#bfe3f7);opacity:0;animation:wxHail var(--dur,.9s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes wxHail{0%{top:-6%;opacity:0}15%{opacity:1}100%{top:104%;opacity:.9;transform:translateX(-14px)}}
+#wx-card .wx-nightveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,14,20,.5),rgba(20,44,28,.35))}
+#wx-card .wx-ffly{position:absolute;width:var(--sz,4px);height:var(--sz,4px);border-radius:50%;background:#efff9a;box-shadow:0 0 6px 2px #c8f03a;opacity:0;animation:wxFfly var(--dur,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes wxFfly{0%,100%{opacity:0;transform:translate(0,0)}50%{opacity:1;transform:translate(14px,-10px)}}
+#wx-card .wx-tveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(50,56,62,.5),rgba(110,116,118,.28));animation:wxFogBreath 2s ease-in-out infinite alternate}
+#wx-card .wx-twist{position:absolute;left:50%;bottom:-6%;width:46%;height:112%;margin-left:-23%;background:linear-gradient(180deg,rgba(110,118,128,.15),rgba(70,78,88,.65));clip-path:polygon(0 0,100% 0,62% 100%,38% 100%);animation:wxTwist 1.6s ease-in-out infinite alternate}
+@keyframes wxTwist{from{transform:translateX(-30%) skewX(-6deg)}to{transform:translateX(30%) skewX(6deg)}}
+#wx-card .wx-eclveil{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(60,24,120,.35),rgba(4,0,12,.7))}
+#wx-card .wx-eclipse{position:absolute;left:50%;top:18%;width:34%;aspect-ratio:1;margin-left:-17%;border-radius:50%;background:#050208;box-shadow:0 0 0 3px rgba(255,236,190,.9),0 0 26px 10px rgba(255,200,120,.7),0 0 60px 24px rgba(150,100,255,.4);animation:wxFogBreath 3s ease-in-out infinite alternate}
+#collection-grid .mut-fx.autumn{background:radial-gradient(3px 3px at 25% 20%,#f3b34a,transparent),radial-gradient(3px 3px at 70% 50%,#d9822b,transparent),linear-gradient(180deg,rgba(236,150,60,.3),rgba(196,80,28,.25))}
+#collection-grid .mut-fx.hail{background:radial-gradient(3px 3px at 30% 25%,#fff,transparent),radial-gradient(3px 3px at 65% 55%,#d4ecf7,transparent),linear-gradient(180deg,rgba(100,140,175,.35),rgba(170,200,225,.2))}
+#collection-grid .mut-fx.firefly{background:radial-gradient(4px 4px at 28% 30%,#efff9a,transparent),radial-gradient(3px 3px at 72% 60%,#c8f03a,transparent),linear-gradient(180deg,rgba(10,30,20,.45),rgba(30,60,30,.25));animation:wxFogBreath 1.8s ease-in-out infinite alternate}
+#collection-grid .mut-fx.tornado{background:linear-gradient(180deg,rgba(60,66,74,.45),rgba(120,128,136,.25));animation:wxFogBreath 1.2s ease-in-out infinite alternate}
+#collection-grid .mut-fx.eclipse{background:radial-gradient(circle at 50% 35%,#050208 0 16%,rgba(255,226,170,.85) 18%,rgba(110,60,200,.35) 36%,transparent 62%),linear-gradient(180deg,rgba(20,6,50,.45),rgba(4,0,12,.35));animation:wxFogBreath 3s ease-in-out infinite alternate}
+#wx-card .wx-bhveil{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(120,60,255,.35),rgba(2,0,8,.85) 70%)}
+#wx-card .wx-bhole{position:absolute;left:50%;top:26%;width:26%;aspect-ratio:1;margin-left:-13%;border-radius:50%;background:#000;box-shadow:0 0 0 3px rgba(255,200,140,.85),0 0 22px 8px rgba(255,150,70,.6),0 0 60px 26px rgba(130,70,255,.45);animation:wxBh 4s linear infinite}
+@keyframes wxBh{from{filter:hue-rotate(0)}to{filter:hue-rotate(40deg)}}
+#collection-grid .mut-fx.blackhole{background:radial-gradient(circle at 50% 50%,#000 0 14%,rgba(255,170,90,.85) 17%,rgba(130,70,255,.45) 34%,transparent 62%),linear-gradient(180deg,rgba(10,0,24,.5),rgba(2,0,8,.4));animation:wxFogBreath 3s ease-in-out infinite alternate}
+.fu-flag{position:absolute;left:2px;bottom:2px;z-index:7;background:#111;color:#ffe08a;border:1px solid #ffe08a;font-size:6px;line-height:1;padding:2px 3px;pointer-events:none;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#wx-card .wx-petal,#wx-card .wx-sandstreak,#wx-card .wx-ember,#wx-card .wx-bmoon{animation:none!important}}
 #collection-grid .mut-fx.heavenly{background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.9),rgba(255,244,190,.28) 60%,transparent 80%);animation:wxHoly 3s ease-in-out infinite alternate}
 #music-favs{width:min(620px,calc(100vw - 24px))}
@@ -1052,8 +1077,17 @@ for(let i=0;i<20;i++){
   img.addEventListener("error",()=>img.remove());
   cards.append(img);
 }
-let p=6;
-timer=setInterval(()=>{p=Math.min(92,p+2+Math.random()*12);fill.style.width=p+"%"},160);
+const MIN_MS=6500,t0=performance.now(),tip=document.getElementById("boot-tip");
+const MSGS=["LOADING MAXES…","SUMMONING WEATHER…","POLISHING CARDS…","WAKING UP THE CLICKER…","ALMOST THERE…"];
+const TIPS=["CLICK MAX · GET MAX","REBIRTH PERKS GIVE PERMANENT BONUSES","30 RP UNLOCKS MAX FUSION","WEATHER MUTATIONS ARE PERMANENT","FRENZY STARTS AT 25 COMBO"];
+let p=4,ready=false,mi=0;
+timer=setInterval(()=>{
+  const e=performance.now()-t0;
+  p=Math.max(p,Math.min(94,4+90*(e/MIN_MS)));
+  fill.style.width=p.toFixed(1)+"%";
+  const i=Math.min(MSGS.length-1,Math.floor(e/MIN_MS*MSGS.length));
+  if(!ready&&i!==mi){mi=i;sub.textContent=MSGS[i];tip.textContent=TIPS[i%TIPS.length]}
+},120);
 reset.addEventListener("click",()=>{
   wipe();
   try{localStorage.removeItem("max_click_simulator_supabase_session_v1")}catch{}
@@ -1061,13 +1095,15 @@ reset.addEventListener("click",()=>{
 });
 window.__bootWipe=wipe;
 window.bootReady=function(){
-  if(done||failed)return;
-  done=true;
-  clearInterval(timer);
-  fill.style.width="100%";
-  sub.textContent="READY";
-  setTimeout(()=>screen.classList.add("done"),260);
-  setTimeout(()=>{try{screen.remove()}catch{}},1300);
+  if(done||failed||ready)return;
+  ready=true;
+  setTimeout(()=>{
+    if(done||failed)return;
+    done=true;clearInterval(timer);
+    fill.style.width="100%";sub.textContent="READY";
+    setTimeout(()=>screen.classList.add("done"),450);
+    setTimeout(()=>{try{screen.remove()}catch{}},1600);
+  },Math.max(0,MIN_MS-(performance.now()-t0)));
 };
 window.bootFail=function(reason){
   if(done||failed)return;
@@ -1144,6 +1180,7 @@ setTimeout(()=>{if(!done)window.bootFail("timeout")},20000);
     <button id="inv-sel-none" type="button">CLEAR</button>
     <button id="inv-fav-sel" type="button">★ FAV</button>
     <button id="inv-unfav-sel" type="button">☆ UNFAV</button>
+    <button id="inv-fuse" type="button" title="Select 2 identical MAX, then FUSE" hidden>⚡ FUSE 2</button>
     <button id="inv-sell-sel" class="inv-red" type="button">SELL SELECTED</button>
     <button id="inv-del-sel" class="inv-red" type="button">DELETE SELECTED</button>
     <button id="inv-sell-nofav" class="inv-red" type="button">SELL ALL NON-FAVORITES</button>
@@ -1257,7 +1294,10 @@ const MAX_META={
   35:{rarity:"SECRET",multiplier:100,sellValue:5000000}
 };
 function getMaxMeta(id){return MAX_META[id]||(id>=15&&id<=31?{rarity:"LEGENDARY",multiplier:3.5,sellValue:20000}:{rarity:"COMMON",multiplier:1,sellValue:25})}
-const WEATHER_ORDER=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon","heavenly"];
+const WEATHER_ORDER=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon","autumn","hail","firefly","tornado","eclipse","blackhole","heavenly"];
+const NEW_WX=new Set(["autumn","hail","firefly","tornado","eclipse"]);
+const FUSE_MAX=5;
+function fuseMult(item){return Math.pow(1.5,Math.min(FUSE_MAX,(item&&item.fu)|0))}
 const WEATHER_DEFS={
   windy: {label:"WINDY", chance:.005, mult:1.25,color:"#5fd1b8",chip:"#b8f1e4"},
   rainy: {label:"RAINY", chance:.004, mult:1.5, color:"#4f8fd9",chip:"#bcd8fb"},
@@ -1273,6 +1313,12 @@ const WEATHER_DEFS={
   sandstorm: {label:"SANDSTORM", chance:.0025,mult:1.9,color:"#c98a3d",chip:"#f0d3a0"},
   bloodmoon: {label:"BLOOD MOON",chance:.0008,mult:4,  color:"#c0151f",chip:"#ff9ea0"},
   heavenly:{label:"HEAVENLY",chance:.0001,mult:50,color:"#fff6c9",chip:"#ffffff"},
+  autumn:  {label:"AUTUMN",  chance:.0035,mult:1.7,color:"#d9822b",chip:"#ffd5a1"},
+  hail:    {label:"HAILSTORM",chance:.002,mult:2.4,color:"#6fa8c8",chip:"#d4ecf7"},
+  firefly: {label:"FIREFLY", chance:.0012,mult:3.5,color:"#b6e03a",chip:"#efffb0"},
+  tornado: {label:"TORNADO", chance:.0007,mult:5,  color:"#7b8794",chip:"#d8dee6"},
+  eclipse: {label:"ECLIPSE", chance:.0003,mult:12, color:"#6a3fd0",chip:"#d9c8ff"},
+  blackhole:{label:"BLACK HOLE",chance:.00005,mult:100,color:"#7a3cff",chip:"#c9b6ff"},
   goldshower:   {label:"GOLDEN SHOWER", chance:.003, mult:5,  tier:"gold",   color:"#e2ac20",chip:"#ffe08a"},
   rainbowshower:{label:"RAINBOW SHOWER",chance:.0015,mult:10, tier:"rainbow",color:"#af65ff",chip:"#e3c4ff"}
 };
@@ -1297,7 +1343,7 @@ function itemMutations(item){return item&&Array.isArray(item.m)?item.m:[]}
 const FE_IDS=[14,21,22,23,25];
 const FE_MULT=2;
 function itemMutMult(item){let m=1;for(const k of itemMutations(item))m*=WEATHER_DEFS[k].mult;for(const t of itemTiers(item))m*=TIER_DEFS[t].mult;return Math.round(m*100)/100}
-function itemMultiplier(item){const fe=item&&item.fe?FE_MULT:1;return Math.round(getMaxMeta(item.id).multiplier*itemMutMult(item)*fe*100)/100}
+function itemMultiplier(item){const fe=item&&item.fe?FE_MULT:1;return Math.round(getMaxMeta(item.id).multiplier*itemMutMult(item)*fe*fuseMult(item)*100)/100}
 function updateFeFlag(){
   const visual=$("max-visual"),it=equippedItem();
   if(!visual)return;
@@ -1343,7 +1389,7 @@ async function syncFirstEditions(){
     if(changed){saveGame();updateUI();if(collectionPanel.open)renderCollection();updateFeFlag()}
   }catch{}
 }
-function itemSellValue(item){return Math.floor(getMaxMeta(item.id).sellValue*itemMutMult(item))}
+function itemSellValue(item){return Math.floor(getMaxMeta(item.id).sellValue*itemMutMult(item)*fuseMult(item)*(1+.1*perk("merchant")))}
 function fmtMult(n){return String(Math.round(n*100)/100)}
 function fmtMultShort(n){n=Number(n)||1;return n<1000?String(Math.round(n*100)/100):fmtBig(n)}
 function mutWarn(item){const m=mutLabels(item);return m.length?`\n\nThis MAX has permanent mutations: ${m.join(", ")}`:""}
@@ -1399,20 +1445,20 @@ function parseSave(raw){
 }
 function sanitizeInventory(rawInventory,legacyEggs,equippedImage){
   const items=[],used=new Set();let nextUid=1;
-  const add=(rawId,rawUid,rawMut,rawTier,rawFe,rawTiers,rawFav)=>{
+  const add=(rawId,rawUid,rawMut,rawTier,rawFe,rawTiers,rawFav,rawFu)=>{
     const id=Number(rawId);if(!MAX_IDS.includes(id))return;
     let uid=asInt(rawUid,0);
     if(uid<1||used.has(uid)){while(used.has(nextUid))nextUid++;uid=nextUid}
     used.add(uid);nextUid=Math.max(nextUid,uid+1);const m=cleanMutations(rawMut);const o={uid,id};if(m.length)o.m=m;
     const tiers=[...new Set([...(Array.isArray(rawTiers)?rawTiers:[]),rawTier].filter(t=>typeof t==="string"&&TIER_DEFS[t]))];
     if(tiers.length){o.ts=tiers;if(tiers.includes("rainbow"))o.t="rainbow";else if(tiers.includes("gold"))o.t="gold"}
-    const fe=Math.floor(Number(rawFe)||0);if(fe>=1&&fe<=3)o.fe=fe;if(rawFav)o.fav=1;
+    const fe=Math.floor(Number(rawFe)||0);if(fe>=1&&fe<=3)o.fe=fe;if(rawFav)o.fav=1;{const fu=Math.floor(Number(rawFu)||0);if(fu>=1)o.fu=Math.min(5,fu)}
     items.push(o);
   };
   if(Array.isArray(rawInventory)){
     for(const item of rawInventory.slice(0,INVENTORY_LIMIT)){
       if(typeof item==="number")add(item,0);
-      else if(item&&typeof item==="object")add(item.id,item.uid,item.m,item.t,item.fe,item.ts,item.fav);
+      else if(item&&typeof item==="object")add(item.id,item.uid,item.m,item.t,item.fe,item.ts,item.fav,item.fu);
     }
   }else{
     if(Array.isArray(legacyEggs))for(const id of legacyEggs)add(id,0);
@@ -1635,7 +1681,7 @@ function rollWeatherMutation(){
   if(WEATHER_DEFS[w].tier){
     const tdef=WEATHER_DEFS[w],tier=tdef.tier,tiers=itemTiers(item);
     if(tiers.includes(tier))return false;
-    if(Math.random()>=tdef.chance*weatherLuck())return false;
+    if(Math.random()>=tdef.chance*weatherLuck()*(1+.15*perk("shower")))return false;
     const nextTiers=[...tiers,tier];
     item.ts=nextTiers;
     item.t=nextTiers.includes("rainbow")?"rainbow":"gold";
@@ -1649,7 +1695,7 @@ function rollWeatherMutation(){
     return true;
   }
   const have=itemMutations(item);if(have.includes(w))return false;
-  const def=WEATHER_DEFS[w];if(Math.random()>=def.chance*weatherLuck())return false;
+  const def=WEATHER_DEFS[w];if(Math.random()>=def.chance*weatherLuck()*(NEW_WX.has(w)?1+.25*perk("skyeye"):1))return false;
   item.m=WEATHER_ORDER.filter(k=>k===w||have.includes(k));
   saveGame();
   restartAnimation(maxImage,"mutation-pop");
@@ -2148,6 +2194,10 @@ const ACHIEVEMENTS=[
 ["collector_10","MAX MUSEUM","Own 10 MAX in your inventory.",s=>s.inventory.length>=10,1000],
 ["legend_found","LEGENDARY FIND","Own a Legendary MAX.",s=>s.inventory.some(i=>getMaxMeta(i.id).rarity==="LEGENDARY"),2000],
 ["combo_100","COMBO GOD","Reach a combo of 100.",s=>s.bestCombo>=100,300],
+["fuse_first","FUSION","Fuse 2 identical MAX into one.",s=>s.inventory.some(i=>(i.fu|0)>=1),2000],
+["fuse_max","FUSION MASTER","Own a MAX at fusion level 5.",s=>s.inventory.some(i=>(i.fu|0)>=5),50000],
+["wx_new","NEW SKIES","Get any of the 5 new weather mutations.",s=>s.inventory.some(i=>itemMutations(i).some(k=>NEW_WX.has(k))),4000],
+["eclipse_first","TOTAL ECLIPSE","Get the ECLIPSE mutation.",s=>s.inventory.some(i=>itemMutations(i).includes("eclipse")),15000],
 ["weather_first","WEATHERED","Get your first weather mutation.",s=>s.inventory.some(i=>itemMutations(i).length>0),300],
 ["weather_aurora","NORTHERN LIGHTS","Get the AURORA mutation.",s=>s.inventory.some(i=>itemMutations(i).includes("aurora")),3000],
 ["weather_all","FULL FORECAST","Own one MAX with all 5 weather mutations.",s=>s.inventory.some(i=>itemMutations(i).length>=5),20000],
@@ -2582,6 +2632,7 @@ function renderCollection(){
     if(item.id===SPECIAL_ID){const fx=document.createElement("span");fx.className="moon-fx";fx.setAttribute("aria-hidden","true");picture.append(fx)}
     const rarity=document.createElement("span");rarity.className="collection-rarity-chip r-"+String(meta.rarity).toLowerCase().replace(/[^a-z0-9]+/g,"-");rarity.textContent=String(meta.rarity);picture.append(rarity);
     if(item.fe){const fe=document.createElement("span");fe.className="fe-flag";fe.textContent="FIRST EDITION";picture.append(fe)}
+    if(item.fu){const f=document.createElement("span");f.className="fu-flag";f.textContent="FUSED "+item.fu;picture.append(f)}
     const muts=itemMutations(item);
     if(mutLabels(item).length)button.title="MAX "+item.id+" · "+mutLabels(item).join(" · ");
     if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;picture.classList.toggle("many-mut",muts.length>2);for(const k of muts.slice(-3)){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");if(k==="bloodmoon"){const bats=document.createElement("span");bats.className="bm-bats";for(let i=0;i<4;i++){const b=document.createElement("span");b.className="bm-bat";b.style.setProperty("--y",(12+Math.random()*68).toFixed(0)+"%");b.style.setProperty("--d",(3.2+Math.random()*2.8).toFixed(2)+"s");b.style.setProperty("--dl",(-Math.random()*4).toFixed(2)+"s");bats.append(b)}fx.append(bats)}picture.append(fx)}}
@@ -2630,7 +2681,7 @@ function invInfo(){
   for(const u of [...invSel])if(!state.inventory.some(i=>i.uid===u&&!i.fav))invSel.delete(u);
   const favs=state.inventory.filter(i=>i.fav).length;
   el.textContent=(invSelMode?`SELECTED: ${invSel.size} · tap MAX cards to pick · `:"")+`★ ${favs} FAVORITES · ${state.inventory.length} TOTAL`;
-  $("inv-sel-mode").setAttribute("aria-pressed",String(invSelMode));
+  $("inv-sel-mode").setAttribute("aria-pressed",String(invSelMode));$("inv-fuse").hidden=!perk("fusion");
   $("inv-sel-mode").textContent=invSelMode?"SELECT: ON":"SELECT";
   $("inv-filter").value=invFilter;$("inv-sort").value=invSort;
 }
@@ -2654,6 +2705,22 @@ function invBulk(uids,mode){
   if(mode==="sell")checkAchievements();
 }
 function invSetFav(uids,v){let n=0;for(const i of state.inventory)if(uids.has(i.uid)&&!!i.fav!==v){if(v)i.fav=1;else delete i.fav;n++}saveGame();if(collectionPanel.open)renderCollection();return n}
+$("inv-fuse").addEventListener("click",()=>{
+  if(!perk("fusion")){notify("LOCKED","Buy MAX FUSION (30 RP) in REBIRTH PERKS.");return}
+  const eq=state.equippedUid,list=state.inventory.filter(i=>invSel.has(i.uid)&&!i.fav&&i.uid!==eq);
+  if(list.length!==2){notify("FUSE","Turn SELECT on and pick exactly 2 identical MAX (not favorite / equipped).");return}
+  const a=list[0],lv=a.fu|0;
+  if(list.some(i=>i.id!==a.id||(i.fu|0)!==lv)){notify("FUSE","Both must be the same MAX number and the same fusion level.");return}
+  if(lv>=FUSE_MAX){notify("FUSE","Max fusion level reached.");return}
+  const best=list.slice().sort((x,y)=>itemMultiplier(y)-itemMultiplier(x))[0],mutN=list.filter(itemHasMut).length;
+  if(!confirm(`FUSE 2x MAX ${a.id} into 1 MAX ${a.id} (FUSED LV ${lv+1}, x${fmtMultShort(itemMultiplier(best)*1.5)})?\nIt keeps the best one's mutations.${mutN>1?"\n⚠ The other mutations are lost!":""}`))return;
+  for(const i of list)if(i!==best&&isEggMax(i.id)){const ei=state.eggCollection.indexOf(i.id);if(ei>=0)state.eggCollection.splice(ei,1)}
+  const rm=new Set(list.map(i=>i.uid));
+  state.inventory=state.inventory.filter(i=>!rm.has(i.uid)||i===best);
+  best.fu=lv+1;invSel.clear();saveGame();updateUI();checkAchievements();
+  if(collectionPanel.open)renderCollection();
+  notify("FUSION!",`MAX ${a.id} · FUSED LV ${best.fu} · x${fmtMultShort(itemMultiplier(best))}`);
+});
 $("inv-sel-mode").addEventListener("click",()=>{invSelMode=!invSelMode;if(!invSelMode)invSel.clear();renderCollection()});
 $("inv-sel-all").addEventListener("click",()=>{invSelMode=true;for(const i of invList())if(!i.fav&&i.uid!==state.equippedUid)invSel.add(i.uid);renderCollection()});
 $("inv-sel-none").addEventListener("click",()=>{invSel.clear();renderCollection()});
@@ -2920,7 +2987,8 @@ const REBIRTH_TIERS=25;
 if(!Number.isFinite(bu.rebirths))bu.rebirths=0;
 bu.rebirths=Math.max(0,Math.floor(Number(bu.rebirths)||0));
 function rebirthMult(){try{const n=Math.max(0,Number(bu.rebirths)||0);return 1+0.5*Math.min(n,1e300)}catch{return 1}}
-function rebirthCost(){
+function rebirthCost(){return Math.round(rebirthCostBase()*(1-.05*perk("discount")))}
+function rebirthCostBase(){
   const n=Math.max(0,Math.floor(Number(bu.rebirths)||0));
   if(n<=REBIRTH_TIERS)return 50000*Math.pow(2,n);
   const base=50000*Math.pow(2,REBIRTH_TIERS),k=n-REBIRTH_TIERS;
@@ -2977,7 +3045,12 @@ const PERKS=[
  {id:"autoboost",name:"AUTO BOOST",max:5,base:2,desc:"+10% Auto Clicker income, per level"},
  {id:"mutant",name:"MUTANT MAGNET",max:5,base:2,desc:"+20% mutation MAX drop chance, per level"},
  {id:"storm",name:"STORM CHASER",max:5,base:2,desc:"+20% weather mutation chance, per level"},
- {id:"wxview",name:"WEATHER FORECAST",max:1,fixed:10,desc:"Unlocks the FORECAST button next to SIGN IN: every upcoming weather for the next 24 hours, in GMT+3 (Türkiye) time."}
+ {id:"wxview",name:"WEATHER FORECAST",max:1,fixed:10,desc:"Unlocks the FORECAST button next to SIGN IN: every upcoming weather for the next 24 hours, in GMT+3 (Türkiye) time."},
+ {id:"fusion",name:"MAX FUSION",max:1,fixed:30,desc:"Unlocks FUSE in the inventory: merge 2 identical MAX (same number, same fusion level) into 1 stronger MAX. Each fusion level = x1.5, up to level 5."},
+ {id:"merchant",name:"MERCHANT",max:5,base:2,desc:"+10% MAX sell value, per level"},
+ {id:"shower",name:"SHOWER SEEKER",max:5,base:3,desc:"+15% GOLDEN / RAINBOW SHOWER mutation chance, per level"},
+ {id:"skyeye",name:"SKY EYE",max:3,base:5,desc:"+25% chance for the NEW weather mutations (AUTUMN, HAILSTORM, FIREFLY, TORNADO, ECLIPSE), per level"},
+ {id:"discount",name:"REBIRTH DISCOUNT",max:5,base:4,desc:"-5% Rebirth cost, per level"}
 ];
 const perkPanel=document.createElement("dialog");perkPanel.id="perk-panel";perkPanel.className="egg-dialog";
 perkPanel.innerHTML='<div class="panel-header"><h2><img class="rp-icon" src="rp.png" alt="" draggable="false" onerror="this.remove()"> REBIRTH PERKS</h2><button id="close-perks" type="button" aria-label="Close perks">X</button></div><p id="perk-rp" style="font-size:13px;margin:14px 0"></p><p id="perk-summary"></p><div id="perk-list"></div><p class="collection-note">You earn 1 RP for every rebirth. Perks are permanent.</p>';
@@ -3010,6 +3083,7 @@ $("close-perks").addEventListener("click",()=>perkPanel.close());
 perkPanel.addEventListener("click",e=>{if(e.target!==perkPanel)return;const r=perkPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)perkPanel.close()});
 document.addEventListener("keydown",e=>{if(perkPanel.open&&[" ","a","c","m"].includes(e.key.toLowerCase()))e.stopImmediatePropagation()},true);
 setInterval(updatePerkBtn,500);updatePerkBtn();
+if(!bu.upd3){bu.upd3=1;saveBU();setTimeout(()=>notify("BIG UPDATE","5 NEW WEATHERS · MAX FUSION · 5 NEW PERKS"),7500)}
 const eggShop=document.createElement("dialog");eggShop.id="egg-shop";eggShop.className="egg-dialog";
 eggShop.innerHTML='<div class="panel-header"><h2>EGG SHOP</h2><button id="close-egg-shop" type="button" aria-label="Close egg shop">X</button></div><div id="egg-auto-bar"><button id="auto-egg-toggle" type="button" aria-pressed="false">AUTO EGG: OFF</button><select id="auto-egg-type" aria-label="Auto egg type"><option value="cheapest">CHEAPEST</option><option value="best">BEST AFFORDABLE</option><option value="silver">SILVER</option><option value="gold">GOLD</option><option value="red">RED</option><option value="offer">LIMITED OFFER</option></select><span id="auto-egg-status"></span></div><div id="egg-shop-list"></div><p class="collection-note">Silver and Gold Eggs are always for sale. The Rainbow Egg only shows up as a limited offer. BUY x3 opens three eggs at once.</p>';
 document.body.append(eggShop);
@@ -3420,7 +3494,7 @@ var csReady=false,csTimer=null,lastPushedSig="",csLastCloudAt="",csPulling=false
 function csAtNum(a){const n=Date.parse(a||"");return isNaN(n)?0:n}
 function localSig(){
   try{
-    const inv=state.inventory.map(i=>i.uid+":"+i.id+":"+(Array.isArray(i.m)?i.m.join("+"):"")+":"+(i.t||"")+":"+(i.fe||0)).join("|");
+    const inv=state.inventory.map(i=>i.uid+":"+i.id+":"+(Array.isArray(i.m)?i.m.join("+"):"")+":"+(i.t||"")+":"+(i.fe||0)+":"+(i.fu||0)).join("|");
     return [state.balance,state.total,state.manual,state.bestCombo,state.clickLevel,state.autoLevel,state.equippedUid,(state.achievementClaims||[]).join(","),(state.eggCollection||[]).join(","),bu.rebirths,bu.rp,JSON.stringify(bu.perks||{}),inv].join("~");
   }catch(e){return ""}
 }
@@ -3451,6 +3525,7 @@ function mergeInventoryLists(base,extra){
       if(union.length!==(same.m||[]).length){same.m=WEATHER_ORDER.filter(k=>union.includes(k));changed=true}
       if(src.t&&TIER_DEFS[src.t]&&(!same.t||TIER_DEFS[src.t].rank>TIER_DEFS[same.t].rank)){same.t=src.t;changed=true}
       if(src.fe&&!same.fe){same.fe=src.fe;changed=true}
+      if((src.fu|0)>(same.fu|0)){same.fu=src.fu|0;changed=true}
       if(src.fav&&!same.fav){same.fav=1;changed=true}
       if(Array.isArray(src.ts)){const u=[...new Set([...(same.ts||[]),...src.ts])].filter(t=>TIER_DEFS[t]);if(u.length!==(same.ts||[]).length){same.ts=u;changed=true}}
       continue;
@@ -3779,6 +3854,12 @@ const SCHED={
   aurora:{w:6,  min:60,max:100,txt:"#128a5c"},
   goldshower:{w:2.5,min:50,max:80,txt:"#b8860b"},
   rainbowshower:{w:.7,min:45,max:70,txt:"#c23fb0"},
+  autumn:{w:14,min:60,max:110,txt:"#b45a14"},
+  hail:{w:9,min:50,max:90,txt:"#3f7aa3"},
+  firefly:{w:4,min:60,max:100,txt:"#6f8f00"},
+  tornado:{w:3,min:45,max:80,txt:"#555e6b"},
+  eclipse:{w:1.2,min:45,max:70,txt:"#4b2a8a"},
+  blackhole:{w:.02,min:40,max:60,txt:"#5b2fb8"},
   heavenly:{w:.03,min:45,max:60,txt:"#b58a00"}
 };
 const WX={manual:false,sid:0,type:null,phase:"clear",level:0,target:0,until:0,nextAt:performance.now()+rand(12000,28000),pending:null,wind:0,gust:.4,last:null,ls:0,dirty:false,cardOn:false};
@@ -3865,6 +3946,12 @@ const SKY={
   sakura:["rgba(255,196,218,.55)","rgba(255,222,234,.44)","rgba(255,242,247,.34)"],
   sandstorm:["rgba(150,96,40,.68)","rgba(204,148,76,.58)","rgba(236,194,118,.48)"],
   bloodmoon:["rgba(28,0,6,.95)","rgba(72,4,14,.9)","rgba(120,14,26,.8)"],
+  autumn:["rgba(210,130,50,.42)","rgba(236,168,90,.32)","rgba(255,214,160,.22)"],
+  hail:["rgba(70,92,120,.66)","rgba(110,134,160,.5)","rgba(170,194,214,.36)"],
+  firefly:["rgba(4,10,18,.9)","rgba(10,26,24,.8)","rgba(24,46,30,.62)"],
+  tornado:["rgba(40,46,52,.82)","rgba(78,86,92,.64)","rgba(122,128,130,.46)"],
+  eclipse:["rgba(2,0,10,.96)","rgba(18,6,40,.88)","rgba(44,18,82,.74)"],
+  blackhole:["rgba(0,0,0,.97)","rgba(10,0,24,.93)","rgba(30,8,60,.85)"],
   heavenly:["rgba(255,253,240,.94)","rgba(255,246,206,.86)","rgba(255,234,164,.74)"],
   goldshower:["rgba(255,170,30,.46)","rgba(255,203,86,.34)","rgba(255,232,150,.26)"],
   rainbowshower:["rgba(84,146,232,.46)","rgba(172,142,236,.32)","rgba(255,192,222,.26)"]
@@ -4324,6 +4411,21 @@ function buildFx(k,layer,weather){
   }else if(k==="bloodmoon"){
     layer.append(el("wx-bloodveil"));
     for(let i=0;i<(weather?10:5);i++)layer.append(el("wx-ember",{left:rand(4,96)+"%","--dur":rand(2.4,4.6)+"s","--dl":(-rand(0,4))+"s"}));
+  }else if(k==="autumn"){
+    layer.append(el("wx-autglow"));
+    for(let i=0;i<(weather?14:7);i++)layer.append(el("wx-leaf",{left:rand(2,96)+"%","--sz":rand(6,11)+"px","--dur":rand(3.5,6.5)+"s","--dl":(-rand(0,6))+"s"}));
+  }else if(k==="hail"){
+    layer.append(el("wx-hailveil"));
+    for(let i=0;i<(weather?22:10);i++)layer.append(el("wx-hail",{left:rand(2,98)+"%","--sz":rand(3,6)+"px","--dur":rand(.6,1.1)+"s","--dl":(-rand(0,1.2))+"s"}));
+  }else if(k==="firefly"){
+    layer.append(el("wx-nightveil"));
+    for(let i=0;i<(weather?16:8);i++)layer.append(el("wx-ffly",{left:rand(3,96)+"%",top:rand(20,92)+"%","--sz":rand(3,6)+"px","--dur":rand(2,4.5)+"s","--dl":(-rand(0,4))+"s"}));
+  }else if(k==="tornado"){
+    layer.append(el("wx-tveil"),el("wx-twist"));
+  }else if(k==="eclipse"){
+    layer.append(el("wx-eclveil"),el("wx-eclipse"));
+  }else if(k==="blackhole"){
+    layer.append(el("wx-bhveil"),el("wx-bhole"));
   }else if(k==="heavenly"){
     layer.append(el("wx-holy"));
   }
@@ -4422,13 +4524,120 @@ function frameLoop(){
 
 
 
-var PET=[],petSprite=null,SAND=[],BATS=[],EMB=[],NEWWX={sakura:drawSakura,sandstorm:drawSand,bloodmoon:drawBloodMoon};
+var PET=[],petSprite=null,SAND=[],BATS=[],EMB=[],NEWWX={sakura:drawSakura,sandstorm:drawSand,bloodmoon:drawBloodMoon,autumn:drawAutumn,hail:drawHail,firefly:drawFirefly,tornado:drawTornado,eclipse:drawEclipse,blackhole:drawBlackHole};
 function makePetal(){
   const c=document.createElement("canvas");c.width=24;c.height=24;const g=c.getContext("2d");
   const gr=g.createLinearGradient(4,4,20,20);gr.addColorStop(0,"#fff0f5");gr.addColorStop(.55,"#ffb7cf");gr.addColorStop(1,"#f07fa6");
   g.fillStyle=gr;g.beginPath();g.moveTo(12,2);g.bezierCurveTo(23,4,22,17,12,22);g.bezierCurveTo(2,17,1,4,12,2);g.fill();
   g.strokeStyle="rgba(214,90,130,.45)";g.lineWidth=.8;g.beginPath();g.moveTo(12,5);g.lineTo(12,19);g.stroke();
   return c;
+}
+var AUT_LEAVES=[],HAIL_PELLETS=[],FIREFLIES=[],TWIST_DEBRIS=[],ECL_STARS=[];
+function drawAutumn(t,dt,lv){
+  bctx.globalCompositeOperation="lighter";
+  const g=bctx.createRadialGradient(W*.8,H*.08,0,W*.8,H*.08,Math.max(W,H)*.9);
+  g.addColorStop(0,`rgba(255,190,100,${.5*lv})`);g.addColorStop(.5,`rgba(230,130,60,${.18*lv})`);g.addColorStop(1,"rgba(200,90,40,0)");
+  bctx.fillStyle=g;bctx.fillRect(0,0,W,H);bctx.globalCompositeOperation="source-over";
+  const want=Math.round(Math.min(80,W/16)*lv),cols=["#f3b34a","#e0762b","#c4501c","#a63a14","#d9a032"];
+  for(let i=0;i<want;i++){
+    let p=AUT_LEAVES[i];if(!p)p=AUT_LEAVES[i]={x:rand(-40,W),y:rand(-H*.3,H),z:Math.random(),ph:rand(0,6.28),rot:rand(0,6.28),vr:rand(-2,2),c:cols[i%cols.length]};
+    p.y+=(34+56*p.z)*dt;p.x+=(30+Math.sin(t*1.1+p.ph)*50+WX.wind*60)*dt;p.rot+=p.vr*dt;
+    if(p.y>H+20||p.x>W+40){p.x=rand(-W*.3,W);p.y=rand(-40,-6)}
+    const s=8+p.z*14;
+    fctx.save();fctx.globalAlpha=(.55+.4*p.z)*Math.min(1,lv*1.4);fctx.translate(p.x,p.y);fctx.rotate(p.rot);
+    fctx.scale(1,.35+.65*Math.abs(Math.cos(t*1.8+p.ph)));fctx.fillStyle=p.c;
+    fctx.beginPath();fctx.moveTo(0,-s/2);fctx.bezierCurveTo(s*.6,-s*.2,s*.4,s*.4,0,s/2);fctx.bezierCurveTo(-s*.4,s*.4,-s*.6,-s*.2,0,-s/2);fctx.fill();
+    fctx.restore();
+  }
+}
+function drawHail(t,dt,lv){
+  bctx.fillStyle=`rgba(90,115,145,${.22*lv})`;bctx.fillRect(0,0,W,H);
+  const want=Math.round(Math.min(150,W/7)*lv);
+  fctx.fillStyle="#eaf6ff";
+  for(let i=0;i<want;i++){
+    let d=HAIL_PELLETS[i];if(!d)d=HAIL_PELLETS[i]={x:rand(-80,W),y:rand(-H,H),v:rand(700,1100),r:rand(1.6,3.8)};
+    d.y+=d.v*dt;d.x-=d.v*.22*dt;
+    if(d.y>H||d.x<-20){d.y=rand(-60,-8);d.x=rand(0,W+120)}
+    fctx.globalAlpha=Math.min(1,lv*1.3)*.85;fctx.beginPath();fctx.arc(d.x,d.y,d.r,0,6.283);fctx.fill();
+  }
+  fctx.globalAlpha=1;
+}
+function drawFirefly(t,dt,lv){
+  bctx.fillStyle=`rgba(4,14,12,${.4*lv})`;bctx.fillRect(0,0,W,H);
+  const g=bctx.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,"rgba(40,90,40,0)");g.addColorStop(1,`rgba(40,90,40,${.35*lv})`);bctx.fillStyle=g;bctx.fillRect(0,H*.6,W,H*.4);
+  const want=Math.round(46*lv);
+  fctx.globalCompositeOperation="lighter";
+  for(let i=0;i<want;i++){
+    let f=FIREFLIES[i];if(!f)f=FIREFLIES[i]={x:rand(0,W),y:rand(H*.2,H),ph:rand(0,6.28),sp:rand(.4,1.1),r:rand(2,4.5)};
+    f.x+=Math.sin(t*f.sp+f.ph)*22*dt;f.y+=Math.cos(t*f.sp*.8+f.ph)*16*dt;
+    if(f.x<-20)f.x=W+10;if(f.x>W+20)f.x=-10;if(f.y<H*.1)f.y=H*.95;if(f.y>H+10)f.y=H*.3;
+    const a=Math.max(0,Math.sin(t*1.7*f.sp+f.ph))*lv,gg=fctx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r*5);
+    gg.addColorStop(0,`rgba(235,255,150,${.9*a})`);gg.addColorStop(1,"rgba(190,240,60,0)");
+    fctx.fillStyle=gg;fctx.fillRect(f.x-f.r*5,f.y-f.r*5,f.r*10,f.r*10);
+  }
+  fctx.globalCompositeOperation="source-over";
+}
+function drawTornado(t,dt,lv){
+  bctx.fillStyle=`rgba(52,58,64,${.4*lv})`;bctx.fillRect(0,0,W,H);
+  const cx=W*(.5+.3*Math.sin(t*.25)),top=H*.08,bot=H*1.02,sway=u=>Math.sin(t*2.2+u*5)*W*.025*(1-u*.5),wid=u=>W*.07+W*.17*(1-u);
+  for(let k=0;k<14;k++){
+    const u=k/13;
+    bctx.fillStyle=`rgba(${70+k*4},${76+k*4},${84+k*3},${.2*lv})`;
+    bctx.beginPath();bctx.ellipse(cx+sway(u),top+(bot-top)*u,wid(u)*lv,H*.035,0,0,6.283);bctx.fill();
+  }
+  const want=Math.round(70*lv);
+  for(let i=0;i<want;i++){
+    let d=TWIST_DEBRIS[i];if(!d)d=TWIST_DEBRIS[i]={a:rand(0,6.28),u:Math.random(),s:rand(1.5,3.6),v:rand(2,5)};
+    d.a+=d.v*dt;d.u-=.08*dt;if(d.u<0)d.u=1;
+    const x=cx+Math.cos(d.a)*wid(d.u)*1.1+sway(d.u),y=top+(bot-top)*d.u+Math.sin(d.a)*H*.012;
+    fctx.globalAlpha=Math.min(1,lv*1.2)*(.4+.5*Math.abs(Math.sin(d.a)));fctx.fillStyle=i%3?"#4a4f55":"#8a6a3c";
+    fctx.fillRect(x,y,d.s,d.s);
+  }
+  fctx.globalAlpha=1;
+}
+var BH_PARTS=[];
+function drawBlackHole(t,dt,lv){
+  const cx=W*.5,cy=H*.36,R=Math.min(W,H)*.1;
+  bctx.fillStyle=`rgba(2,0,8,${.72*lv})`;bctx.fillRect(0,0,W,H);
+  bctx.globalCompositeOperation="lighter";
+  const g=bctx.createRadialGradient(cx,cy,R*.9,cx,cy,R*5);
+  g.addColorStop(0,`rgba(255,170,80,${.55*lv})`);g.addColorStop(.3,`rgba(150,70,255,${.28*lv})`);g.addColorStop(1,"rgba(40,10,110,0)");
+  bctx.fillStyle=g;bctx.fillRect(0,0,W,H);
+  for(let k=0;k<5;k++){
+    bctx.save();bctx.translate(cx,cy);bctx.rotate(-.35+Math.sin(t*.3)*.05);
+    bctx.strokeStyle=`rgba(${255-k*20},${170-k*22},${90+k*30},${(.5-k*.07)*lv})`;bctx.lineWidth=R*(.28-k*.04);
+    bctx.beginPath();bctx.ellipse(0,0,R*(1.5+k*.28),R*(.4+k*.08),0,0,6.283);bctx.stroke();bctx.restore();
+  }
+  bctx.globalCompositeOperation="source-over";
+  bctx.globalAlpha=lv;bctx.fillStyle="#000";bctx.beginPath();bctx.arc(cx,cy,R,0,6.283);bctx.fill();
+  bctx.strokeStyle="rgba(255,210,150,.8)";bctx.lineWidth=2;bctx.stroke();bctx.globalAlpha=1;
+  const want=Math.round(90*lv);
+  for(let i=0;i<want;i++){
+    let p=BH_PARTS[i];if(!p)p=BH_PARTS[i]={a:rand(0,6.28),d:rand(.15,1),s:rand(1,2.6)};
+    p.a+=(1.2+2.2/(p.d+.2))*dt;p.d-=(.05+.1*(1-p.d))*dt;
+    if(p.d<.12){p.d=1;p.a=rand(0,6.28)}
+    const rr=R*1.1+p.d*Math.max(W,H)*.45,x=cx+Math.cos(p.a)*rr,y=cy+Math.sin(p.a)*rr*.55;
+    fctx.globalAlpha=Math.min(1,lv*1.2)*(1-p.d*.6);fctx.fillStyle=p.d<.4?"#ffd9a0":"#b99aff";
+    fctx.fillRect(x,y,p.s,p.s);
+  }
+  fctx.globalAlpha=1;
+}
+function drawEclipse(t,dt,lv){
+  const cx=W*.5,cy=H*.27,R=Math.min(W,H)*.15,pu=.5+.5*Math.sin(t*.8);
+  bctx.fillStyle=`rgba(4,0,14,${.55*lv})`;bctx.fillRect(0,0,W,H);
+  bctx.globalCompositeOperation="lighter";
+  const g=bctx.createRadialGradient(cx,cy,R*.9,cx,cy,R*4.5);
+  g.addColorStop(0,`rgba(255,220,150,${(.7+.2*pu)*lv})`);g.addColorStop(.25,`rgba(160,100,255,${.3*lv})`);g.addColorStop(1,"rgba(60,20,140,0)");
+  bctx.fillStyle=g;bctx.fillRect(0,0,W,H);bctx.globalCompositeOperation="source-over";
+  bctx.globalAlpha=lv;bctx.fillStyle="#030108";bctx.beginPath();bctx.arc(cx,cy,R,0,6.283);bctx.fill();
+  bctx.strokeStyle="rgba(255,238,200,.9)";bctx.lineWidth=2.5;bctx.stroke();bctx.globalAlpha=1;
+  const want=Math.round(40*lv);
+  fctx.fillStyle="#fff";
+  for(let i=0;i<want;i++){
+    let s=ECL_STARS[i];if(!s)s=ECL_STARS[i]={x:rand(0,W),y:rand(0,H*.7),ph:rand(0,6.28),r:rand(.6,1.8)};
+    fctx.globalAlpha=Math.max(0,(.35+.4*Math.sin(t*1.5+s.ph))*lv);fctx.fillRect(s.x,s.y,s.r,s.r);
+  }
+  fctx.globalAlpha=1;
 }
 function drawSakura(t,dt,lv){
   bctx.globalCompositeOperation="lighter";
@@ -4788,8 +4997,8 @@ window.addEventListener("mc-wx-set",e=>{const d=e.detail||{};setWeatherNow(d.typ
 
 
 const TZ_OFF=3*3600e3,SLOT=300e3;
-const RARE=new Set(["aurora","meteor","goldshower","rainbowshower","bloodmoon"]);
-const TIER_TXT={windy:"COMMON",rainy:"COMMON",fog:"COMMON",snowy:"COMMON",sunny:"COMMON",sakura:"COMMON",sandstorm:"UNCOMMON",bloodmoon:"RARE",frozen:"UNCOMMON",stormy:"UNCOMMON",heatwave:"UNCOMMON",meteor:"RARE",aurora:"RARE",goldshower:"VERY RARE",rainbowshower:"RAREST",heavenly:"SECRET"};
+const RARE=new Set(["aurora","meteor","goldshower","rainbowshower","bloodmoon","firefly","tornado","eclipse"]);
+const TIER_TXT={windy:"COMMON",rainy:"COMMON",fog:"COMMON",snowy:"COMMON",sunny:"COMMON",sakura:"COMMON",sandstorm:"UNCOMMON",autumn:"COMMON",hail:"UNCOMMON",firefly:"RARE",tornado:"RARE",eclipse:"VERY RARE",blackhole:"SECRET",bloodmoon:"RARE",frozen:"UNCOMMON",stormy:"UNCOMMON",heatwave:"UNCOMMON",meteor:"RARE",aurora:"RARE",goldshower:"VERY RARE",rainbowshower:"RAREST",heavenly:"SECRET"};
 const slotCache=new Map();
 function istParts(ms){const d=new Date(ms+TZ_OFF);return{h:d.getUTCHours(),m:d.getUTCMinutes(),dow:d.getUTCDay(),day:Math.floor((ms+TZ_OFF)/864e5)}}
 function slotInfo(i){const p=istParts(i*SLOT),mod=p.h*60+p.m,wk=p.dow>=1&&p.dow<=5;return{win:wk&&mod>=760&&mod<810,morn:mod>=360&&mod<720}}
@@ -4808,7 +5017,7 @@ function slotWx(i){
   return out;
 }
 window.wxNow=ms=>{const e=slotWx(Math.floor(ms/SLOT));return e&&ms>=e.start&&ms<e.end?e:null};
-function wxUpcoming(ms,hours){const out=[],i0=Math.floor(ms/SLOT),n=Math.ceil(hours*3600e3/SLOT);for(let i=i0;i<=i0+n;i++){const e=slotWx(i);if(e&&e.end>ms&&e.type!=="heavenly")out.push(e)}return out}
+function wxUpcoming(ms,hours){const out=[],i0=Math.floor(ms/SLOT),n=Math.ceil(hours*3600e3/SLOT);for(let i=i0;i<=i0+n;i++){const e=slotWx(i);if(e&&e.end>ms&&e.type!=="heavenly"&&e.type!=="blackhole")out.push(e)}return out}
 
 
 const fcStyle=document.createElement("style");
@@ -4878,8 +5087,8 @@ if(hm&&SCHED[hm[1]])setTimeout(()=>setWeatherNow(hm[1],3600),800);
 (function(){
 "use strict";
 const ADMIN_USERNAME="zazaboy";
-const MUT_KEYS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon","heavenly"];
-const MUT_LABELS={windy:"WINDY",fog:"FOGGY",rainy:"RAINY",frozen:"FROZEN",stormy:"STORMY",meteor:"METEOR",aurora:"AURORA",snowy:"SNOWY",sunny:"SUNNY",heatwave:"HEATWAVE",sakura:"SAKURA",sandstorm:"SANDSTORM",bloodmoon:"BLOOD MOON",heavenly:"HEAVENLY"};
+const MUT_KEYS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon","autumn","hail","firefly","tornado","eclipse","blackhole","heavenly"];
+const MUT_LABELS={windy:"WINDY",fog:"FOGGY",rainy:"RAINY",frozen:"FROZEN",stormy:"STORMY",meteor:"METEOR",aurora:"AURORA",snowy:"SNOWY",sunny:"SUNNY",heatwave:"HEATWAVE",sakura:"SAKURA",sandstorm:"SANDSTORM",bloodmoon:"BLOOD MOON",autumn:"AUTUMN",hail:"HAILSTORM",firefly:"FIREFLY",tornado:"TORNADO",eclipse:"ECLIPSE",blackhole:"BLACK HOLE",heavenly:"HEAVENLY"};
 const WX_TYPES=MUT_KEYS.concat(["goldshower","rainbowshower"]);
 let serverAdmin=false,wxSig="";
 const isAdmin=()=>serverAdmin;
@@ -5426,7 +5635,7 @@ setInterval(pollAdminActions,8000);
 
 (function(){
 "use strict";
-const MUTS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon"];
+const MUTS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon","autumn","hail","firefly","tornado","eclipse"];
 const gid=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
