@@ -3297,16 +3297,18 @@ function popFx(el,gain){
   if(gain>0){const f=document.createElement("div");f.className="float-gain";f.textContent=`+${fmtBig(gain)}`;f.style.left=(cx-20)+"px";f.style.top=(cy-30)+"px";document.body.append(f);setTimeout(()=>f.remove(),820)}
 }
 const REBIRTH_TIERS=25;
+const REBIRTH_PRICE_GROWTH=1.35;
 if(!Number.isFinite(bu.rebirths))bu.rebirths=0;
 bu.rebirths=Math.max(0,Math.floor(Number(bu.rebirths)||0));
 function rebirthMult(){try{const n=Math.max(0,Number(bu.rebirths)||0);return 1+0.5*Math.min(n,1e300)}catch{return 1}}
-function rebirthCost(){return Math.round(rebirthCostBase()*(1-.05*perk("discount")))}
-function rebirthCostBase(){
-  const n=Math.max(0,Math.floor(Number(bu.rebirths)||0));
+function rebirthPriceAt(level){
+  const n=Math.max(0,Math.floor(Number(level)||0));
   if(n<=REBIRTH_TIERS)return 50000*Math.pow(2,n);
   const base=50000*Math.pow(2,REBIRTH_TIERS),k=n-REBIRTH_TIERS;
-  return Math.min(LIMIT*.5,base*Math.pow(1+k,.6));
+  const price=base*Math.pow(REBIRTH_PRICE_GROWTH,k);
+  return Number.isFinite(price)?Math.min(LIMIT*.5,price):LIMIT*.5;
 }
+function rebirthCost(){return Math.round(rebirthPriceAt(bu.rebirths)*(1-.05*perk("discount")))}
 const rbMultShort=v=>v<1e6?String(Math.round(v*10)/10):v.toExponential(2).replace("e+","e");
 const fmt=n=>fmtBig(n,true);
 const rbBtn=document.createElement("button");rbBtn.id="rebirth-btn";rbBtn.type="button";document.body.append(rbBtn);
@@ -3314,7 +3316,7 @@ const rbFlash=document.createElement("div");rbFlash.id="rebirth-flash";document.
 const rbAmount=document.createElement("select");rbAmount.id="rebirth-amount";rbAmount.setAttribute("aria-label","Rebirth amount");
 rbAmount.innerHTML='<option value="1">REBIRTH x1</option><option value="5">REBIRTH x5</option><option value="10">REBIRTH x10</option><option value="max">REBIRTH MAX</option>';
 document.body.append(rbAmount);
-function rebirthBatchCost(count){let total=0;for(let i=0;i<count;i++){const n=bu.rebirths+i;let base;if(n<=REBIRTH_TIERS)base=50000*Math.pow(2,n);else base=Math.min(LIMIT*.5,50000*Math.pow(2,REBIRTH_TIERS)*Math.pow(1+n-REBIRTH_TIERS,.6));total+=Math.round(base*(1-.05*perk("discount")));if(!Number.isFinite(total)||total>LIMIT)return LIMIT}return total}
+function rebirthBatchCost(count){let total=0;for(let i=0;i<count;i++){const price=Math.round(rebirthPriceAt(bu.rebirths+i)*(1-.05*perk("discount")));total+=price;if(!Number.isFinite(total)||total>LIMIT)return LIMIT}return total}
 function affordableRebirths(){let n=0;while(n<10000){const c=rebirthBatchCost(n+1);if(c>state.balance)break;n++}return n}
 function selectedRebirthAmount(){const v=rbAmount.value;return v==="max"?affordableRebirths():Math.max(1,Math.min(10000,Number(v)||1))}
 function updateRebirth(){
