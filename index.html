@@ -2333,9 +2333,16 @@ function purchasePlan(level,balance,amount=1){
     if(!isInt(amount)||amount<1||amount>maxLevel)return empty;
     const total=cost(amount);return {count:total<=BigInt(balance)?amount:0,cost:total<=BigInt(LIMIT)?Number(total):null};
   }
-  let lo=0,hi=Math.min(Math.floor(balance/10),maxLevel);
-  while(lo<hi){const mid=lo+Math.ceil((hi-lo)/2);if(cost(mid)<=BigInt(balance))lo=mid;else hi=mid-1}
-  return {count:lo,cost:Number(cost(lo))};
+  /* closed form (the old binary search never finished with huge balances and froze the page):
+     5n^2 + 5(2L+1)n <= B  ->  n = floor((-b + sqrt(b^2 + 20B)) / 10), b = 5(2L+1) */
+  const B=BigInt(Math.floor(balance)),bb=5n*(2n*BigInt(level)+1n);
+  const isqrt=v=>{if(v<2n)return v;let x=1n<<BigInt((v.toString(2).length+1)>>1);for(;;){const y=(x+v/x)>>1n;if(y>=x)return x;x=y}};
+  let n=(isqrt(bb*bb+20n*B)-bb)/10n;
+  if(n<0n)n=0n;
+  const cap=BigInt(Math.max(0,maxLevel));if(n>cap)n=cap;
+  while(n>0n&&cost(n)>B)n--;
+  while(n<cap&&cost(n+1n)<=B)n++;
+  return {count:Number(n),cost:Number(cost(n))};
 }
 function paintPurchase(button,input,target,level,busy){
   const amount=parseAmount(input.value),p=purchasePlan(level,state.balance,amount);
