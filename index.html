@@ -1299,7 +1299,8 @@ const COMMON_IMAGES = [1,2,3];
 const SPECIAL_ID = 14;
 const SLY_ID = 35;
 const GOLD_EXTRA_IDS=Array.from({length:17},(_,i)=>i+15);
-const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID,SLY_ID,...GOLD_EXTRA_IDS,32,33,34];
+const GREEN_IDS=[50,51,52,53,54,55,56,57,58,59];
+const MAX_IDS = [...Array.from({length:13},(_,i)=>i+1),SPECIAL_ID,SLY_ID,...GOLD_EXTRA_IDS,32,33,34,...GREEN_IDS];
 const MUTATION_CHANCE = 0.001;
 const SPECIAL_CHANCE = 1/134000;
 const SLY_CHANCE = 1/1000000;
@@ -1314,7 +1315,11 @@ const EGGS={
   gold:{shop:true,label:"GOLD EGG",fallback:"GOLD<br>EGG",price:250000,offerWeight:20,ad:"goldegg.png",egg:"goldegg.png",
     pool:[{id:33,weight:30},{id:34,weight:10},{id:32,weight:14},{id:9,weight:23},{id:10,weight:23}]},
   red:{shop:true,label:"RED EGG",fallback:"RED<br>EGG",price:20000000,offerWeight:6,ad:"redegg.png",egg:"redegg.png",
-    pool:[{id:21,weight:26},{id:22,weight:26},{id:23,weight:22},{id:25,weight:22},{id:14,weight:4},{id:34,weight:6}]}
+    pool:[{id:21,weight:26},{id:22,weight:26},{id:23,weight:22},{id:25,weight:22},{id:14,weight:4},{id:34,weight:6}]},
+  green:{shop:true,label:"GREEN EGG",fallback:"GREEN<br>EGG",price:150000000,offerWeight:3,ad:"greenegg.png",egg:"greenegg.png",
+    pool:[{id:50,weight:600},{id:52,weight:540},{id:53,weight:440},{id:54,weight:269},{id:55,weight:150},{id:51,weight:1}]},
+  rainbow2:{shop:true,label:"RAINBOW EGG 2ND EDITION",fallback:"RAINBOW<br>EGG 2",price:2000000000,offerWeight:1,rainbowChance:.05,ad:"rainbowmaxeggad.png",egg:"rainbowmaxegg.png",
+    pool:[{id:56,weight:600},{id:57,weight:290},{id:58,weight:109},{id:59,weight:1}]}
 };
 const GOLD_EXTRA_WEIGHT=12;
 const IMG_OK={};
@@ -1377,7 +1382,17 @@ const MAX_META={
   32:{rarity:"EPIC",multiplier:2.5,sellValue:3000},
   33:{rarity:"LEGENDARY",multiplier:4,sellValue:40000},
   34:{rarity:"MYTHIC",multiplier:6,sellValue:120000},
-  35:{rarity:"SECRET",multiplier:100,sellValue:5000000}
+  35:{rarity:"SECRET",multiplier:100,sellValue:5000000},
+  50:{rarity:"MYTHIC",multiplier:10,sellValue:600000},
+  51:{rarity:"SECRET",multiplier:200,sellValue:50000000},
+  52:{rarity:"MYTHIC",multiplier:12,sellValue:800000},
+  53:{rarity:"MYTHIC",multiplier:15,sellValue:1200000},
+  54:{rarity:"MYTHIC",multiplier:20,sellValue:2000000},
+  55:{rarity:"MYTHIC",multiplier:30,sellValue:4000000},
+  56:{rarity:"MYTHIC",multiplier:15,sellValue:3000000},
+  57:{rarity:"MYTHIC",multiplier:20,sellValue:6000000},
+  58:{rarity:"MYTHIC",multiplier:25,sellValue:12000000},
+  59:{rarity:"SECRET",multiplier:100,sellValue:100000000}
 };
 function getMaxMeta(id){return MAX_META[id]||(id>=15&&id<=31?{rarity:"LEGENDARY",multiplier:3.5,sellValue:20000}:{rarity:"COMMON",multiplier:1,sellValue:25})}
 const WEATHER_ORDER=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy","sunny","heatwave","sakura","sandstorm","bloodmoon","autumn","hail","firefly","tornado","eclipse","blackhole","heavenly"];
@@ -1481,7 +1496,7 @@ function fmtMultShort(n){n=Number(n)||1;return n<1000?String(Math.round(n*100)/1
 function mutWarn(item){const m=mutLabels(item);return m.length?`\n\nThis MAX has permanent mutations: ${m.join(", ")}`:""}
 function equippedItem(){return state.inventory.find(i=>i.uid===state.equippedUid)||null}
 function equippedMultiplier(){const it=equippedItem();return it?itemMultiplier(it):getMaxMeta(currentImage).multiplier}
-const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpeg",35:"sly1.jpeg"};
+const MAX_FILES={14:"maxspecialcard1.png",32:"max32.jpeg",35:"sly1.jpeg",50:"max50.jpeg",51:"max51.jpeg",52:"max52.jpeg",53:"max53.jpeg",54:"max54.jpeg",55:"max55.jpeg",56:"max11.png",57:"max12.png",58:"max13.png",59:"maxspecialcard1.png"};
 function maxSrc(id){return MAX_FILES[id]||`max${id}.png`}
 const EGG_MAXES=EGGS.rainbow.pool;
 const LIMIT = Number.MAX_VALUE;
@@ -3018,7 +3033,7 @@ function buyEgg(shopType,count=1){
   state.balance-=cost*items.length;
   const invs=items.map(it=>addInventoryItem(it.id));
   const uids=invs.map(inv=>inv?inv.uid:null);
-  for(const inv of invs)if(inv){assignFirstEdition(inv);rollShiny(inv)}
+  for(const inv of invs)if(inv){assignFirstEdition(inv);rollShiny(inv);if(E.rainbowChance&&Math.random()<E.rainbowChance)inv.ts=[...new Set([...(inv.ts||[]),"rainbow"])]}
   window.__hatchShiny=invs.filter(i=>i&&itemTiers(i).includes("shiny")).length;
   if(!fromShop){state.eggOfferUntil=0;state.eggMisses=0;nextEggAt=Date.now()+eggDelay()}
   hatchIds=items.map(it=>it.id);hatchId=hatchIds[0];hatchUid=uids[0];hatching=true;
@@ -3298,7 +3313,7 @@ function renderEggShop(){
     const img=new Image();img.src=E.ad;img.alt=E.label;img.draggable=false;img.addEventListener("error",()=>{const f=document.createElement("span");f.className="egg-row-fallback";f.innerHTML=E.fallback;img.replaceWith(f)},{once:true});
     const info=document.createElement("div");info.className="egg-row-info";
     const name=document.createElement("b");name.textContent=E.label;
-    const drops=document.createElement("small");drops.textContent="CAN DROP: "+eggPool(k).map(x=>"MAX "+x.id).join(", ");
+    const drops=document.createElement("small");drops.textContent="CAN DROP: "+eggPool(k).filter(x=>x.id!==51&&x.id!==59).map(x=>"MAX "+x.id).join(", ")+(eggPool(k).some(x=>x.id===51||x.id===59)?", ???":"");
     info.append(name,drops);
     const btn=document.createElement("button");btn.type="button";btn.className="egg-row-buy";
     btn.textContent=`BUY · ${fmtBig(cost,true)} MAX`;btn.disabled=state.balance<cost;
