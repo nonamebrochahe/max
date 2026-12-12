@@ -533,6 +533,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #max-hud,#combo{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
 body.wx-night #max-hud,body.wx-night #combo{text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000}
 body.wx-night #max-hud span:not(.error),body.wx-night #combo{color:#fff!important}
+body.wx-on #max-hud,body.wx-on #combo{text-shadow:none}
 .buy-amount-row .amt-max{font:inherit;font-size:11px;padding:4px 6px;border:2px solid #111;background:#fff;color:#111;cursor:pointer}
 .buy-amount-row .amt-max:hover,.buy-amount-row .amt-max[aria-pressed="true"]{background:#111;color:#fff}
 #perk-summary{font-size:12px;line-height:1.5;margin:0 0 12px;padding:8px;border:2px dashed #111}
@@ -845,7 +846,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #wx-card .wx-tdeb{position:absolute;left:50%;top:var(--y,50%);width:var(--sz,3px);height:var(--sz,3px);background:var(--c,#6b5a44);animation:wxTOrb var(--dur,1.2s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes wxTOrb{0%{transform:translate(var(--r,20px),0)}25%{transform:translate(0,var(--q,4px))}50%{transform:translate(calc(var(--r,20px)*-1),0)}75%{transform:translate(0,calc(var(--q,4px)*-1))}100%{transform:translate(var(--r,20px),0)}}
 @keyframes wxTwist{to{background-position:-48px 0,0 0}}
-#collection-grid .mut-fx.tornado{background:linear-gradient(180deg,rgba(26,30,36,.75),rgba(120,104,80,.4));animation:wxFogBreath 1.4s ease-in-out infinite alternate}
+@keyframes wxRainFall{to{background-position:-6px 20px,0 0}}
+#collection-grid .mut-fx.tornado{background:repeating-linear-gradient(105deg,transparent 0 6px,rgba(205,218,240,.3) 6px 7px),linear-gradient(180deg,rgba(26,30,36,.75),rgba(120,104,80,.4));animation:wxFogBreath 1.4s ease-in-out infinite alternate,wxRainFall .45s linear infinite}
 #collection-grid .mut-fx.tornado::after{content:"";position:absolute;left:50%;top:6%;width:56%;height:94%;margin-left:-28%;background:repeating-linear-gradient(172deg,transparent 0 5px,rgba(255,255,255,.25) 5px 6px,rgba(0,0,0,.3) 6px 8px),linear-gradient(90deg,#20242a,#939da9 50%,#20242a);clip-path:polygon(0 0,100% 0,92% 18%,82% 40%,70% 62%,60% 82%,55% 100%,45% 100%,40% 82%,30% 62%,18% 40%,8% 18%);animation:wxTwist .8s linear infinite}
 #wx-card .wx-eclveil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 118%,rgba(255,130,64,.6),transparent 55%),linear-gradient(180deg,rgba(4,2,16,.92),rgba(24,10,52,.74) 60%,rgba(60,26,40,.58))}
 #wx-card .wx-eclsun{position:absolute;right:15%;top:12%;width:24%;aspect-ratio:1}
@@ -4446,6 +4448,7 @@ function buildFx(k,layer,weather){
     f.innerHTML='<svg class="wx-tsvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wxTg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#1c2025"/><stop offset=".3" stop-color="#5d6671"/><stop offset=".5" stop-color="#939da9"/><stop offset=".72" stop-color="#4f5762"/><stop offset="1" stop-color="#181b20"/></linearGradient><clipPath id="wxTc"><path d="M9 3C29 26 41 58 47 98L53 98C59 58 71 26 91 3Z"/></clipPath><linearGradient id="wxTf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".16" stop-color="#fff"/></linearGradient><mask id="wxTm"><rect width="100" height="100" fill="url(#wxTf)"/></mask><pattern id="wxTp" width="24" height="3.4" patternUnits="userSpaceOnUse"><path d="M0 1.6Q6 .2 12 1.6T24 1.6" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".55"/><path d="M0 3Q6 1.6 12 3T24 3" fill="none" stroke="#000" stroke-opacity=".26" stroke-width=".7"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="-24 0" dur=".7s" repeatCount="indefinite"/></pattern></defs><g mask="url(#wxTm)"><path d="M3 3C24 30 39 62 45 99L55 99C61 62 76 30 97 3Z" fill="rgba(120,128,138,.4)" style="filter:blur(2px)"/><g clip-path="url(#wxTc)" style="filter:blur(.5px)"><rect width="100" height="100" fill="url(#wxTg)" opacity=".94"/><rect width="100" height="100" fill="url(#wxTp)"/></g></g></svg>';
     for(let i=0;i<16;i++){const y=rand(12,90);f.append(el("wx-tdeb",{"--y":y+"%","--r":(rand(.6,1.15)*(12+(100-y)*.4)).toFixed(1)+"px","--q":rand(2,5).toFixed(1)+"px","--sz":rand(2,4.5).toFixed(1)+"px","--dur":rand(.8,1.6).toFixed(2)+"s","--dl":(-rand(0,1.6)).toFixed(2)+"s","--c":["#4a4f55","#7a6446","#5a4c3a"][i%3]}))}
     f.append(el("wx-tdust"));layer.append(el("wx-tveil"));
+    for(let i=0;i<(weather?18:10);i++)layer.append(el("wx-rdrop",{left:rand(4,94)+"%","--sz":rand(4,7.5)+"px","--dur":rand(1.4,2.6)+"s","--dl":rand(0,3)+"s","--stop":rand(30,90)+"%"}));
     for(let i=0;i<2;i++)layer.append(el("wx-gust tg",{top:rand(10,80)+"%",animationDelay:rand(0,2)+"s",animationDuration:rand(.9,1.6)+"s"}));
     layer.append(f);
   }else if(k==="eclipse"){
@@ -4489,6 +4492,7 @@ function buildCard(muts,w,tier){
   setLook();
 }
 window.wxCardSync=function(force){
+  document.body.classList.toggle("wx-on",!!(fxOn&&WX.type&&WX.level>.3));
   document.body.classList.toggle("wx-night",fxOn&&["rainy","stormy","aurora","meteor","bloodmoon","firefly","eclipse","blackhole","tornado","hail"].includes(WX.type)&&WX.level>.3);
   const it=equippedItem(),muts=it?itemMutations(it):[],tiers=it?itemTiers(it):[],w=cardWeather(),sig=(it?it.uid:0)+"|"+muts.join(",")+"|"+tiers.join(",")+"|"+w+"|"+fxOn;
   if(!force&&sig===lastSig)return;
@@ -4496,7 +4500,7 @@ window.wxCardSync=function(force){
 };
 function applyCard(t){
   const hasW=curMuts.has("windy")&&fxOn,type=WX.type,lv=WX.level;
-  const I=Math.max(type==="windy"?lv:0,type==="stormy"?lv*.55:0,hasW?.5:0);
+  const I=Math.max(type==="windy"?lv:0,type==="stormy"?lv*.55:0,type==="tornado"?lv*.45:0,hasW?.5:0);
   if(fxOn&&I>.01&&!rm.matches){
     const g=WX.gust,ang=I*(.25+1.6*g)+Math.sin(t*2.3+g*4)*I*.55*(.4+g);
     frameEl.style.rotate=ang.toFixed(3)+"deg";swayOn=true;
@@ -4530,15 +4534,15 @@ function frameLoop(){
     const now=performance.now(),dt=stepLevel(now),t=now/1000,lv=WX.level,type=WX.type;
     if(WX.dirty||(lv>.3)!==WX.cardOn){WX.dirty=false;WX.cardOn=lv>.3;window.wxCardSync(true)}
     const g=gust(t);WX.gust=g;
-    const base=type==="windy"?.35+.65*g:type==="stormy"?.4+.6*g:type==="rainy"?.1+.25*g:type==="frozen"?.08+.2*g:type==="aurora"?.03:0;
+    const base=type==="windy"?.35+.65*g:type==="stormy"?.4+.6*g:type==="tornado"?.4+.5*g:type==="rainy"?.1+.25*g:type==="frozen"?.08+.2*g:type==="aurora"?.03:0;
     WX.wind=base*lv;
     bctx.clearRect(0,0,W,H);fctx.clearRect(0,0,W,H);
     if(lv>.004&&type){
       drawSky(lv,type);
       if(type==="aurora")drawAurora(t,dt,lv);else if(type==="sunny"||type==="heatwave")drawSun(t,dt,lv,type==="heatwave");else if(type==="heavenly")drawHeavenlyBg(t,lv);else if(typeof NEWWX!=="undefined"&&NEWWX[type])NEWWX[type](t,dt,lv);else drawClouds(dt,lv,type);
-      if(type==="rainy"||type==="stormy")drawRain(dt,lv,type==="stormy");
+      if(type==="rainy"||type==="stormy"||type==="tornado")drawRain(dt,lv,type!=="rainy");
       if(type==="frozen"){drawSnow(t,dt,lv);fctx.globalAlpha=clamp(lv,0,1)*.9;fctx.drawImage(frost,0,0,W,H);fctx.globalAlpha=1;drawGlints(dt,lv)}
-      if(type==="windy"||type==="stormy")drawWind(t,dt,lv,type==="stormy");
+      if(type==="windy"||type==="stormy"||type==="tornado")drawWind(t,dt,lv,type!=="windy");
       if(type==="stormy")drawLightning(t,dt,lv);
       if(type==="aurora")drawSparks(t,dt,lv);
       if(type==="fog")drawFog(t,dt,lv);
@@ -4624,8 +4628,6 @@ function drawTornado(t,dt,lv){
     bctx.strokeStyle=`rgba(200,208,218,${.2*lv})`;bctx.stroke()}
   for(let i=0;i<5;i++){const a=t*1.3+i*1.26,x=X(1)+Math.cos(a)*W*.05,y=H*.99-Math.abs(Math.sin(a*.7))*H*.03,r=W*(.07+.03*(i%2)),g=bctx.createRadialGradient(x,y,0,x,y,r);
     g.addColorStop(0,`rgba(150,122,86,${.5*lv})`);g.addColorStop(1,"rgba(120,96,66,0)");bctx.fillStyle=g;bctx.fillRect(x-r,y-r,r*2,r*2)}
-  if(Math.sin(t*7.3)*Math.sin(t*1.7)>.9){bctx.globalCompositeOperation="lighter";const m=X(.4),my=Y(.4),g=bctx.createRadialGradient(m,my,0,m,my,W*.25);
-    g.addColorStop(0,`rgba(190,205,255,${.35*lv})`);g.addColorStop(1,"rgba(190,205,255,0)");bctx.fillStyle=g;bctx.fillRect(m-W*.25,my-W*.25,W*.5,W*.5);bctx.globalCompositeOperation="source-over"}
   const want=Math.round(90*lv),cols=["#3f444b","#8a6a3c","#6a5a46"];
   for(let i=0;i<want;i++){
     let d=TWIST_DEBRIS[i];if(!d)d=TWIST_DEBRIS[i]={a:rand(0,6.28),u:Math.random(),s:rand(1.6,4),v:rand(3,7)};
