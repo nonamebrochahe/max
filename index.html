@@ -2665,7 +2665,7 @@ function creditManualHit(){
 
 function clickMax(){
   const now=performance.now();
-  if(panel.open||collectionPanel.open||eggPanel.open||perkPanel.open||settingsPanel.open||eggShop.open||now-lastTrigger<15||state.balance>=LIMIT)return;
+  if(window.__updating||panel.open||collectionPanel.open||eggPanel.open||perkPanel.open||settingsPanel.open||eggShop.open||now-lastTrigger<15||state.balance>=LIMIT)return;
   lastTrigger=now;collectAuto();
   const within=lastClick!==null&&now-lastClick<=COMBO_WINDOW;
   combo=within?combo+1:1;
@@ -5429,7 +5429,7 @@ const MUT_KEYS=["windy","fog","rainy","frozen","stormy","meteor","aurora","snowy
 const MUT_LABELS={windy:"WINDY",fog:"FOGGY",rainy:"RAINY",frozen:"FROZEN",stormy:"STORMY",meteor:"METEOR",aurora:"AURORA",snowy:"SNOWY",sunny:"SUNNY",heatwave:"HEATWAVE",sakura:"SAKURA",sandstorm:"SANDSTORM",bloodmoon:"BLOOD MOON",autumn:"AUTUMN",hail:"HAILSTORM",firefly:"FIREFLY",tornado:"TORNADO",eclipse:"ECLIPSE",blackhole:"BLACK HOLE",heavenly:"HEAVENLY"};
 const WX_TYPES=MUT_KEYS.concat(["goldshower","rainbowshower"]);
 let serverAdmin=false,wxSig="";
-const isAdmin=()=>serverAdmin;
+const isAdmin=()=>serverAdmin;window.__isAdmin=isAdmin;
 try{localStorage.removeItem("max_click_simulator_admin_local")}catch{}
 const $id=id=>document.getElementById(id);
 
@@ -5564,6 +5564,12 @@ dlg.innerHTML=`
 <div id="adm-email-out" class="adm-note"></div>
 <div id="adm-ban-list" class="adm-list"><div class="adm-item">Open the panel to load bans.</div></div>
 <p class="adm-note">Banned players are hidden from the leaderboard and their score sync is rejected. Needs SQL v7.</p>
+</div>
+<div class="adm-sec"><h3>UPDATE MODE · CHAT</h3>
+<div class="adm-row"><input id="adm-upd-text" type="text" maxlength="120" placeholder="Message for players (optional)" style="flex:1 1 220px"></div>
+<div class="adm-row"><button type="button" id="adm-upd-start">START UPDATE</button><button type="button" id="adm-upd-finish">FINISH UPDATE</button><button type="button" id="adm-chat-clear" class="adm-danger">CLEAR CHAT</button></div>
+<div id="adm-upd-out" class="adm-note" role="status"></div>
+<p class="adm-note">START: every player (new visitors too) gets the UPDATING screen. Upload the new file to your host, then press FINISH (also on the update screen itself): every page reloads with the new version.</p>
 </div>
 <div class="adm-sec"><h3>SAVE</h3>
 <div class="adm-row"><button data-act="save">SAVE NOW</button><button data-act="cloud">PUSH CLOUD SAVE</button><button data-act="reset" class="adm-danger">RESET MY DATA (CLOUD+LOCAL)</button></div>
@@ -6815,6 +6821,161 @@ addEventListener("pointerdown",function(e){
 paint();
 paintToggle();
 status(defaultStatus());
+})();
+</script>
+<style>
+#upd-screen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:#111;display:none;place-items:center;z-index:2147483000;overflow:hidden;font-family:"VCR OSD Mono",monospace}
+#upd-cards{position:absolute;inset:0;pointer-events:none}
+#upd-cards img{position:absolute;height:auto;opacity:.1;filter:grayscale(1) contrast(.75);animation:bootFloat 7s ease-in-out infinite alternate}
+#upd-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px;text-align:center;max-width:92vw}
+#upd-title{font-size:clamp(34px,8vw,110px);line-height:.92;letter-spacing:-2px;margin:0;font-weight:normal}
+#upd-bar{width:min(420px,70vw);height:10px;border:3px solid #111;overflow:hidden}
+#upd-bar span{display:block;height:100%;width:35%;background:#111;animation:updSlide 1.3s ease-in-out infinite}
+@keyframes updSlide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+#upd-msg{font-size:14px;letter-spacing:1px;max-width:520px;overflow-wrap:anywhere}
+#upd-tip{font-size:10px;color:#777;letter-spacing:1px}
+#upd-finish{font:inherit;font-size:13px;padding:11px 18px;border:3px solid #111;background:#111;color:#fff;cursor:pointer}
+#upd-finish:hover{background:#fff;color:#111}
+#chat-btn{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:19;padding:9px 16px;border:3px solid #000;background:#fff;color:#111;font:inherit;font-size:13px;cursor:pointer;box-shadow:4px 4px 0 #111;white-space:nowrap}
+#chat-btn:hover{background:#111;color:#fff}
+#chat-panel{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:min(380px,94vw);height:min(270px,42vh);z-index:19;display:flex;flex-direction:column;background:#fff;color:#111;border:3px solid #111;box-shadow:5px 5px 0 #111;user-select:text}
+#chat-head{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:3px solid #111;font-size:12px}
+#chat-head b{font-weight:normal}
+#chat-x,#chat-send{font:inherit;font-size:12px;padding:5px 9px;border:2px solid #111;background:#fff;color:#111;cursor:pointer}
+#chat-x:hover,#chat-send:hover:not(:disabled){background:#111;color:#fff}
+#chat-send:disabled{opacity:.5}
+#chat-list{flex:1;min-height:0;overflow-y:auto;padding:6px 8px;font-size:12px;line-height:1.45}
+.chat-msg{overflow-wrap:anywhere;margin-bottom:3px}.chat-msg.me{background:#eef3ff}
+.chat-t{color:#888;font-size:10px;margin-right:5px}
+#chat-row{display:flex;gap:6px;padding:6px;border-top:3px solid #111}
+#chat-input{flex:1;min-width:0;font:inherit;font-size:13px;padding:7px;border:2px solid #111;background:#fff;color:#111}
+#chat-note{font-size:10px;color:#b00020;padding:0 8px 5px;min-height:12px}
+@media(max-width:760px){#chat-btn{bottom:56px;padding:7px 12px;font-size:11px}#chat-panel{bottom:100px;height:min(250px,38vh)}}
+</style>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+/* ===== UPDATE MODE ===== */
+var ver=null,active=false,reloading=false,scr=null;
+function build(){
+  if(scr)return scr;
+  scr=document.createElement("div");scr.id="upd-screen";scr.setAttribute("popover","manual");
+  scr.innerHTML='<div id="upd-cards"></div><div id="upd-center"><h1 id="upd-title">UPDATING...</h1><div id="upd-bar"><span></span></div><div id="upd-msg"></div><div id="upd-tip">DO NOT CLOSE THIS PAGE - IT RELOADS BY ITSELF</div><button id="upd-finish" type="button" hidden>FINISH UPDATE AND RELOAD EVERYONE</button></div>';
+  document.documentElement.append(scr);
+  var files=["max1.png","max2.png","max3.png","max5.png","max7.png","max9.png","max11.png","max13.png","max33.png","max34.png"],box=$("upd-cards");
+  for(var i=0;i<14;i++){var im=document.createElement("img");im.src=files[Math.floor(Math.random()*files.length)];im.alt="";
+    im.style.left=(Math.random()*100-2)+"%";im.style.top=(Math.random()*96)+"%";im.style.width=(46+Math.random()*80).toFixed(0)+"px";
+    im.style.animationDuration=(6+Math.random()*9)+"s";im.style.animationDelay=(-Math.random()*10)+"s";
+    im.addEventListener("error",function(){this.remove()});box.append(im)}
+  $("upd-finish").addEventListener("click",finishUpdate);
+  return scr;
+}
+function show(msg,title){
+  var s=build();$("upd-msg").textContent=msg||"THE GAME IS BEING UPDATED. PLEASE WAIT.";$("upd-title").textContent=title||"UPDATING...";
+  if(!active){
+    active=true;window.__updating=true;
+    document.querySelectorAll("dialog[open]").forEach(function(d){try{d.close()}catch(e){}});
+    try{document.body.inert=true}catch(e){}
+    s.style.display="grid";
+    try{if(!s.matches(":popover-open"))s.showPopover()}catch(e){}
+  }
+}
+function hide(){
+  if(!active)return;
+  active=false;window.__updating=false;
+  try{document.body.inert=false}catch(e){}
+  if(scr){try{if(scr.matches(":popover-open"))scr.hidePopover()}catch(e){}scr.style.display="none"}
+}
+function adminBtn(){var b=$("upd-finish");if(b)b.hidden=!(window.__isAdmin&&window.__isAdmin())}
+async function poll(){
+  if(reloading)return;
+  try{
+    var r=await fetch(SB_URL+"/rest/v1/update_state?select=active,message,version&id=eq.1&limit=1",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"});
+    if(!r.ok)return;
+    var rows=await r.json(),st=rows&&rows[0];if(!st)return;
+    var v=Number(st.version)||0;
+    if(ver===null)ver=v;
+    if(v!==ver){
+      reloading=true;show("UPDATE FINISHED - RELOADING...","DONE!");adminBtn();$("upd-finish").hidden=true;
+      setTimeout(function(){var u=new URL(location.href);u.searchParams.set("v",String(v));location.replace(u.toString())},1200);
+      return;
+    }
+    if(st.active){show(st.message);adminBtn();document.querySelectorAll("dialog[open]").forEach(function(d){try{d.close()}catch(e){}})}
+    else hide();
+  }catch(e){}
+}
+async function finishUpdate(){
+  try{await sbRequest("/rest/v1/rpc/admin_update_finish",{method:"POST",body:"{}"});admMsg("UPDATE FINISHED - reloading everyone...");poll()}
+  catch(e){admMsg((e&&e.message)||"FINISH FAILED - run SQL v16",true);var m=$("upd-msg");if(m&&active)m.textContent="FINISH FAILED: "+((e&&e.message)||"error")}
+}
+function admMsg(t,err){var el=$("adm-upd-out");if(el){el.textContent=t;el.style.color=err?"#b00020":"#111"}}
+$("adm-upd-start").addEventListener("click",async function(){
+  if(!(window.__isAdmin&&window.__isAdmin()))return;
+  if(!confirm("START UPDATE MODE?\n\nEvery player (also new visitors) gets the UPDATING screen until you press FINISH."))return;
+  try{await sbRequest("/rest/v1/rpc/admin_update_start",{method:"POST",body:JSON.stringify({p_message:$("adm-upd-text").value||""})});admMsg("UPDATE MODE ON - upload the new file, then press FINISH.");poll()}
+  catch(e){admMsg((e&&e.message)||"START FAILED - run SQL v16",true)}
+});
+$("adm-upd-finish").addEventListener("click",function(){if(window.__isAdmin&&window.__isAdmin())finishUpdate()});
+$("adm-chat-clear").addEventListener("click",async function(){
+  if(!(window.__isAdmin&&window.__isAdmin())||!confirm("Delete ALL chat messages?"))return;
+  try{await sbRequest("/rest/v1/rpc/admin_chat_clear",{method:"POST",body:"{}"});admMsg("CHAT CLEARED (players see it after a reload).")}
+  catch(e){admMsg((e&&e.message)||"CLEAR FAILED",true)}
+});
+poll();setInterval(poll,3000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
+
+/* ===== GLOBAL CHAT ===== */
+var cb=document.createElement("button");cb.id="chat-btn";cb.type="button";cb.textContent="CHAT";
+var cp=document.createElement("div");cp.id="chat-panel";cp.hidden=true;
+cp.innerHTML='<div id="chat-head"><b>GLOBAL CHAT</b><button id="chat-x" type="button" aria-label="Close chat">X</button></div><div id="chat-list" role="log"></div><div id="chat-row"><input id="chat-input" type="text" maxlength="200" placeholder="Message..." autocomplete="off"><button id="chat-send" type="button">SEND</button></div><div id="chat-note"></div>';
+document.body.append(cb,cp);
+var lastId=0,unread=0,isOpen=false,loaded=false,busy=false;
+function paintBtn(){cb.textContent=unread?"CHAT ("+(unread>99?"99+":unread)+")":"CHAT"}
+function hhmm(t){var d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function addRows(rows){
+  var list=$("chat-list"),stick=list.scrollTop+list.clientHeight>=list.scrollHeight-30,u=sbCurrentUser();
+  rows.forEach(function(m){
+    if(m.id<=lastId)return;lastId=m.id;
+    var mine=!!u&&m.user_id===u.id,d=document.createElement("div");d.className="chat-msg"+(mine?" me":"");
+    var t=document.createElement("span");t.className="chat-t";t.textContent=hhmm(m.created_at);
+    var n=document.createElement("b");n.textContent=m.username+": ";
+    var x=document.createElement("span");x.textContent=m.message;
+    d.append(t,n,x);list.append(d);
+    if(loaded&&!isOpen&&!mine)unread++;
+  });
+  while(list.children.length>150)list.removeChild(list.firstChild);
+  if(stick||!loaded)list.scrollTop=list.scrollHeight;
+  paintBtn();
+}
+async function fetchChat(){
+  if(document.hidden||window.__updating)return;
+  try{
+    var q=lastId?"&id=gt."+lastId+"&order=id.asc&limit=100":"&order=id.desc&limit=50";
+    var rows=await sbRequest("/rest/v1/chat_messages?select=id,user_id,username,message,created_at"+q);
+    if(!rows)return;if(!lastId)rows=rows.reverse();
+    addRows(rows);loaded=true;
+    if(isOpen)$("chat-note").textContent=sbCurrentUser()?"":"SIGN IN (button bottom left) TO CHAT";
+  }catch(e){if(isOpen)$("chat-note").textContent="CHAT UNAVAILABLE - run SQL v16"}
+}
+async function send(){
+  var inp=$("chat-input"),txt=inp.value.trim();
+  if(!txt||busy)return;
+  if(!sbCurrentUser()){$("chat-note").textContent="SIGN IN FIRST (button bottom left)";return}
+  busy=true;$("chat-send").disabled=true;$("chat-note").textContent="";
+  try{await sbRequest("/rest/v1/rpc/chat_send",{method:"POST",body:JSON.stringify({p_message:txt})});inp.value="";await fetchChat()}
+  catch(e){$("chat-note").textContent=String((e&&e.message)||"SEND FAILED").toUpperCase().slice(0,80)}
+  finally{setTimeout(function(){busy=false;$("chat-send").disabled=false},900)}
+}
+function setOpen(v){
+  isOpen=v;cp.hidden=!v;
+  if(v){unread=0;paintBtn();fetchChat();setTimeout(function(){var l=$("chat-list");l.scrollTop=l.scrollHeight;$("chat-input").focus()},60)}
+}
+cb.addEventListener("click",function(){setOpen(cp.hidden)});
+$("chat-x").addEventListener("click",function(){setOpen(false)});
+$("chat-send").addEventListener("click",send);
+$("chat-input").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();send()}});
+(function loop(){fetchChat().then(function(){setTimeout(loop,isOpen?2500:8000)})})();
 })();
 </script>
 </body>
