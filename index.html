@@ -1015,8 +1015,8 @@ body.perf #collection-grid .mut-fx.t-shiny{animation:none}
 @keyframes trPulse{from{box-shadow:0 0 6px 1px rgba(255,200,60,.6)}to{box-shadow:0 0 20px 6px rgba(255,200,60,1)}}
 @media(max-width:760px){#treasure-banner{top:56px;font-size:11px;padding:5px 8px}}
 #shop-min-btn{display:none;font:inherit;font-size:11px;padding:6px 10px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;align-self:flex-end}
-body.shop-min #shop>div{display:none!important}
 @media(max-width:1024px){
+  body.shop-min #shop>div{display:none!important}
   #shop-min-btn{display:block}
   #max-hud #music-cover,body.shop-visible #max-hud #music-cover{display:block;width:34px;height:34px}
   body.shop-visible #max-hud #music-title{display:none}
@@ -1034,7 +1034,10 @@ body.shop-min #shop>div{display:none!important}
   body.three-upgrades:not(.shop-min) #max-frame{width:min(420px,70vw,28vh)}
   body.shop-min #stage{top:40%}
 }
-@media(min-width:761px) and (max-width:1024px){#shop{max-height:calc(100vh - 160px);overflow-y:auto}}
+@media(max-width:1024px){
+  body.shop-visible #shop{top:auto!important;transform:none!important;bottom:calc(var(--hud-h,110px) + 18px)!important;max-height:calc(100vh - var(--hud-h,110px) - 90px);max-height:calc(100dvh - var(--hud-h,110px) - 90px);overflow-y:auto;overflow-x:hidden;justify-content:flex-end}
+}
+@media(max-height:480px){#max-hud #music-cover,body.shop-visible #max-hud #music-cover{display:none}}
 </style>
 </head>
 <body>
@@ -3684,11 +3687,14 @@ function csAtNum(a){const n=Date.parse(a||"");return isNaN(n)?0:n}
 function localSig(){
   try{
     const inv=state.inventory.map(i=>i.uid+":"+i.id+":"+(Array.isArray(i.m)?i.m.join("+"):"")+":"+(i.t||"")+":"+(i.fe||0)+":"+(i.fu||0)).join("|");
-    return [state.balance,state.total,state.manual,state.bestCombo,state.clickLevel,state.autoLevel,state.equippedUid,(state.achievementClaims||[]).join(","),(state.eggCollection||[]).join(","),bu.rebirths,bu.rp,JSON.stringify(bu.perks||{}),inv].join("~");
+    return [state.balance,state.total,state.manual,state.bestCombo,state.clickLevel,state.autoLevel,state.equippedUid,(state.achievementClaims||[]).join(","),(state.eggCollection||[]).join(","),bu.rebirths,bu.rp,bu.mast|0,bu.idle|0,JSON.stringify(bu.perks||{}),inv].join("~");
   }catch(e){return ""}
 }
 const CS_TABLE='/rest/v1/game_saves';
 function csStatus(t,err){const row=document.getElementById('ol-account-row');if(!row)return;let el=document.getElementById('cs-status');if(!el){el=document.createElement('div');el.id='cs-status';el.style.cssText='font-size:11px;margin-top:6px';row.after(el)}el.textContent=t;el.style.color=err?'#b00020':'#333'}
+function csRebirths(p){try{return Number(p&&p.bigUpdate&&p.bigUpdate.rebirths)||0}catch{return 0}}
+/* a save with MORE REBIRTHS always beats one with more lifetime total (rebirth resets MAX, so a stale device would otherwise win and undo it) */
+function csCloudBeatsLocal(cp,cloudTotal){const cr=csRebirths(cp),lr=Number(bu.rebirths)||0;return cr!==lr?cr>lr:Number(cloudTotal)>Number(state.total)}
 function applyCloudRaw(raw,parsed){
   syncGame();
   const revision=state.revision;
@@ -3779,7 +3785,8 @@ async function csPull(quiet=false){
       /* NO merging of old cloud values into local (that was the "MAX comes back after rebirth/egg" bug + a duplication exploit).
          The save with MORE total progress wins as a whole; ties go to this device. */
       let cloudTotal=0;try{cloudTotal=Number(parsed.total)||0}catch{}
-      if(localDirty&&!quiet&&Number(state.total)>=cloudTotal&&beforeInv){
+      if(quiet&&csRebirths(parsed)<(Number(bu.rebirths)||0)){csPulling=false;return}
+      if(localDirty&&!quiet&&!csCloudBeatsLocal(parsed,cloudTotal)&&beforeInv){
         csReady=true;csLastCloudAt=row.updated_at||csLastCloudAt;
         csStatus('CLOUD SAVE: KEPT THIS DEVICE (MORE PROGRESS)');
         csPulling=false;
@@ -3815,9 +3822,9 @@ async function csPush(){
       const saved=rows?.[0]?.save,raw=typeof saved==='string'?saved:(saved?JSON.stringify(saved):''),cAt=rows?.[0]?.updated_at||"";
       /* another device wrote to this account since we last synced: the save with more total progress wins WHOLE (no value merging, so nothing "comes back") */
       if(raw&&csLastCloudAt&&csAtNum(cAt)>csAtNum(csLastCloudAt)){
-        const cloud=loadGame(raw);
-        if(Number(cloud.total)>Number(state.total)){
-          applyCloudRaw(raw,parseSave(raw));csLastCloudAt=cAt;lastPushedSig=localSig();
+        const cloud=loadGame(raw),cpar=parseSave(raw);
+        if(csCloudBeatsLocal(cpar,cloud.total)){
+          applyCloudRaw(raw,cpar);csLastCloudAt=cAt;lastPushedSig=localSig();
           csStatus('CLOUD SAVE: LOADED NEWER SAVE FROM ANOTHER DEVICE');return;
         }
       }
