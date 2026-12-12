@@ -1050,7 +1050,16 @@ body.lite #treasure-banner.on{box-shadow:none}
 #max-hud{z-index:15}
 #max-hud #music-cover{position:relative;z-index:1}
 #egg-offer,#rebirth-btn,#perk-btn,#egg-shop-btn,#trade-btn,#wx-fc-btn,#ol-account-btn{z-index:17}
-#shop{z-index:18!important}
+#shop{z-index:18!important;scrollbar-width:thin;scrollbar-color:#777 transparent;overscroll-behavior:contain;padding:2px 6px 6px 2px}
+#shop>*{flex-shrink:0}
+#shop::-webkit-scrollbar{width:6px}
+#shop::-webkit-scrollbar-thumb{background:#777}
+#shop::-webkit-scrollbar-track{background:transparent}
+@media(min-width:1025px){
+  body.shop-visible #shop{top:auto!important;transform:none!important;bottom:calc(var(--hud-h,110px) + 34px)!important;
+    max-height:calc(100vh - var(--hud-h,110px) - 210px);max-height:max(160px,calc(100dvh - var(--hud-h,110px) - 210px));
+    overflow-y:auto;overflow-x:hidden;justify-content:flex-start}
+}
 </style>
 </head>
 <body>
@@ -2391,7 +2400,7 @@ function paintPurchase(button,input,target,level,busy){
   }
 }
 function upgradeHint(level,balance){return canRepresentPrice(level+1)?` · NEXT: ${price(level+1)} MAX`:""}
-function checkShopUnlocks(){const next=state.autoLevel+1;if(isAutoEnabled()&&canRepresentPrice(next)&&state.balance>price(next))state.unlockedOffer=Math.max(state.unlockedOffer,next);const powerNext=state.clickLevel+1;if(canRepresentPrice(powerNext)&&state.balance>price(powerNext))state.clickOffer=Math.max(state.clickOffer,powerNext)}
+function checkShopUnlocks(){const next=state.autoLevel+1;if(isAutoEnabled()&&canRepresentPrice(next)&&state.balance>price(next))state.unlockedOffer=Math.max(state.unlockedOffer,next);const powerNext=state.clickLevel+1;if(canRepresentPrice(powerNext)&&state.balance>=price(powerNext))state.clickOffer=Math.max(state.clickOffer,powerNext)}
 function desiredCard(){if(!isAutoEnabled())return null;if(state.unlockedOffer>state.autoLevel)return {level:state.autoLevel+1,owned:false};if(state.autoLevel>0)return {level:state.autoLevel,owned:true};return null}
 let displayed=null,transitioning=false,transitionTimer=null;
 function paintCard(target){
@@ -2413,7 +2422,7 @@ function updateShop(){
 }
 card.addEventListener("animationend",e=>{if(e.animationName==="slideToRight"&&transitioning)finishExit();if(e.animationName==="slideFromRight")card.classList.remove("enter")});
 let powerDisplayed=null,powerTransitioning=false,powerTransitionTimer=null;
-function desiredPower(){if(state.clickOffer>state.clickLevel)return {level:state.clickLevel+1,owned:false};if(state.clickLevel>0)return {level:state.clickLevel,owned:true};return null}
+function desiredPower(){if(state.clickOffer>state.clickLevel||purchasePlan(state.clickLevel,state.balance,1).count>0)return {level:state.clickLevel+1,owned:false};if(state.clickLevel>0)return {level:state.clickLevel,owned:true};return null}
 function paintPower(target){
   powerDisplayed=target;
   powerCard.classList.toggle("owned",target.owned);
@@ -2428,7 +2437,7 @@ function updatePowerShop(){const target=desiredPower();if(powerTransitioning)ret
 powerCard.addEventListener("animationend",e=>{if(e.animationName==="slideToRight"&&powerTransitioning)finishPowerExit();if(e.animationName==="slideFromRight")powerCard.classList.remove("enter")});
 function buyPower(){
   collectAuto(Date.now(),true);
-  if(powerTransitioning||!powerDisplayed||powerDisplayed.owned||powerDisplayed.level!==state.clickLevel+1||state.clickOffer<state.clickLevel+1)return;
+  if(powerTransitioning||!powerDisplayed||powerDisplayed.owned||powerDisplayed.level!==state.clickLevel+1)return;
   const p=purchasePlan(state.clickLevel,state.balance,parseAmount($("power-amount").value));if(!p.count)return;
   state.balance-=p.cost;state.clickLevel+=p.count;state.clickOffer=state.clickLevel;
   checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`CLICK POWER V${state.clickLevel}${p.count>1?` (+${p.count})`:""}`);checkAchievements();
@@ -2547,6 +2556,7 @@ function updateAutoBuyButton(){
 let autoBuyTimer=null;
 function runAutoBuy(){
   if(!state.autoBuy||panel.open||collectionPanel.open||eggPanel.open||hatching)return;
+  try{checkShopUnlocks();updatePowerShop()}catch{}
   if(powerDisplayed&&!powerDisplayed.owned&&!powerTransitioning&&powerDisplayed.level===state.clickLevel+1&&purchasePlan(state.clickLevel,state.balance,parseAmount($("power-amount").value)).count){
     buyPower();
   }
@@ -3268,7 +3278,7 @@ function doRebirth(){
   updateRebirth();
 }
 rbBtn.addEventListener("click",doRebirth);
-const _updateUI=updateUI;
+const _updateUI0=updateUI;const _updateUI=function(){try{checkShopUnlocks()}catch{}_updateUI0()};
 updateUI=function(){
   _updateUI();
   $("power-income").textContent=`+${fmtBig(getClickPower()*equippedMultiplier()*rebirthMult()*clickPerkMult(),true)} MAX/click`;
