@@ -1007,13 +1007,6 @@ body.perf #collection-grid .mut-fx.t-shiny{animation:none}
 
 #inv-pager button:disabled{opacity:.35;cursor:default}
 #inv-pager button:not(:disabled):hover{background:#111!important;color:#fff!important}
-
-/* FIX: keep MAX interactive above every weather/visual overlay (including HEAVENLY). */
-#stage{z-index:100!important;pointer-events:auto!important}
-#max-frame,#max-button,#max-tilt,#max-visual{pointer-events:auto!important}
-#max{pointer-events:none!important}
-#heavenly-white,#heavenly-white *{pointer-events:none!important}
-#max-visual.bounce{animation:maxBounce var(--bounce-ms,650ms) cubic-bezier(.28,1.35,.48,1) both!important;will-change:transform}
 </style>
 <style id="mobile-fix">
 #collection-panel #inv-tools{position:sticky;top:calc(var(--inv-hdr,48px) - 20px);z-index:19;background:#fff;padding:6px 0;border-bottom:2px solid #111}
