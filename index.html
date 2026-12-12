@@ -871,7 +871,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 @keyframes wxBhPulse{0%{transform:rotate(-16deg) scale(1.3);opacity:0}18%{opacity:.95}100%{transform:rotate(-16deg) scale(.22);opacity:0}}
 #wx-card .wx-bhcore{position:absolute;left:50%;top:44%;width:28%;aspect-ratio:3/1;box-sizing:border-box;margin-left:-14%;margin-top:-4.67%;border-radius:50%;border:2px solid rgba(255,214,150,.95);box-shadow:0 0 14px 3px rgba(255,160,80,.65),inset 0 0 12px rgba(255,160,80,.4);transform:rotate(-16deg);animation:wxFogBreath 2.4s ease-in-out infinite alternate}
 #collection-grid .mut-fx.blackhole{background:repeating-radial-gradient(circle at 50% 46%,transparent 0 6%,rgba(255,180,100,.7) 7% 8.2%,transparent 9.2% 15%,rgba(150,100,255,.55) 16% 17.2%,transparent 18.2% 24%),linear-gradient(180deg,rgba(10,0,24,.7),rgba(2,0,8,.55));animation:wxFogBreath 3s ease-in-out infinite alternate}
-.fu-flag{position:absolute;left:2px;bottom:2px;z-index:7;background:#111;color:#ffe08a;border:1px solid #ffe08a;font-size:6px;line-height:1;padding:2px 3px;pointer-events:none;white-space:nowrap}
+.fu-flag{position:absolute;left:4px;top:22px;z-index:7;background:#111;color:#ffe08a;border:1px solid #ffe08a;font-size:6px;line-height:1;padding:2px 3px;pointer-events:none;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#wx-card .wx-petal,#wx-card .wx-sandstreak,#wx-card .wx-ember,#wx-card .wx-bmoon{animation:none!important}}
 #collection-grid .mut-fx.heavenly{background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.9),rgba(255,244,190,.28) 60%,transparent 80%);animation:wxHoly 3s ease-in-out infinite alternate}
 #music-favs{width:min(620px,calc(100vw - 24px))}
@@ -1004,6 +1004,29 @@ body.perf #collection-grid .mut-fx.t-shiny{animation:none}
 
 #inv-pager button:disabled{opacity:.35;cursor:default}
 #inv-pager button:not(:disabled):hover{background:#111!important;color:#fff!important}
+</style>
+<style id="mobile-fix">
+#shop-min-btn{display:none;font:inherit;font-size:11px;padding:6px 10px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;align-self:flex-end}
+body.shop-min #shop>div{display:none!important}
+@media(max-width:1024px){
+  #shop-min-btn{display:block}
+  #max-hud #music-cover,body.shop-visible #max-hud #music-cover{display:block;width:34px;height:34px}
+  body.shop-visible #max-hud #music-title{display:none}
+  #hud-mutations{max-width:100%}
+}
+@media(max-width:760px){
+  body.shop-visible #shop{left:8px;right:8px;width:auto;top:auto;transform:none;bottom:calc(var(--hud-h,110px) + 18px);flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+  body.shop-visible #shop>#shop-min-btn{flex:0 0 auto;margin-left:auto;width:auto}
+  body.shop-visible #shop>div{width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px)}
+  body.shop-visible #shop .shop-card{padding:6px}
+  body.shop-visible #shop .shop-title{font-size:12px;margin-bottom:3px}
+  body.shop-visible #shop .shop-description{font-size:10px;margin-bottom:4px}
+  body.shop-visible #shop .buy-button{padding:6px;font-size:11px}
+  body.three-upgrades:not(.shop-min) #stage{top:28%}
+  body.three-upgrades:not(.shop-min) #max-frame{width:min(420px,70vw,28vh)}
+  body.shop-min #stage{top:40%}
+}
+@media(min-width:761px) and (max-width:1024px){#shop{max-height:calc(100vh - 160px);overflow-y:auto}}
 </style>
 </head>
 <body>
@@ -1203,6 +1226,7 @@ setTimeout(()=>{if(!done)window.bootFail("timeout")},20000);
     <button id="inv-sel-mode" type="button" aria-pressed="false">SELECT</button>
     <button id="inv-sel-all" type="button">SELECT ALL</button>
     <button id="inv-sel-none" type="button">CLEAR</button>
+    <button id="inv-sel-inv" type="button" title="Select everything that is not selected">INVERT</button>
     <button id="inv-fav-sel" type="button">★ FAV</button>
     <button id="inv-unfav-sel" type="button">☆ UNFAV</button>
     <button id="inv-fuse" type="button" title="Select 2 identical MAX, then FUSE" hidden>⚡ FUSE 2</button>
@@ -1294,7 +1318,8 @@ function pickEggType(){
   return keys[0];
 }
 function dbl(){return perk("double")?2:1}
-function clickPerkMult(){return dbl()*(1+.1*perk("power"))}
+function clickPerkMult(){return dbl()*(1+.1*perk("power")+.15*perk("surge")+.02*mastLv())}
+function mastLv(){try{return Math.max(0,Math.min(100,Number(bu.mast)||0))}catch{return 0}}
 function autoPerkMult(){return dbl()*(1+.1*perk("autoboost"))}
 function weatherLuck(){return dbl()*(1+.2*perk("storm"))}
 function eggDelay(){return EGG_DELAY_MIN+Math.floor(Math.random()*(EGG_DELAY_MAX-EGG_DELAY_MIN+1))}
@@ -1543,7 +1568,7 @@ const settingsPanel=$("settings-panel");
 const AUTO_EQUIP_KEY="max_click_simulator_auto_equip";
 let autoEquipNew=read(AUTO_EQUIP_KEY)==="on";
 const autoSlot=$("auto-slot"),powerSlot=$("power-slot"),powerCard=$("power-card"),powerBuy=$("power-buy"),autoBuyToggle=$("auto-buy-toggle");
-function updateShopVisibility(){const visible=!autoSlot.hidden||!powerSlot.hidden;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden)}
+function updateShopVisibility(){const ms=document.getElementById("mast-slot"),mv=!!ms&&!ms.hidden;const visible=!autoSlot.hidden||!powerSlot.hidden||mv;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden);document.body.classList.toggle("three-upgrades",!autoSlot.hidden&&!powerSlot.hidden&&mv)}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 const RAINBOW_CHANCE=.01, GOLD_CHANCE=.05;
 const HIT_MULTIPLIER={normal:1,gold:2,rainbow:5};
@@ -2337,6 +2362,38 @@ function buyPower(){
   state.balance-=p.cost;state.clickLevel+=p.count;state.clickOffer=state.clickLevel;
   checkShopUnlocks();saveGame();updateUI();notify("UPGRADE PURCHASED",`CLICK POWER V${state.clickLevel}${p.count>1?` (+${p.count})`:""}`);checkAchievements();
 }
+
+/* CLICK MASTERY shop card (under CLICK POWER) + phone shop toggle */
+(function(){
+  const MAXL=100,cost=l=>2500*(l+1)*(l+1);
+  const slot=document.createElement("div");slot.id="mast-slot";slot.hidden=true;
+  slot.innerHTML='<div id="mast-card" class="shop-card power-shop-card"><div id="mast-title" class="shop-title"></div><div id="mast-desc" class="shop-description"></div><button id="mast-buy" class="buy-button power-buy-button" type="button"></button></div>';
+  powerSlot.after(slot);
+  const buy=slot.querySelector("#mast-buy");
+  window.updateMastery=function(){
+    const l=mastLv(),show=state.clickLevel>=5||l>0;
+    if(slot.hidden===show){slot.hidden=!show;updateShopVisibility()}
+    if(!show)return;
+    $("mast-title").textContent=`CLICK MASTERY LV ${l}/${MAXL}`;
+    $("mast-desc").textContent=l>=MAXL?"MAXED · +200% MAX / CLICK":`+${l*2}% → +${(l+1)*2}% MAX / CLICK`;
+    if(l>=MAXL){buy.textContent="MAXED";buy.disabled=true;return}
+    const c=cost(l);buy.textContent=`BUY · ${fmt(c)}`;buy.disabled=state.balance<c;
+  };
+  buy.addEventListener("click",()=>{
+    collectAuto(Date.now(),true);
+    const l=mastLv();if(l>=MAXL)return;const c=cost(l);if(state.balance<c)return;
+    state.balance-=c;bu.mast=l+1;saveBU();saveGame();updateUI();
+    notify("UPGRADE PURCHASED",`CLICK MASTERY LV ${l+1}`);
+  });
+  const b=document.createElement("button");b.id="shop-min-btn";b.type="button";
+  const paint=()=>{const m=document.body.classList.contains("shop-min");b.textContent=m?"SHOP ▲":"SHOP ▼";b.setAttribute("aria-pressed",String(m))};
+  try{document.body.classList.toggle("shop-min",localStorage.getItem("max_shop_min")==="1")}catch{}
+  b.addEventListener("click",()=>{const m=document.body.classList.toggle("shop-min");try{localStorage.setItem("max_shop_min",m?"1":"0")}catch{}paint()});
+  shop.prepend(b);paint();
+  const hud=document.getElementById("max-hud");
+  const setH=()=>document.documentElement.style.setProperty("--hud-h",Math.ceil(hud.getBoundingClientRect().height)+"px");
+  if(window.ResizeObserver)new ResizeObserver(setH).observe(hud);setH();addEventListener("resize",setH);
+})();
 function updateAutoBuyButton(){
   autoBuyToggle.setAttribute("aria-pressed",String(state.autoBuy));
   autoBuyToggle.textContent=`AUTO BUY: ${state.autoBuy?"ON":"OFF"}`;
@@ -2633,6 +2690,10 @@ function refreshEquippedCards(){
     else if(!on&&check)check.remove();
   }
 }
+let invLast=null;
+function invPickMark(b,on){const pic=b.querySelector(".collection-picture");if(!pic)return;let pk=pic.querySelector(".inv-pick");if(on&&!pk){pk=document.createElement("span");pk.className="inv-pick";pk.textContent="✓";pic.append(pk)}else if(!on&&pk)pk.remove();b.classList.toggle("inv-selected",on)}
+function invSetSel(b,on){const it=state.inventory.find(i=>String(i.uid)===b.dataset.uid);if(!it||it.fav||it.uid===state.equippedUid)return;on?invSel.add(it.uid):invSel.delete(it.uid);invPickMark(b,on)}
+function syncInvSel(){const set=new Set([...invSel].map(String));for(const b of $("collection-grid").children)invPickMark(b,set.has(b.dataset.uid))}
 function renderCollection(){
   closeInventoryMenu();const grid=$("collection-grid");grid.replaceChildren();
   const allItems=invList();
@@ -2660,7 +2721,7 @@ function renderCollection(){
     if(item.fu){const f=document.createElement("span");f.className="fu-flag";f.textContent="FUSED "+item.fu;picture.append(f)}
     const muts=itemMutations(item);
     if(mutLabels(item).length)button.title="MAX "+item.id+" · "+mutLabels(item).join(" · ");
-    if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;picture.classList.toggle("many-mut",muts.length>2);for(const k of muts.slice(-3)){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");if(k==="bloodmoon"){const bats=document.createElement("span");bats.className="bm-bats";for(let i=0;i<4;i++){const b=document.createElement("span");b.className="bm-bat";b.style.setProperty("--y",(12+Math.random()*68).toFixed(0)+"%");b.style.setProperty("--d",(3.2+Math.random()*2.8).toFixed(2)+"s");b.style.setProperty("--dl",(-Math.random()*4).toFixed(2)+"s");bats.append(b)}fx.append(bats)}picture.append(fx)}}
+    if(muts.length){button.classList.add("mutated");button.style.borderColor=WEATHER_DEFS[muts[muts.length-1]].color;picture.classList.toggle("many-mut",muts.length>2);for(const k of muts.slice(-3)){const fx=document.createElement("span");fx.className="mut-fx "+k;fx.setAttribute("aria-hidden","true");picture.append(fx)}}
     const tiers=itemTiers(item);
     if(tiers.length){button.classList.add("mutated");button.style.borderColor=TIER_DEFS[tiers[tiers.length-1]].color;picture.classList.add("tiered");for(const t of tiers){const fx=document.createElement("span");fx.className="mut-fx t-"+t;fx.setAttribute("aria-hidden","true");picture.append(fx)}const sheen=document.createElement("span");sheen.className="mut-fx t-sheen";sheen.setAttribute("aria-hidden","true");picture.append(sheen)}
     const mult=document.createElement("span");mult.className="inventory-mult";mult.textContent=`x${fmtMultShort(itemMultiplier(item))}`;picture.append(mult);
@@ -2669,9 +2730,12 @@ function renderCollection(){
     if(item.fav){const s=document.createElement("span");s.className="inv-fav";s.textContent="★";picture.append(s)}
     if(invSel.has(item.uid)){button.classList.add("inv-selected");const s=document.createElement("span");s.className="inv-pick";s.textContent="✓";picture.append(s)}
     button.append(picture);button.setAttribute("aria-pressed",String(equipped));
-    button.addEventListener("click",()=>{
+    button.addEventListener("click",e=>{
       if(button.dataset.longPress==="true"){button.dataset.longPress="false";return}
-      if(invSelMode){if(item.fav||item.uid===state.equippedUid){notify("PROTECTED",item.fav?"Favorites can't be selected.":"Equipped MAX can't be selected.");return}invSel.has(item.uid)?invSel.delete(item.uid):invSel.add(item.uid);renderCollection();return}
+      if(invSelMode){if(item.fav||item.uid===state.equippedUid){notify("PROTECTED",item.fav?"Favorites can't be selected.":"Equipped MAX can't be selected.");return}
+        const on=!invSel.has(item.uid);
+        if(e.shiftKey&&invLast&&invLast!==button&&grid.contains(invLast)){const bs=[...grid.children],a=bs.indexOf(invLast),z=bs.indexOf(button);for(let n=Math.min(a,z);n<=Math.max(a,z);n++)invSetSel(bs[n],on)}else invSetSel(button,on);
+        invLast=button;invInfo();return}
       if(item.uid===state.equippedUid)return;
       syncGame();if(equipInventoryItem(item.uid,true)){refreshEquippedCards();notify("EQUIPPED",`MAX ${item.id}`)}
     });
@@ -2705,7 +2769,7 @@ function invInfo(){
   const el=$("inv-sel-info");if(!el)return;
   for(const u of [...invSel])if(!state.inventory.some(i=>i.uid===u&&!i.fav))invSel.delete(u);
   const favs=state.inventory.filter(i=>i.fav).length;
-  el.textContent=(invSelMode?`SELECTED: ${invSel.size} · tap MAX cards to pick · `:"")+`★ ${favs} FAVORITES · ${state.inventory.length} TOTAL`;
+  el.textContent=(invSelMode?`SELECTED: ${invSel.size} · tap MAX cards to pick (SHIFT+click = range) · `:"")+`★ ${favs} FAVORITES · ${state.inventory.length} TOTAL`;
   $("inv-sel-mode").setAttribute("aria-pressed",String(invSelMode));$("inv-fuse").hidden=!perk("fusion");
   $("inv-sel-mode").textContent=invSelMode?"SELECT: ON":"SELECT";
   $("inv-filter").value=invFilter;$("inv-sort").value=invSort;
@@ -2746,9 +2810,10 @@ $("inv-fuse").addEventListener("click",()=>{
   if(collectionPanel.open)renderCollection();
   notify("FUSION!",`MAX ${a.id} · FUSED LV ${best.fu} · x${fmtMultShort(itemMultiplier(best))}`);
 });
-$("inv-sel-mode").addEventListener("click",()=>{invSelMode=!invSelMode;if(!invSelMode)invSel.clear();renderCollection()});
-$("inv-sel-all").addEventListener("click",()=>{invSelMode=true;for(const i of invList())if(!i.fav&&i.uid!==state.equippedUid)invSel.add(i.uid);renderCollection()});
-$("inv-sel-none").addEventListener("click",()=>{invSel.clear();renderCollection()});
+$("inv-sel-mode").addEventListener("click",()=>{invSelMode=!invSelMode;if(!invSelMode)invSel.clear();invLast=null;syncInvSel();invInfo()});
+$("inv-sel-all").addEventListener("click",()=>{invSelMode=true;for(const i of invList())if(!i.fav&&i.uid!==state.equippedUid)invSel.add(i.uid);syncInvSel();invInfo()});
+$("inv-sel-none").addEventListener("click",()=>{invSel.clear();syncInvSel();invInfo()});
+$("inv-sel-inv").addEventListener("click",()=>{invSelMode=true;const nx=[];for(const i of invList())if(!i.fav&&i.uid!==state.equippedUid&&!invSel.has(i.uid))nx.push(i.uid);invSel.clear();for(const u of nx)invSel.add(u);syncInvSel();invInfo()});
 $("inv-fav-sel").addEventListener("click",()=>{const s=new Set(invSel);if(invSelMode&&s.size){invSetFav(s,true);invSel.clear();renderCollection()}else notify("SELECT FIRST","Turn on SELECT and pick MAX cards.")});
 $("inv-unfav-sel").addEventListener("click",()=>{if(invFilter!=="fav"){notify("UNFAV","Set filter to ★ FAVORITES first (unfavorites everything shown), or use right-click / long-press on one MAX.");return}const s=new Set(invList().map(i=>i.uid));if(s.size&&confirm("Unfavorite all "+s.size+" shown MAX?")){invSetFav(s,false)}});
 $("inv-sell-sel").addEventListener("click",()=>invBulk(new Set(invSel),"sell"));
@@ -3036,7 +3101,7 @@ function doRebirth(){
   const headStart=(100+100*perk("start"))*next;
   const start=Math.floor(Math.max(headStart,next>REBIRTH_TIERS?state.balance*.5:0));
   if(!confirm(`REBIRTH ${next}?\n\nYou LOSE: all MAX and Click Power upgrades.\nYou KEEP: inventory, achievements, stats.\nYou GET: permanent x${rbMultShort(1+.5*next)} MAX per click + ${fmt(start)} starting MAX.`))return;
-  bu.rebirths=next;bu.rp=(bu.rp|0)+1;saveBU();
+  bu.rebirths=next;bu.rp=(bu.rp|0)+1;bu.mast=0;saveBU();
   state.balance=start;state.total=plus(state.total,start);
   state.clickLevel=0;state.clickOffer=0;state.eggOfferUntil=0;state.eggMisses=0;
   combo=0;comboDisplay.classList.remove("visible");frenzyUntil=0;
@@ -3052,7 +3117,7 @@ const _updateUI=updateUI;
 updateUI=function(){
   _updateUI();
   $("power-income").textContent=`+${fmtBig(getClickPower()*equippedMultiplier()*rebirthMult()*clickPerkMult(),true)} MAX/click`;
-  updateRebirth();
+  updateRebirth();updateMastery();
 };
 setInterval(updateRebirth,400);updateUI();
 if(!bu.perks||typeof bu.perks!=="object")bu.perks={};
@@ -3067,6 +3132,7 @@ const PERKS=[
  {id:"start",name:"HEAD START",max:5,desc:"+100 starting MAX per rebirth level, per level"},
  {id:"double",name:"DOUBLE FOREVER",max:1,fixed:5,desc:"x2 click, x2 auto, x2 every luck chance (gold, rainbow, lucky, mutation, egg, special, weather) and x2 rain rewards. Forever."},
  {id:"power",name:"CLICK BOOST",max:5,base:2,desc:"+10% MAX per click, per level"},
+ {id:"surge",name:"CLICK SURGE",max:5,base:3,desc:"+15% MAX per click, per level"},
  {id:"autoboost",name:"AUTO BOOST",max:5,base:2,desc:"+10% Auto Clicker income, per level"},
  {id:"mutant",name:"MUTANT MAGNET",max:5,base:2,desc:"+20% mutation MAX drop chance, per level"},
  {id:"storm",name:"STORM CHASER",max:5,base:2,desc:"+20% weather mutation chance, per level"},
