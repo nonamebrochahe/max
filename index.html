@@ -835,35 +835,38 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #collection-grid .mut-fx.autumn{background:radial-gradient(3px 3px at 25% 20%,#f3b34a,transparent),radial-gradient(3px 3px at 70% 50%,#d9822b,transparent),linear-gradient(180deg,rgba(236,150,60,.3),rgba(196,80,28,.25))}
 #collection-grid .mut-fx.hail{background:radial-gradient(3px 3px at 30% 25%,#fff,transparent),radial-gradient(3px 3px at 65% 55%,#d4ecf7,transparent),linear-gradient(180deg,rgba(100,140,175,.35),rgba(170,200,225,.2))}
 #collection-grid .mut-fx.firefly{background:radial-gradient(4px 4px at 28% 30%,#efff9a,transparent),radial-gradient(3px 3px at 72% 60%,#c8f03a,transparent),linear-gradient(180deg,rgba(10,30,20,.45),rgba(30,60,30,.25));animation:wxFogBreath 1.8s ease-in-out infinite alternate}
-/* ===== v3: tornado / eclipse / black hole (rings, no face-blocking discs) ===== */
-#wx-card .wx-tveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,30,36,.7),rgba(84,90,96,.28) 55%,rgba(120,104,80,.32));animation:wxFogBreath 2.4s ease-in-out infinite alternate}
-#wx-card .wx-tfunnel{position:absolute;top:0;bottom:0;left:50%;width:58%;margin-left:-29%;animation:wxTDrift 7s ease-in-out infinite alternate}
-@keyframes wxTDrift{from{transform:translateX(-26%)}to{transform:translateX(26%)}}
-#wx-card .wx-tband{position:absolute;height:7.5%;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(150,158,168,.5),rgba(60,66,74,.58) 70%,rgba(30,34,40,0));box-shadow:inset 0 -2px 3px rgba(20,24,28,.45);animation:wxTBand var(--dur,.9s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
-@keyframes wxTBand{from{transform:translateX(calc(var(--amp,6%)*-1))}to{transform:translateX(var(--amp,6%))}}
-#wx-card .wx-tdust{position:absolute;left:-30%;right:-30%;bottom:-4%;height:22%;background:radial-gradient(ellipse at 50% 100%,rgba(150,120,80,.7),rgba(110,90,64,.3) 55%,transparent 75%);animation:wxFogBreath 1.1s ease-in-out infinite alternate}
-#wx-card .wx-tdeb{position:absolute;left:50%;top:var(--y,50%);width:var(--sz,3px);height:var(--sz,3px);background:#6b5a44;animation:wxTOrb var(--dur,1.2s) linear infinite;animation-delay:var(--dl,0s)}
+/* ===== v4: tornado / eclipse / black hole ===== */
+#wx-card .wx-tveil{position:absolute;inset:0;background:radial-gradient(ellipse at 20% -5%,rgba(14,17,22,.9),transparent 60%),radial-gradient(ellipse at 80% -5%,rgba(14,17,22,.9),transparent 60%),linear-gradient(180deg,rgba(40,45,52,.84),rgba(90,94,98,.55) 60%,rgba(120,100,72,.55));animation:wxFogBreath 2.4s ease-in-out infinite alternate}
+#wx-card .wx-gust.tg{background:linear-gradient(90deg,transparent,rgba(190,196,204,.55),transparent)}
+#wx-card .wx-tfunnel{position:absolute;top:0;bottom:0;left:50%;width:64%;margin-left:-32%;transform-origin:50% 100%;animation:wxTDrift 7s ease-in-out infinite alternate}
+@keyframes wxTDrift{from{transform:translateX(-24%) rotate(-3deg)}to{transform:translateX(24%) rotate(3deg)}}
+#wx-card .wx-tsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#wx-card .wx-tdust{position:absolute;left:-30%;right:-30%;bottom:-4%;height:24%;background:radial-gradient(ellipse at 50% 100%,rgba(160,128,86,.85),rgba(110,90,64,.4) 55%,transparent 75%);animation:wxFogBreath 1.1s ease-in-out infinite alternate}
+#wx-card .wx-tdeb{position:absolute;left:50%;top:var(--y,50%);width:var(--sz,3px);height:var(--sz,3px);background:var(--c,#6b5a44);animation:wxTOrb var(--dur,1.2s) linear infinite;animation-delay:var(--dl,0s)}
 @keyframes wxTOrb{0%{transform:translate(var(--r,20px),0)}25%{transform:translate(0,var(--q,4px))}50%{transform:translate(calc(var(--r,20px)*-1),0)}75%{transform:translate(0,calc(var(--q,4px)*-1))}100%{transform:translate(var(--r,20px),0)}}
-@keyframes wxTwist{from{transform:translateX(-22%) skewX(-5deg)}to{transform:translateX(22%) skewX(5deg)}}
-#collection-grid .mut-fx.tornado{background:linear-gradient(180deg,rgba(26,30,36,.55),rgba(120,104,80,.28));animation:wxFogBreath 1.4s ease-in-out infinite alternate}
-#collection-grid .mut-fx.tornado::after{content:"";position:absolute;left:50%;top:8%;width:44%;height:92%;margin-left:-22%;opacity:.8;background:repeating-linear-gradient(180deg,rgba(150,158,168,.6) 0 6px,rgba(60,66,74,.65) 6px 12px);clip-path:polygon(0 0,100% 0,60% 100%,40% 100%);animation:wxTwist 1.4s ease-in-out infinite alternate}
-#wx-card .wx-eclveil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 118%,rgba(255,130,64,.5),transparent 52%),linear-gradient(180deg,rgba(6,2,22,.72),rgba(34,14,70,.34))}
-#wx-card .wx-eclsun{position:absolute;right:5%;top:4%;width:26%;aspect-ratio:1}
-#wx-card .wx-eclcor{position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.9) 0 15%,rgba(255,190,110,.5) 22%,rgba(150,100,255,.22) 40%,transparent 62%);animation:wxFogBreath 3s ease-in-out infinite alternate}
-#wx-card .wx-eclrays{position:absolute;inset:-70%;border-radius:50%;background:repeating-conic-gradient(rgba(255,236,200,.5) 0 2deg,transparent 2deg 12deg);-webkit-mask:radial-gradient(circle,transparent 0 26%,#000 30%,transparent 64%);mask:radial-gradient(circle,transparent 0 26%,#000 30%,transparent 64%);animation:wxEclSpin 40s linear infinite}
+@keyframes wxTwist{to{background-position:-48px 0,0 0}}
+#collection-grid .mut-fx.tornado{background:linear-gradient(180deg,rgba(26,30,36,.75),rgba(120,104,80,.4));animation:wxFogBreath 1.4s ease-in-out infinite alternate}
+#collection-grid .mut-fx.tornado::after{content:"";position:absolute;left:50%;top:6%;width:56%;height:94%;margin-left:-28%;background:repeating-linear-gradient(172deg,transparent 0 5px,rgba(255,255,255,.25) 5px 6px,rgba(0,0,0,.3) 6px 8px),linear-gradient(90deg,#20242a,#939da9 50%,#20242a);clip-path:polygon(0 0,100% 0,92% 18%,82% 40%,70% 62%,60% 82%,55% 100%,45% 100%,40% 82%,30% 62%,18% 40%,8% 18%);animation:wxTwist .8s linear infinite}
+#wx-card .wx-eclveil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 118%,rgba(255,130,64,.6),transparent 55%),linear-gradient(180deg,rgba(4,2,16,.92),rgba(24,10,52,.74) 60%,rgba(60,26,40,.58))}
+#wx-card .wx-eclsun{position:absolute;right:15%;top:12%;width:24%;aspect-ratio:1}
+#wx-card .wx-eclcor{position:absolute;inset:-90%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,200,.95) 0 34%,rgba(255,200,120,.55) 38%,rgba(190,130,255,.22) 56%,transparent 74%);animation:wxFogBreath 3s ease-in-out infinite alternate}
+#wx-card .wx-eclrays{position:absolute;inset:-90%;border-radius:50%;background:repeating-conic-gradient(rgba(255,236,200,.4) 0 2deg,transparent 2deg 11deg);-webkit-mask:radial-gradient(circle,transparent 0 33%,#000 40%,transparent 72%);mask:radial-gradient(circle,transparent 0 33%,#000 40%,transparent 72%);animation:wxEclSpin 60s linear infinite}
+#wx-card .wx-eclrays.b{background:repeating-conic-gradient(from 5deg,rgba(255,220,170,.35) 0 1.2deg,transparent 1.2deg 7deg);animation-duration:90s;animation-direction:reverse}
 @keyframes wxEclSpin{to{transform:rotate(360deg)}}
-#wx-card .wx-eclbody{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fffbe0,#ffd98a 70%)}
-#wx-card .wx-eclmoon{position:absolute;inset:0;border-radius:50%;background:#040108;animation:wxEclMoon 9s ease-in-out infinite alternate}
-@keyframes wxEclMoon{0%{transform:translateX(-62%)}55%,100%{transform:translateX(0)}}
-#wx-card .wx-eclring{position:absolute;inset:-1px;border-radius:50%;border:2px solid rgba(255,238,200,.95);box-shadow:0 0 12px 3px rgba(255,210,140,.8),inset 0 0 8px rgba(255,210,140,.5);animation:wxFogBreath 2.4s ease-in-out infinite alternate}
+#wx-card .wx-eclbody{position:absolute;inset:0;border-radius:50%;background:#fff6d6;box-shadow:0 0 14px 4px rgba(255,220,150,.8)}
+#wx-card .wx-eclmoon{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 36%,#0d0718,#020005 70%);animation:wxEclMoon 12s ease-in-out infinite alternate}
+@keyframes wxEclMoon{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+#wx-card .wx-eclring{position:absolute;inset:-1px;border-radius:50%;border:1.5px solid rgba(255,236,200,.9);box-shadow:0 0 10px 2px rgba(255,210,140,.7);animation:wxFogBreath 2.4s ease-in-out infinite alternate}
+#wx-card .wx-ecldiawrap{position:absolute;inset:0;animation:wxEclSpin 18s linear infinite}
+#wx-card .wx-ecldia{position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(255,240,200,.95),0 0 24px 10px rgba(255,200,120,.6);animation:wxFogBreath 1.2s ease-in-out infinite alternate}
 #wx-card .wx-eclstar{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.2;animation:wxTwk 2.4s ease-in-out infinite;animation-delay:var(--dl,0s)}
 @keyframes wxTwk{50%{opacity:1}}
-#collection-grid .mut-fx.eclipse{background:radial-gradient(circle at 80% 18%,#050208 0 6.5%,rgba(255,238,196,.95) 7% 8.5%,rgba(255,190,110,.5) 10% 14%,rgba(140,90,240,.28) 22%,transparent 40%),radial-gradient(ellipse at 50% 118%,rgba(255,130,64,.5),transparent 55%),linear-gradient(180deg,rgba(20,6,50,.5),rgba(4,0,12,.3));animation:wxFogBreath 3s ease-in-out infinite alternate}
-#wx-card .wx-bhveil{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(120,60,255,.22),rgba(2,0,8,.74) 78%)}
+#collection-grid .mut-fx.eclipse{background:radial-gradient(circle at 74% 24%,#050208 0 6.5%,rgba(255,238,196,.95) 7% 8.5%,rgba(255,190,110,.5) 10% 14%,rgba(140,90,240,.28) 22%,transparent 40%),radial-gradient(ellipse at 50% 118%,rgba(255,130,64,.55),transparent 55%),linear-gradient(180deg,rgba(8,2,24,.8),rgba(4,0,12,.5));animation:wxFogBreath 3s ease-in-out infinite alternate}
+#wx-card .wx-bhveil{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(70,30,150,.35),rgba(2,0,8,.88) 78%)}
 #wx-card .wx-bhring{position:absolute;left:50%;top:44%;width:var(--w,80%);aspect-ratio:3/1;box-sizing:border-box;margin-left:calc(var(--w,80%)/-2);margin-top:calc(var(--w,80%)/-6);border-radius:50%;border:var(--t,2px) solid transparent;border-top-color:rgba(255,200,120,.95);border-bottom-color:rgba(150,90,255,.8);border-left-color:rgba(255,140,70,.5);border-right-color:rgba(120,70,255,.4);box-shadow:0 0 10px rgba(255,150,70,.4),inset 0 0 10px rgba(140,80,255,.3);opacity:0;animation:wxBhPulse 4.5s ease-in infinite;animation-delay:var(--dl,0s)}
 @keyframes wxBhPulse{0%{transform:rotate(-16deg) scale(1.3);opacity:0}18%{opacity:.95}100%{transform:rotate(-16deg) scale(.22);opacity:0}}
 #wx-card .wx-bhcore{position:absolute;left:50%;top:44%;width:28%;aspect-ratio:3/1;box-sizing:border-box;margin-left:-14%;margin-top:-4.67%;border-radius:50%;border:2px solid rgba(255,214,150,.95);box-shadow:0 0 14px 3px rgba(255,160,80,.65),inset 0 0 12px rgba(255,160,80,.4);transform:rotate(-16deg);animation:wxFogBreath 2.4s ease-in-out infinite alternate}
-#collection-grid .mut-fx.blackhole{background:repeating-radial-gradient(circle at 50% 46%,transparent 0 6%,rgba(255,180,100,.7) 7% 8.2%,transparent 9.2% 15%,rgba(150,100,255,.55) 16% 17.2%,transparent 18.2% 24%),linear-gradient(180deg,rgba(10,0,24,.45),rgba(2,0,8,.3));animation:wxFogBreath 3s ease-in-out infinite alternate}
+#collection-grid .mut-fx.blackhole{background:repeating-radial-gradient(circle at 50% 46%,transparent 0 6%,rgba(255,180,100,.7) 7% 8.2%,transparent 9.2% 15%,rgba(150,100,255,.55) 16% 17.2%,transparent 18.2% 24%),linear-gradient(180deg,rgba(10,0,24,.7),rgba(2,0,8,.55));animation:wxFogBreath 3s ease-in-out infinite alternate}
 .fu-flag{position:absolute;left:2px;bottom:2px;z-index:7;background:#111;color:#ffe08a;border:1px solid #ffe08a;font-size:6px;line-height:1;padding:2px 3px;pointer-events:none;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#wx-card .wx-petal,#wx-card .wx-sandstreak,#wx-card .wx-ember,#wx-card .wx-bmoon{animation:none!important}}
 #collection-grid .mut-fx.heavenly{background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.9),rgba(255,244,190,.28) 60%,transparent 80%);animation:wxHoly 3s ease-in-out infinite alternate}
@@ -4440,13 +4443,15 @@ function buildFx(k,layer,weather){
     for(let i=0;i<(weather?16:8);i++)layer.append(el("wx-ffly",{left:rand(3,96)+"%",top:rand(20,92)+"%","--sz":rand(3,6)+"px","--dur":rand(2,4.5)+"s","--dl":(-rand(0,4))+"s"}));
   }else if(k==="tornado"){
     const f=el("wx-tfunnel");
-    for(let i=0;i<12;i++){const u=i/11,w=100-u*84;f.append(el("wx-tband",{top:(6+u*80)+"%",width:w+"%",left:((100-w)/2)+"%","--amp":(7-u*3)+"%","--dur":(.7+u*.5).toFixed(2)+"s","--dl":(-i*.13).toFixed(2)+"s"}))}
-    for(let i=0;i<14;i++){const y=rand(12,90);f.append(el("wx-tdeb",{"--y":y+"%","--r":(rand(.6,1.15)*(10+(100-y)*.36)).toFixed(1)+"px","--q":rand(2,5).toFixed(1)+"px","--sz":rand(2,4).toFixed(1)+"px","--dur":rand(.8,1.6).toFixed(2)+"s","--dl":(-rand(0,1.6)).toFixed(2)+"s"}))}
-    f.append(el("wx-tdust"));layer.append(el("wx-tveil"),f);
+    f.innerHTML='<svg class="wx-tsvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wxTg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#1c2025"/><stop offset=".3" stop-color="#5d6671"/><stop offset=".5" stop-color="#939da9"/><stop offset=".72" stop-color="#4f5762"/><stop offset="1" stop-color="#181b20"/></linearGradient><clipPath id="wxTc"><path d="M9 3C29 26 41 58 47 98L53 98C59 58 71 26 91 3Z"/></clipPath><linearGradient id="wxTf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".16" stop-color="#fff"/></linearGradient><mask id="wxTm"><rect width="100" height="100" fill="url(#wxTf)"/></mask><pattern id="wxTp" width="24" height="3.4" patternUnits="userSpaceOnUse"><path d="M0 1.6Q6 .2 12 1.6T24 1.6" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".55"/><path d="M0 3Q6 1.6 12 3T24 3" fill="none" stroke="#000" stroke-opacity=".26" stroke-width=".7"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="-24 0" dur=".7s" repeatCount="indefinite"/></pattern></defs><g mask="url(#wxTm)"><path d="M3 3C24 30 39 62 45 99L55 99C61 62 76 30 97 3Z" fill="rgba(120,128,138,.4)" style="filter:blur(2px)"/><g clip-path="url(#wxTc)" style="filter:blur(.5px)"><rect width="100" height="100" fill="url(#wxTg)" opacity=".94"/><rect width="100" height="100" fill="url(#wxTp)"/></g></g></svg>';
+    for(let i=0;i<16;i++){const y=rand(12,90);f.append(el("wx-tdeb",{"--y":y+"%","--r":(rand(.6,1.15)*(12+(100-y)*.4)).toFixed(1)+"px","--q":rand(2,5).toFixed(1)+"px","--sz":rand(2,4.5).toFixed(1)+"px","--dur":rand(.8,1.6).toFixed(2)+"s","--dl":(-rand(0,1.6)).toFixed(2)+"s","--c":["#4a4f55","#7a6446","#5a4c3a"][i%3]}))}
+    f.append(el("wx-tdust"));layer.append(el("wx-tveil"));
+    for(let i=0;i<2;i++)layer.append(el("wx-gust tg",{top:rand(10,80)+"%",animationDelay:rand(0,2)+"s",animationDuration:rand(.9,1.6)+"s"}));
+    layer.append(f);
   }else if(k==="eclipse"){
-    const s=el("wx-eclsun");s.append(el("wx-eclcor"),el("wx-eclrays"),el("wx-eclbody"),el("wx-eclmoon"),el("wx-eclring"));
-    layer.append(el("wx-eclveil"),s);
-    for(let i=0;i<7;i++)layer.append(el("wx-eclstar",{left:rand(4,66)+"%",top:rand(4,44)+"%","--dl":(-rand(0,3)).toFixed(2)+"s"}));
+    layer.append(el("wx-eclveil"));
+    for(let i=0;i<8;i++)layer.append(el("wx-eclstar",{left:rand(4,64)+"%",top:rand(4,50)+"%","--dl":(-rand(0,3)).toFixed(2)+"s"}));
+    if(curMuts.has("eclipse")){const s=el("wx-eclsun");s.append(el("wx-eclcor"),el("wx-eclrays"),el("wx-eclrays b"),el("wx-eclbody"),el("wx-eclmoon"),el("wx-eclring"));const dw=el("wx-ecldiawrap");dw.append(el("wx-ecldia"));s.append(dw);layer.append(s)}
   }else if(k==="blackhole"){
     layer.append(el("wx-bhveil"));
     for(let i=0;i<5;i++)layer.append(el("wx-bhring",{"--w":(66+i*22)+"%","--dl":(-i*.9).toFixed(2)+"s","--t":(1.5+i*.35).toFixed(2)+"px"}));
@@ -4484,7 +4489,7 @@ function buildCard(muts,w,tier){
   setLook();
 }
 window.wxCardSync=function(force){
-  document.body.classList.toggle("wx-night",fxOn&&["rainy","stormy","aurora","meteor"].includes(WX.type)&&WX.level>.3);
+  document.body.classList.toggle("wx-night",fxOn&&["rainy","stormy","aurora","meteor","bloodmoon","firefly","eclipse","blackhole","tornado","hail"].includes(WX.type)&&WX.level>.3);
   const it=equippedItem(),muts=it?itemMutations(it):[],tiers=it?itemTiers(it):[],w=cardWeather(),sig=(it?it.uid:0)+"|"+muts.join(",")+"|"+tiers.join(",")+"|"+w+"|"+fxOn;
   if(!force&&sig===lastSig)return;
   lastSig=sig;curMuts=new Set(muts);curTier=tiers;buildCard(muts,w,tiers);ensureLoop();
@@ -4661,28 +4666,32 @@ function drawBlackHole(t,dt,lv){
   fctx.globalAlpha=1;
 }
 function drawEclipse(t,dt,lv){
-  const R=Math.min(W,H)*.075,cx=W*.78,cy=Math.max(R*2.4,H*.17),off=Math.sin(t*.32)*R*2.3,tot=clamp(1-Math.abs(off)/(R*1.6),0,1),pu=.5+.5*Math.sin(t*.9);
-  bctx.fillStyle=`rgba(4,0,14,${(.45+.2*tot)*lv})`;bctx.fillRect(0,0,W,H);
+  const own=typeof curMuts!=="undefined"&&curMuts.has("eclipse"),R=Math.min(W,H)*.075,cx=W*.78,cy=Math.max(R*2.4,H*.17),ph=(t%30)/30,
+    sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},
+    off=R*2.3*((1-sm(0,.28,ph))*-1+sm(.72,1,ph))+Math.sin(t*.7)*R*.05,tot=clamp(1-Math.abs(off)/(R*1.9),0,1),pu=.5+.5*Math.sin(t*.9);
+  bctx.fillStyle=`rgba(4,0,14,${(.5+.25*tot)*lv})`;bctx.fillRect(0,0,W,H);
   bctx.globalCompositeOperation="lighter";
   const hz=bctx.createRadialGradient(W*.5,H*1.08,0,W*.5,H*1.08,W*.75);
   hz.addColorStop(0,`rgba(255,120,60,${(.18+.3*tot)*lv})`);hz.addColorStop(.5,`rgba(210,70,110,${(.08+.12*tot)*lv})`);hz.addColorStop(1,"rgba(120,40,160,0)");
   bctx.fillStyle=hz;bctx.fillRect(0,0,W,H);
-  const cg=bctx.createRadialGradient(cx,cy,R*.8,cx,cy,R*(3.2+1.8*tot));
-  cg.addColorStop(0,`rgba(255,236,190,${(.35+.55*tot)*lv})`);cg.addColorStop(.3,`rgba(255,170,100,${(.12+.2*tot)*lv})`);cg.addColorStop(1,"rgba(120,70,220,0)");
-  bctx.fillStyle=cg;bctx.fillRect(0,0,W,H);
-  bctx.fillStyle=`rgba(255,246,214,${.95*lv})`;bctx.beginPath();bctx.arc(cx,cy,R,0,6.283);bctx.fill();
-  bctx.save();bctx.translate(cx,cy);bctx.rotate(t*.03);
-  for(let i=0;i<32;i++){
-    const len=R*(1.8+1.9*(.5+.5*Math.sin(i*2.7+t*.8))+1.2*tot),rg=bctx.createLinearGradient(0,R*.9,0,R+len);bctx.rotate(Math.PI/16);
-    rg.addColorStop(0,`rgba(255,232,190,${(.1+.28*tot)*lv})`);rg.addColorStop(1,"rgba(255,200,140,0)");
-    bctx.fillStyle=rg;bctx.beginPath();bctx.moveTo(-R*.09,R*.9);bctx.lineTo(R*.09,R*.9);bctx.lineTo(R*.012,R+len);bctx.lineTo(-R*.012,R+len);bctx.fill();
+  if(!own){
+    const cg=bctx.createRadialGradient(cx,cy,R*.8,cx,cy,R*(3+2*tot));
+    cg.addColorStop(0,`rgba(255,236,190,${(.3+.55*tot)*lv})`);cg.addColorStop(.3,`rgba(255,170,100,${(.1+.2*tot)*lv})`);cg.addColorStop(1,"rgba(120,70,220,0)");
+    bctx.fillStyle=cg;bctx.fillRect(0,0,W,H);
+    bctx.fillStyle=`rgba(255,246,214,${.95*lv})`;bctx.beginPath();bctx.arc(cx,cy,R,0,6.283);bctx.fill();
+    bctx.save();bctx.translate(cx,cy);bctx.rotate(t*.03);
+    for(let i=0;i<32;i++){
+      const len=R*(1.8+1.9*(.5+.5*Math.sin(i*2.7+t*.8))+1.2*tot),rg=bctx.createLinearGradient(0,R*.9,0,R+len);bctx.rotate(Math.PI/16);
+      rg.addColorStop(0,`rgba(255,232,190,${(.06+.3*tot)*lv})`);rg.addColorStop(1,"rgba(255,200,140,0)");
+      bctx.fillStyle=rg;bctx.beginPath();bctx.moveTo(-R*.09,R*.9);bctx.lineTo(R*.09,R*.9);bctx.lineTo(R*.012,R+len);bctx.lineTo(-R*.012,R+len);bctx.fill();
+    }
+    bctx.restore();bctx.globalCompositeOperation="source-over";
+    bctx.globalAlpha=lv;bctx.fillStyle="#04010a";bctx.beginPath();bctx.arc(cx+off,cy,R*1.01,0,6.283);bctx.fill();bctx.globalAlpha=1;
+    bctx.globalCompositeOperation="lighter";
+    bctx.strokeStyle=`rgba(255,240,205,${(.2+.65*tot)*lv})`;bctx.lineWidth=1.5+2*tot;bctx.beginPath();bctx.arc(cx,cy,R*1.02,0,6.283);bctx.stroke();
+    if(tot>.7){const k=(tot-.7)/.3*(.6+.4*pu),a=t*.5,dx=cx+Math.cos(a)*R,dy=cy+Math.sin(a)*R,dg=bctx.createRadialGradient(dx,dy,0,dx,dy,R*.9);
+      dg.addColorStop(0,`rgba(255,255,255,${.95*k*lv})`);dg.addColorStop(1,"rgba(255,230,180,0)");bctx.fillStyle=dg;bctx.fillRect(dx-R,dy-R,R*2,R*2)}
   }
-  bctx.restore();bctx.globalCompositeOperation="source-over";
-  bctx.globalAlpha=lv;bctx.fillStyle="#04010a";bctx.beginPath();bctx.arc(cx+off,cy,R*1.01,0,6.283);bctx.fill();bctx.globalAlpha=1;
-  bctx.globalCompositeOperation="lighter";
-  bctx.strokeStyle=`rgba(255,240,205,${(.25+.6*tot)*lv})`;bctx.lineWidth=1.5+2*tot;bctx.beginPath();bctx.arc(cx,cy,R*1.02,0,6.283);bctx.stroke();
-  if(tot>.7){const k=(tot-.7)/.3*(.6+.4*pu),dx=cx+Math.cos(-.8)*R,dy=cy+Math.sin(-.8)*R,dg=bctx.createRadialGradient(dx,dy,0,dx,dy,R*.9);
-    dg.addColorStop(0,`rgba(255,255,255,${.95*k*lv})`);dg.addColorStop(1,"rgba(255,230,180,0)");bctx.fillStyle=dg;bctx.fillRect(dx-R,dy-R,R*2,R*2)}
   bctx.globalCompositeOperation="source-over";
   const want=Math.round(44*lv);fctx.fillStyle="#fff";
   for(let i=0;i<want;i++){
