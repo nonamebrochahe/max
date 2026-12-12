@@ -1009,6 +1009,8 @@ body.perf #collection-grid .mut-fx.t-shiny{animation:none}
 #inv-pager button:not(:disabled):hover{background:#111!important;color:#fff!important}
 </style>
 <style id="mobile-fix">
+#collection-panel #inv-tools{position:sticky;top:calc(var(--inv-hdr,48px) - 20px);z-index:19;background:#fff;padding:6px 0;border-bottom:2px solid #111}
+@media(max-width:600px){#collection-panel #inv-tools{top:calc(var(--inv-hdr,48px) - 13px);max-height:34vh;overflow-y:auto}}
 body.lite *,body.lite *::before,body.lite *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scroll-behavior:auto!important}
 body.lite #collection-grid .mut-fx,body.lite #max-effect,body.lite .hatch-shell-piece{display:none!important}
 body.lite #treasure-banner.on{box-shadow:none}
@@ -1026,6 +1028,9 @@ body.lite #treasure-banner.on{box-shadow:none}
   #hud-mutations{max-width:100%}
 }
 @media(max-width:760px){
+  #shop{pointer-events:none}
+  #shop>*{pointer-events:auto}
+  #egg-shop-btn{left:auto!important;right:8px!important;top:96px!important;bottom:auto!important;width:auto!important;padding:6px 10px!important;font-size:11px!important}
   body.shop-visible #shop{left:8px;right:8px;width:auto;top:auto;transform:none;bottom:calc(var(--hud-h,110px) + 18px);flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:5px}
   body.shop-visible #shop>#shop-min-btn{flex:0 0 auto;margin-left:auto;width:auto}
   body.shop-visible #shop>div{width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px)}
@@ -1443,7 +1448,7 @@ function cleanMutations(raw){
   return WEATHER_ORDER.filter(k=>out.includes(k)).length===out.length?out:out;
 }
 function itemMutations(item){return item&&Array.isArray(item.m)?item.m:[]}
-const FE_IDS=[14,21,22,23,25];
+const FE_IDS=[14,21,22,23,25,50,51,52,53,54,55,56,57,58,59];
 const FE_MULT=2;
 function itemMutMult(item){let m=1;for(const k of itemMutations(item))m*=WEATHER_DEFS[k].mult;for(const t of itemTiers(item))m*=TIER_DEFS[t].mult;return Math.round(m*100)/100}
 function itemMultiplier(item){const fe=item&&item.fe?FE_MULT:1;return Math.round(getMaxMeta(item.id).multiplier*itemMutMult(item)*fe*fuseMult(item)*100)/100}
@@ -2518,6 +2523,15 @@ function buyPower(){
   setTimeout(tick,1500);setInterval(tick,1000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
   addEventListener("pagehide",()=>{tick();saveBU();saveGame()});
+})();
+
+/* inventory: keep the tool/tab buttons visible while scrolling (sits right under the sticky header) */
+(function(){
+  const dlg=document.getElementById("collection-panel"),hdr=dlg&&dlg.querySelector(".panel-header");
+  if(!hdr)return;
+  const set=()=>dlg.style.setProperty("--inv-hdr",Math.ceil(hdr.getBoundingClientRect().height)+"px");
+  if(window.ResizeObserver)new ResizeObserver(set).observe(hdr);
+  dlg.addEventListener("toggle",set);set();
 })();
 function updateAutoBuyButton(){
   autoBuyToggle.setAttribute("aria-pressed",String(state.autoBuy));
