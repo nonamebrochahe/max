@@ -1061,6 +1061,30 @@ body.lite #treasure-banner.on{box-shadow:none}
     overflow-y:auto;overflow-x:hidden;justify-content:flex-start}
 }
 </style>
+
+<style id="heavenly-weather-reliability-fix">
+/* Keep the Heavenly intro visibly animated, including reduced-motion/performance modes. */
+#heavenly-white .h-scene{animation:hQuake .85s steps(2,end) infinite!important}
+#heavenly-white .h-glow{animation:hBreathe 2.8s ease-in-out infinite alternate!important}
+#heavenly-white .h-rays{animation:hSpin 30s linear infinite,hRayPulse 2.2s ease-in-out infinite alternate!important}
+#heavenly-white .h-angel{animation:hFly var(--d,7s) linear infinite!important}
+#heavenly-white .h-feather{animation:hFall var(--d,5s) linear infinite!important}
+#max.heavenly-hit{animation:heavenlyMaxHit 1.25s cubic-bezier(.16,1,.3,1) both!important;transform-origin:50% 55%;will-change:transform,filter}
+@keyframes heavenlyMaxHit{
+  0%{transform:scale(1) rotate(0);filter:brightness(1) drop-shadow(0 0 0 #fff)}
+  18%{transform:scale(.72) rotate(-8deg);filter:brightness(2.1) drop-shadow(0 0 18px #fff2b0)}
+  42%{transform:scale(1.24) rotate(7deg);filter:brightness(2.4) drop-shadow(0 0 38px #ffe9a1)}
+  66%{transform:scale(.94) rotate(-3deg);filter:brightness(1.6) drop-shadow(0 0 24px #fff)}
+  84%{transform:scale(1.08) rotate(1deg);filter:brightness(1.25) drop-shadow(0 0 16px #ffe9a1)}
+  100%{transform:scale(1) rotate(0);filter:brightness(1) drop-shadow(0 0 0 #fff)}
+}
+@media(prefers-reduced-motion:reduce){
+  #heavenly-white .h-scene,#heavenly-white .h-glow,#heavenly-white .h-rays,
+  #heavenly-white .h-angel,#heavenly-white .h-feather{animation-duration:1ms!important;animation-iteration-count:1!important}
+  #max.heavenly-hit{animation:heavenlyMaxHit 1.25s cubic-bezier(.16,1,.3,1) both!important}
+}
+</style>
+
 </head>
 <body>
 <div id="aero-bg" aria-hidden="true">
@@ -1818,12 +1842,18 @@ function rollWeatherMutation(){
     return true;
   }
   const have=itemMutations(item);if(have.includes(w))return false;
-  const def=WEATHER_DEFS[w];if(Math.random()>=def.chance*weatherLuck()*(NEW_WX.has(w)?1+.25*perk("skyeye"):1))return false;
+  const def=WEATHER_DEFS[w];
+  /* HEAVENLY is a one-time guaranteed reward: the first MAX click during
+     active Heavenly weather grants the mutation instead of relying on 1/10,000 RNG. */
+  const heavenlyGuaranteed=w==="heavenly";
+  if(!heavenlyGuaranteed&&Math.random()>=def.chance*weatherLuck()*(NEW_WX.has(w)?1+.25*perk("skyeye"):1))return false;
   item.m=WEATHER_ORDER.filter(k=>k===w||have.includes(k));
   saveGame();
-  restartAnimation(maxImage,"mutation-pop");
+  restartAnimation(maxImage,heavenlyGuaranteed?"heavenly-hit":"mutation-pop");
   if(window.wxCardSync)window.wxCardSync(true);
-  notify(`${def.label} MUTATION!`,`MAX ${item.id} · x${def.mult} PERMANENT · TOTAL x${fmtMult(itemMultiplier(item))}`);
+  notify(`${def.label} MUTATION!`,heavenlyGuaranteed
+    ?`MAX ${item.id} · x${def.mult} PERMANENT · GUARANTEED HEAVENLY REWARD · TOTAL x${fmtMult(itemMultiplier(item))}`
+    :`MAX ${item.id} · x${def.mult} PERMANENT · TOTAL x${fmtMult(itemMultiplier(item))}`);
   playRareCue("rainbow");
   updateUI();checkAchievements();
   if(collectionPanel.open)renderCollection();
@@ -2681,7 +2711,10 @@ function clickMax(){
   animateHit();
 }
 maxButton.addEventListener("pointerdown",e=>{if(e.button===0||e.pointerType!=="mouse"){if(e.pointerType==="mouse"){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur()}clickMax()}});maxButton.addEventListener("click",e=>{if(e.detail===0)clickMax()});maxImage.addEventListener("dragstart",e=>e.preventDefault());
-maxImage.addEventListener("animationend",e=>{if(e.animationName==="moonArrive")maxImage.classList.remove("moon-arrive")});
+maxImage.addEventListener("animationend",e=>{
+  if(e.animationName==="moonArrive")maxImage.classList.remove("moon-arrive");
+  if(e.animationName==="heavenlyMaxHit")maxImage.classList.remove("heavenly-hit");
+});
 const tilt=$("max-tilt");
 function trackCard(e){
   if(reducedMotion.matches)return;
