@@ -1508,15 +1508,26 @@ function updateFeFlag(){
   if(!f){f=document.createElement("span");f.id="fe-flag";f.className="fe-flag";f.textContent="FIRST EDITION";visual.append(f)}
 }
 async function assignFirstEdition(inv){
-  if(!inv||!FE_IDS.includes(inv.id)||!sbCurrentUser())return;
-  if(state.inventory.some(i=>i.id===inv.id&&i.fe))return;
+  if(!inv||!FE_IDS.includes(inv.id))return;
+  if(!sbCurrentUser()){
+    if(inv.id===105)notify("FIRST EDITION", "MAX 105 found! Sign in to claim one of the first 3 global First Editions.");
+    return;
+  }
   try{
-    const slot=Number(await sbRequest("/rest/v1/rpc/claim_first_edition",{method:"POST",body:JSON.stringify({p_max_id:inv.id})}));
+    // Always ask the server. A local/cloud FE flag must never block the global atomic claim.
+    const raw=await sbRequest("/rest/v1/rpc/claim_first_edition",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_max_id:inv.id})});
+    const slot=Number(raw);
     if(slot>0){
       for(const i of state.inventory)if(i.id===inv.id&&i!==inv)delete i.fe;
       inv.fe=slot;saveGame();updateUI();if(collectionPanel.open)renderCollection();updateFeFlag();
+      if(inv.id===105)notify("MAX 105 FIRST EDITION",`GLOBAL SLOT #${slot} OF 3 — CLAIMED!`);
+    }else if(inv.id===105){
+      notify("MAX 105", "The first 3 global First Editions have already been claimed.");
     }
-  }catch{}
+  }catch(err){
+    console.error("First Edition claim failed:",err);
+    if(inv.id===105)notify("FIRST EDITION ERROR", "Could not claim globally. Check Supabase SQL setup and sign-in.");
+  }
 }
 async function syncFirstEditions(){
   if(!sbCurrentUser())return;
