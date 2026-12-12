@@ -1046,6 +1046,11 @@ body.lite #treasure-banner.on{box-shadow:none}
   body.shop-visible #shop{top:auto!important;transform:none!important;bottom:calc(var(--hud-h,110px) + 18px)!important;max-height:calc(100vh - var(--hud-h,110px) - 90px);max-height:calc(100dvh - var(--hud-h,110px) - 90px);overflow-y:auto;overflow-x:hidden;justify-content:flex-end}
 }
 @media(max-height:480px){#max-hud #music-cover,body.shop-visible #max-hud #music-cover{display:none}}
+/* LAYERS: every button sits above the HUD / album cover */
+#max-hud{z-index:15}
+#max-hud #music-cover{position:relative;z-index:1}
+#egg-offer,#rebirth-btn,#perk-btn,#egg-shop-btn,#trade-btn,#wx-fc-btn,#ol-account-btn{z-index:17}
+#shop{z-index:18!important}
 </style>
 </head>
 <body>
@@ -1615,8 +1620,9 @@ function saveGame(){
   const latest=parseSave(getSavedRaw());
   state.revision=plus(Math.max(state.revision,asInt(latest?.revision)),1);
   const raw=JSON.stringify(snapshot());
-  const mainOK=write(STORAGE_KEY,raw),backupOK=write(BACKUP_KEY,raw);
-  if(mainOK||backupOK){lastSavedRaw=raw;write(OLD_STORAGE_KEY,state.balance)}
+  let mainOK=write(STORAGE_KEY,raw),backupOK=write(BACKUP_KEY,raw);
+  if(!mainOK&&!backupOK){try{localStorage.removeItem("max_click_simulator_pre_cloud_backup");localStorage.removeItem("max_click_simulator_conflict_backup")}catch{}mainOK=write(STORAGE_KEY,raw);backupOK=write(BACKUP_KEY,raw)}
+  lastSavedRaw=raw;if(mainOK||backupOK)write(OLD_STORAGE_KEY,state.balance);
   saveWarning=!mainOK||!backupOK;
   const status=$("save-status");status.textContent=mainOK&&backupOK?"SAVE: OK":mainOK||backupOK?"SAVE: PARTIAL":"SAVE: FAILED";status.classList.toggle("error",saveWarning);
   return mainOK||backupOK;
@@ -1715,7 +1721,7 @@ function addInventoryItem(id){
   let uid=Math.max(1,asInt(state.nextInventoryUid,1));
   while(state.inventory.some(item=>item.uid===uid))uid++;
   state.nextInventoryUid=uid+1;
-  const item={uid,id};state.inventory.push(item);
+  const item={uid,id};state.inventory.push(item);window.__invFocusUid=uid;
   if(isEggMax(id))state.eggCollection.push(id);
   return item;
 }
@@ -2835,7 +2841,15 @@ function invSetSel(b,on){const it=state.inventory.find(i=>String(i.uid)===b.data
 function syncInvSel(){const set=new Set([...invSel].map(String));for(const b of $("collection-grid").children)invPickMark(b,set.has(b.dataset.uid))}
 function renderCollection(){
   closeInventoryMenu();const grid=$("collection-grid");grid.replaceChildren();
-  const allItems=invList();
+  let allItems=invList();
+  if(!collectionPanel.open&&window.__invFocusUid!=null){
+    const fu=window.__invFocusUid;window.__invFocusUid=null;
+    if(state.inventory.some(i=>i.uid===fu)){
+      let ix=allItems.findIndex(i=>i.uid===fu);
+      if(ix<0){invFilter="all";try{localStorage.setItem("max_inv_filter","all")}catch{}allItems=invList();ix=allItems.findIndex(i=>i.uid===fu)}
+      if(ix>=0){invPage=Math.floor(ix/INV_PAGE_SIZE);window.__invScrollUid=fu}
+    }
+  }
   const pageCount=Math.max(1,Math.ceil(allItems.length/INV_PAGE_SIZE));
   invPage=Math.max(0,Math.min(invPage,pageCount-1));
   let pager=$("inv-pager");
@@ -2940,8 +2954,8 @@ $("inv-fuse").addEventListener("click",()=>{
   const a=list[0],lv=a.fu|0;
   if(list.some(i=>i.id!==a.id||(i.fu|0)!==lv)){notify("FUSE","Both must be the same MAX number and the same fusion level.");return}
   if(lv>=FUSE_MAX){notify("FUSE","Max fusion level reached.");return}
-  const best=list.slice().sort((x,y)=>itemMultiplier(y)-itemMultiplier(x))[0],mutN=list.filter(itemHasMut).length;
-  if(!confirm(`FUSE 2x MAX ${a.id} into 1 MAX ${a.id} (FUSED LV ${lv+1}, x${fmtMultShort(itemMultiplier(best)*1.5)})?\nIt keeps the best one's mutations.${mutN>1?"\n⚠ The other mutations are lost!":""}`))return;
+  const best=list.find(i=>i.fe)||list.slice().sort((x,y)=>itemMultiplier(y)-itemMultiplier(x))[0],mutN=list.filter(itemHasMut).length;
+  if(!confirm(`FUSE 2x MAX ${a.id} into 1 MAX ${a.id} (FUSED LV ${lv+1}, x${fmtMultShort(itemMultiplier(best)*1.5)})?\n${best.fe?"FIRST EDITION card stays (it keeps its own mutations).":"It keeps the best one's mutations."}${mutN>1?"\n⚠ The other mutations are lost!":""}`))return;
   for(const i of list)if(i!==best&&isEggMax(i.id)){const ei=state.eggCollection.indexOf(i.id);if(ei>=0)state.eggCollection.splice(ei,1)}
   const rm=new Set(list.map(i=>i.uid));
   state.inventory=state.inventory.filter(i=>!rm.has(i.uid)||i===best);
@@ -2961,7 +2975,9 @@ $("inv-sell-nofav").addEventListener("click",()=>invBulk(new Set(state.inventory
 $("inv-filter").addEventListener("change",e=>{invFilter=e.target.value;invPage=0;try{localStorage.setItem("max_inv_filter",invFilter)}catch{}renderCollection()});
 $("inv-sort").addEventListener("change",e=>{invSort=e.target.value;invPage=0;try{localStorage.setItem("max_inv_sort",invSort)}catch{}renderCollection()});
 $("inventory-context-fav").addEventListener("click",()=>{const uid=contextItemUid;closeInventoryMenu();if(uid===null)return;const it=state.inventory.find(e=>e.uid===uid);if(!it)return;invSetFav(new Set([uid]),!it.fav)});
-function openCollection(){if(eggPanel.open||panel.open)return;syncGame();renderCollection();if(!collectionPanel.open)collectionPanel.showModal()}
+function openCollection(){if(eggPanel.open||panel.open)return;syncGame();renderCollection();if(!collectionPanel.open)collectionPanel.showModal();
+  const su=window.__invScrollUid;window.__invScrollUid=null;
+  if(su!=null)setTimeout(()=>{const el=$("collection-grid").querySelector('[data-uid="'+su+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:"center"})},80)}
 function rollCollectible(type){const pool=eggPool(type);let r=Math.random()*pool.reduce((sum,item)=>sum+item.weight,0);for(const item of pool){r-=item.weight;if(r<0)return item}return pool.at(-1)}
 function buildEggShellPieces(type){
   const shellImg=(EGGS[type||eggType]||EGGS.rainbow).egg;
@@ -3895,7 +3911,7 @@ async function csPush(){
       }
     }catch{}
   }
-  const pushAt=new Date().toISOString(),pushRaw=lastSavedRaw||JSON.stringify(snapshot());
+  const pushAt=new Date().toISOString(),pushRaw=JSON.stringify(snapshot());
   await sbRequest(`${CS_TABLE}?on_conflict=user_id`,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:id,save:pushRaw,updated_at:pushAt,reset_at:lastGlobalReset||null})});
   csLastCloudAt=pushAt;try{csLastFp=csFp(parseSave(pushRaw))}catch{}
   if(fresh){
@@ -6512,6 +6528,22 @@ setInterval(()=>{sync().catch(()=>{})},1800);
 setTimeout(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()}catch{}},3000);
 setInterval(()=>{try{if(typeof syncFirstEditions==="function")syncFirstEditions()}catch{}},30000);
 setTimeout(()=>{try{if(window.bootReady)window.bootReady()}catch{}},500);
+(function(){
+  var userOpen=false,btn=document.getElementById("shop-min-btn");
+  if(!btn)return;
+  btn.addEventListener("click",function(e){if(e.isTrusted)setTimeout(function(){userOpen=!document.body.classList.contains("shop-min")},0)});
+  function hit(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}
+  function check(){
+    if(innerWidth>1024||userOpen)return;
+    var shop=document.getElementById("shop"),fr=document.getElementById("max-frame");
+    if(!shop||shop.hidden||!fr||document.body.classList.contains("shop-min"))return;
+    var s=shop.getBoundingClientRect(),f=fr.getBoundingClientRect();
+    if(hit(s,{left:f.left+8,right:f.right-8,top:f.top+8,bottom:f.bottom-8})){
+      document.body.classList.add("shop-min");btn.textContent="SHOP \u25B2";btn.setAttribute("aria-pressed","true");
+    }
+  }
+  setInterval(check,700);addEventListener("resize",function(){setTimeout(check,200)});
+})();
 window.addEventListener("load",()=>{try{if(window.bootReady)window.bootReady()}catch{}});
 </script>
 <div id="aero-fx" aria-hidden="true"></div>
