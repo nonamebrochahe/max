@@ -1496,7 +1496,7 @@ function cleanMutations(raw){
   return WEATHER_ORDER.filter(k=>out.includes(k)).length===out.length?out:out;
 }
 function itemMutations(item){return item&&Array.isArray(item.m)?item.m:[]}
-const FE_IDS=[14,21,22,23,25,50,51,52,53,54,55,56,57,58,59,105];
+const FE_IDS=MAX_IDS;
 const FE_MULT=2;
 function itemMutMult(item){let m=1;for(const k of itemMutations(item))m*=WEATHER_DEFS[k].mult;for(const t of itemTiers(item))m*=TIER_DEFS[t].mult;return Math.round(m*100)/100}
 function itemMultiplier(item){const fe=item&&item.fe?FE_MULT:1;return Math.round(getMaxMeta(item.id).multiplier*itemMutMult(item)*fe*fuseMult(item)*100)/100}
@@ -1505,7 +1505,8 @@ function updateFeFlag(){
   if(!visual)return;
   let f=$("fe-flag");
   if(!it||!it.fe){if(f)f.remove();return}
-  if(!f){f=document.createElement("span");f.id="fe-flag";f.className="fe-flag";f.textContent="FIRST EDITION";visual.append(f)}
+  if(!f){f=document.createElement("span");f.id="fe-flag";f.className="fe-flag";visual.append(f)}
+  f.textContent=`FIRST EDITION #${it.fe}`;
 }
 async function assignFirstEdition(inv){
   if(!inv||!FE_IDS.includes(inv.id))return;
@@ -1526,7 +1527,7 @@ async function assignFirstEdition(inv){
     }
   }catch(err){
     console.error("First Edition claim failed:",err);
-    if(inv.id===105)notify("FIRST EDITION ERROR", "Could not claim globally. Check Supabase SQL setup and sign-in.");
+    if(inv.id===105)notify("FIRST EDITION ERROR", String(err&&err.message||err).slice(0,150));
   }
 }
 async function syncFirstEditions(){
@@ -1554,7 +1555,10 @@ async function syncFirstEditions(){
       }
     }
     if(changed){saveGame();updateUI();if(collectionPanel.open)renderCollection();updateFeFlag()}
-  }catch{}
+  }catch(err){
+    console.error("First Edition sync failed:",err);
+    if(state.inventory.some(i=>i.id===105)&&!window.__feSyncErrorShown){window.__feSyncErrorShown=true;notify("FIRST EDITION SYNC ERROR",String(err&&err.message||err).slice(0,150));}
+  }
 }
 function itemSellValue(item){return Math.floor(getMaxMeta(item.id).sellValue*itemMutMult(item)*fuseMult(item)*(1+.1*perk("merchant")))}
 function fmtMult(n){return String(Math.round(n*100)/100)}
@@ -1562,7 +1566,7 @@ function fmtMultShort(n){n=Number(n)||1;return n<1000?String(Math.round(n*100)/1
 function mutWarn(item){const m=mutLabels(item);return m.length?`\n\nThis MAX has permanent mutations: ${m.join(", ")}`:""}
 function equippedItem(){return state.inventory.find(i=>i.uid===state.equippedUid)||null}
 function equippedMultiplier(){const it=equippedItem();return it?itemMultiplier(it):getMaxMeta(currentImage).multiplier}
-const MAX_FILES={14:"maxspecialcard1.png",101:"max101.jpeg",102:"max102.jpeg",103:"max103.jpeg",104:"max104.jpeg",105:"max105.jpeg",32:"max32.jpeg",35:"sly1.jpeg",50:"max50.jpeg",51:"max51.jpeg",52:"max52.jpeg",53:"max53.jpeg",54:"max54.jpeg",55:"max55.jpeg",56:"max11.png",57:"max12.png",58:"max13.png",59:"maxspecialcard1.png"};
+const MAX_FILES={14:"maxspecialcard1.png",101:"max101.png",102:"max102.png",103:"max103.png",104:"max104.png",105:"max105.png",32:"max32.jpeg",35:"sly1.jpeg",50:"max50.jpeg",51:"max51.jpeg",52:"max52.jpeg",53:"max53.jpeg",54:"max54.jpeg",55:"max55.jpeg",56:"max11.png",57:"max12.png",58:"max13.png",59:"maxspecialcard1.png"};
 function maxSrc(id){return MAX_FILES[id]||`max${id}.png`}
 const EGG_MAXES=EGGS.rainbow.pool;
 const LIMIT = Number.MAX_VALUE;
