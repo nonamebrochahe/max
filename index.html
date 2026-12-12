@@ -1009,6 +1009,11 @@ body.perf #collection-grid .mut-fx.t-shiny{animation:none}
 #inv-pager button:not(:disabled):hover{background:#111!important;color:#fff!important}
 </style>
 <style id="mobile-fix">
+#treasure-banner{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:19;padding:6px 12px;border:3px solid #111;background:#ffe08a;color:#111;font-size:12px;font-weight:bold;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis}
+#treasure-banner.on{box-shadow:0 0 14px 3px rgba(255,200,60,.9);animation:trPulse 1.4s ease-in-out infinite alternate}
+#treasure-banner.soon{background:#fff;font-size:11px}
+@keyframes trPulse{from{box-shadow:0 0 6px 1px rgba(255,200,60,.6)}to{box-shadow:0 0 20px 6px rgba(255,200,60,1)}}
+@media(max-width:760px){#treasure-banner{top:56px;font-size:11px;padding:5px 8px}}
 #shop-min-btn{display:none;font:inherit;font-size:11px;padding:6px 10px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;align-self:flex-end}
 body.shop-min #shop>div{display:none!important}
 @media(max-width:1024px){
@@ -1327,7 +1332,25 @@ function pickEggType(){
   for(const k of keys){r-=EGGS[k].offerWeight;if(r<0)return k}
   return keys[0];
 }
-function dbl(){return perk("double")?2:1}
+/* TREASURE HOUR: x5 everything, Sat 15:00-17:00 and Sun 13:00-15:00 (GMT+3, Türkiye) */
+const TREASURE_WIN=[[6,900,1020],[0,780,900]];
+function treasureInfo(now=Date.now()){
+  const H=36e5,D=864e5,base=Math.floor((now+3*H)/D)*D-3*H,day=new Date(now+3*H).getUTCDay();
+  let next=null;
+  for(let off=0;off<=7;off++){
+    const wd=(day+off)%7;
+    for(const [w,a,b] of TREASURE_WIN){
+      if(w!==wd)continue;
+      const st=base+off*D+a*6e4,en=base+off*D+b*6e4;
+      if(now>=st&&now<en)return {active:true,start:st,end:en};
+      if(st>now&&(!next||st<next))next=st;
+    }
+  }
+  return {active:false,next};
+}
+let _trC={t:0,v:1};
+function treasureMult(){const n=Date.now();if(n-_trC.t>1000){_trC={t:n,v:treasureInfo(n).active?5:1}}return _trC.v}
+function dbl(){return (perk("double")?2:1)*treasureMult()}
 function clickPerkMult(){return dbl()*(1+.1*perk("power")+.15*perk("surge")+.02*mastLv())}
 function mastLv(){try{return Math.max(0,Math.min(100,Number(bu.mast)||0))}catch{return 0}}
 function autoPerkMult(){return dbl()*(1+.1*perk("autoboost"))}
@@ -1578,7 +1601,7 @@ const settingsPanel=$("settings-panel");
 const AUTO_EQUIP_KEY="max_click_simulator_auto_equip";
 let autoEquipNew=read(AUTO_EQUIP_KEY)==="on";
 const autoSlot=$("auto-slot"),powerSlot=$("power-slot"),powerCard=$("power-card"),powerBuy=$("power-buy"),autoBuyToggle=$("auto-buy-toggle");
-function updateShopVisibility(){const ms=document.getElementById("mast-slot"),mv=!!ms&&!ms.hidden;const visible=!autoSlot.hidden||!powerSlot.hidden||mv;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden);document.body.classList.toggle("three-upgrades",!autoSlot.hidden&&!powerSlot.hidden&&mv)}
+function updateShopVisibility(){const cnt=[autoSlot,powerSlot,document.getElementById("mast-slot"),document.getElementById("idle-slot")].filter(x=>x&&!x.hidden).length;const visible=cnt>0;shop.hidden=!visible;document.body.classList.toggle("shop-visible",visible);document.body.classList.toggle("two-upgrades",!autoSlot.hidden&&!powerSlot.hidden);document.body.classList.toggle("three-upgrades",cnt>=3)}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 const RAINBOW_CHANCE=.01, GOLD_CHANCE=.05;
 const HIT_MULTIPLIER={normal:1,gold:2,rainbow:5};
@@ -2404,6 +2427,71 @@ function buyPower(){
   const setH=()=>document.documentElement.style.setProperty("--hud-h",Math.ceil(hud.getBoundingClientRect().height)+"px");
   if(window.ResizeObserver)new ResizeObserver(setH).observe(hud);setH();addEventListener("resize",setH);
 })();
+
+/* TREASURE HOUR banner */
+(function(){
+  const el=document.createElement("div");el.id="treasure-banner";el.hidden=true;
+  el.title="TREASURE HOUR x5: Saturday 15:00-17:00 and Sunday 13:00-15:00 (GMT+3, Türkiye)";
+  document.body.append(el);
+  const f=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+  let was=null;
+  function tick(){
+    const n=Date.now(),i=treasureInfo(n);
+    if(i.active){el.hidden=false;el.className="on";el.textContent=`💰 TREASURE HOUR x5 · ${f(i.end-n)} LEFT`}
+    else if(i.next&&i.next-n<36e5){el.hidden=false;el.className="soon";el.textContent=`TREASURE HOUR x5 STARTS IN ${f(i.next-n)}`}
+    else el.hidden=true;
+    if(was!==null&&was!==i.active){
+      _trC.t=0;
+      notify(i.active?"TREASURE HOUR!":"TREASURE HOUR OVER",i.active?"x5 on EVERYTHING until it ends!":"See you next time.");
+      try{updateUI()}catch{}
+    }
+    was=i.active;
+  }
+  tick();setInterval(tick,1000);
+})();
+
+/* MAX MINER: passive MAX per second, keeps earning while the game is closed (up to 24h) */
+(function(){
+  const MAXL=100,DAY=864e5,cost=l=>10000*(l+1)*(l+1);
+  const lv=()=>{try{return Math.max(0,Math.min(MAXL,Number(bu.idle)||0))}catch{return 0}};
+  const rate=l=>l*(1+.1*getClickPower())*equippedMultiplier()*autoPerkMult()*rebirthMult();
+  const slot=document.createElement("div");slot.id="idle-slot";slot.hidden=true;
+  slot.innerHTML='<div id="idle-card" class="shop-card power-shop-card"><div id="idle-title" class="shop-title"></div><div id="idle-desc" class="shop-description"></div><button id="idle-buy" class="buy-button power-buy-button" type="button"></button></div>';
+  document.getElementById("mast-slot").after(slot);
+  const buy=slot.querySelector("#idle-buy");
+  window.updateIdle=function(){
+    const l=lv(),show=state.clickLevel>=10||l>0;
+    if(slot.hidden===show){slot.hidden=!show;updateShopVisibility()}
+    if(!show)return;
+    $("idle-title").textContent=`MAX MINER LV ${l}/${MAXL}`;
+    $("idle-desc").textContent=l>=MAXL?`${fmt(Math.floor(rate(l)))} MAX/SEC · WORKS OFFLINE`:`${fmt(Math.floor(rate(l)))} → ${fmt(Math.floor(rate(l+1)))} MAX/SEC · WORKS OFFLINE`;
+    if(l>=MAXL){buy.textContent="MAXED";buy.disabled=true;return}
+    const c=cost(l);buy.textContent=`BUY · ${fmt(c)}`;buy.disabled=state.balance<c;
+  };
+  let acc=0,lastSave=0;
+  function tick(){
+    const l=lv();if(!l)return;
+    const now=Date.now(),t0=Number(bu.idleT)||now,dt=Math.max(0,Math.min(now-t0,DAY));
+    bu.idleT=now;if(dt<=0)return;
+    const raw=rate(l)*dt/1000+acc,whole=Math.floor(raw);acc=raw-whole;
+    if(whole>0){
+      const g=Math.min(whole,LIMIT-state.balance);
+      if(g>0){state.balance+=g;state.total=plus(state.total,g)}
+      if(dt>60000&&g>0)notify("WELCOME BACK",`MAX MINER earned +${fmt(g)} MAX while you were away`);
+      updateUI();
+      if(now-lastSave>4000||dt>60000){lastSave=now;saveBU();saveGame();checkAchievements()}
+    }
+  }
+  buy.addEventListener("click",()=>{
+    const l=lv();if(l>=MAXL)return;const c=cost(l);if(state.balance<c)return;
+    tick();
+    state.balance-=c;bu.idle=l+1;if(!bu.idleT)bu.idleT=Date.now();saveBU();saveGame();updateUI();
+    notify("UPGRADE PURCHASED",`MAX MINER LV ${l+1}`);
+  });
+  setTimeout(tick,1500);setInterval(tick,1000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+  addEventListener("pagehide",()=>{tick();saveBU();saveGame()});
+})();
 function updateAutoBuyButton(){
   autoBuyToggle.setAttribute("aria-pressed",String(state.autoBuy));
   autoBuyToggle.textContent=`AUTO BUY: ${state.autoBuy?"ON":"OFF"}`;
@@ -3111,7 +3199,7 @@ function doRebirth(){
   const headStart=(100+100*perk("start"))*next;
   const start=Math.floor(Math.max(headStart,next>REBIRTH_TIERS?state.balance*.5:0));
   if(!confirm(`REBIRTH ${next}?\n\nYou LOSE: all MAX and Click Power upgrades.\nYou KEEP: inventory, achievements, stats.\nYou GET: permanent x${rbMultShort(1+.5*next)} MAX per click + ${fmt(start)} starting MAX.`))return;
-  bu.rebirths=next;bu.rp=(bu.rp|0)+1;bu.mast=0;saveBU();
+  bu.rebirths=next;bu.rp=(bu.rp|0)+1;bu.mast=0;bu.idle=0;bu.idleT=0;saveBU();
   state.balance=start;state.total=plus(state.total,start);
   state.clickLevel=0;state.clickOffer=0;state.eggOfferUntil=0;state.eggMisses=0;
   combo=0;comboDisplay.classList.remove("visible");frenzyUntil=0;
@@ -3127,7 +3215,7 @@ const _updateUI=updateUI;
 updateUI=function(){
   _updateUI();
   $("power-income").textContent=`+${fmtBig(getClickPower()*equippedMultiplier()*rebirthMult()*clickPerkMult(),true)} MAX/click`;
-  updateRebirth();updateMastery();
+  updateRebirth();updateMastery();updateIdle();
 };
 setInterval(updateRebirth,400);updateUI();
 if(!bu.perks||typeof bu.perks!=="object")bu.perks={};
