@@ -43,7 +43,7 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 @keyframes slideFromRight{0%{opacity:0;transform:translateX(calc(100% + 30px))}75%{opacity:1;transform:translateX(-5px)}100%{opacity:1;transform:translateX(0)}}
 @keyframes slideToRight{to{opacity:0;transform:translateX(calc(100% + 30px))}}
 .shop-title{font-size:18px;line-height:1.3;margin-bottom:8px}.shop-description{font-size:13px;color:#555;margin-bottom:12px}.buy-button{display:block;width:100%;padding:9px 6px;border:2px solid #000;background:#fff;color:#111;font-size:15px;overflow-wrap:anywhere}.buy-button:disabled{cursor:default;border-color:#999;color:#777}.shop-card.owned .buy-button{background:#111;color:#fff;border-color:#111}
-#notification{position:fixed;top:85px;left:50%;transform:translate(-50%,-15px);width:max-content;max-width:calc(100vw - 30px);padding:12px 20px;background:#fff;border:3px solid #000;text-align:center;opacity:0;pointer-events:none;transition:opacity 180ms,transform 180ms;z-index:30}#notification.visible{opacity:1;transform:translate(-50%,0)}#notification-title{font-size:14px;margin-bottom:5px}#notification-text{font-size:20px}
+#notification{position:fixed;top:85px;left:50%;transform:translate(-50%,-15px);width:max-content;max-width:calc(100vw - 30px);padding:12px 20px;background:#fff;border:3px solid #000;text-align:center;opacity:0;pointer-events:none;transition:opacity 180ms,transform 180ms;z-index:30}#notification.visible{opacity:1;transform:translate(-50%,0)}#notification[popover]{right:auto;bottom:auto;margin:0;height:auto;overflow:visible;color:inherit}#notification-title{font-size:14px;margin-bottom:5px}#notification-text{font-size:20px}
 #achievements-panel{width:min(480px,calc(100vw - 30px));max-height:80vh;padding:20px;background:#fff;color:#111;border:4px solid #000;font-family:inherit;overflow-y:auto}#achievements-panel[open]{animation:panelOpen 220ms ease}#achievements-panel::backdrop{background:rgba(0,0,0,.25)}@keyframes panelOpen{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 .panel-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:3px solid #111}.panel-header h2{font-weight:normal;font-size:22px;margin:0}#close-achievements{background:#fff;color:#111;border:2px solid #111;padding:5px 10px;font-size:18px}#achievement-summary{margin:15px 0 8px;font-size:15px}#progress-bar{height:10px;border:2px solid #111;margin-bottom:20px}#progress-fill{height:100%;width:0;background:#111;transition:width 250ms}#statistics{display:grid;gap:7px;border:2px solid #111;padding:12px;margin-bottom:20px;font-size:13px}.stat-row{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}#achievement-list{display:flex;flex-direction:column;gap:9px}.achievement{border:2px solid #111;padding:12px}.achievement.locked{opacity:.38;border-style:dashed}.achievement-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.achievement-status{font-size:10px;white-space:nowrap}.achievement-description{font-size:12px;margin-top:7px;line-height:1.3;color:#555}
 @media (min-width:761px) and (max-width:900px){#top-controls .control-button{flex:1 1 0;width:0}#top-controls #achievements-button{flex:1.4 1 0;width:0}#top-controls #collection-button{flex:1.2 1 0;width:0}#music-volume-control,#sfx-volume-control{flex:1.2 1 0;width:0}}
@@ -532,8 +532,10 @@ body{user-select:none}button{font-family:inherit;border-radius:0;cursor:pointer;
 #max-hud,#combo{background:transparent!important;box-shadow:none!important}
 #max-hud,#combo{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
 body.wx-night #max-hud,body.wx-night #combo{text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000}
-body.wx-night #max-hud span:not(.error),body.wx-night #combo{color:#fff!important}
+body.wx-night #max-hud span:not(.error):not(.hud-mut-chip),body.wx-night #combo{color:#fff!important}
+.hud-mut-chip{color:#111!important;text-shadow:none!important}
 body.wx-on #max-hud,body.wx-on #combo{text-shadow:none}
+body.wx-on:not(.wx-night) #max-hud,body.wx-on:not(.wx-night) #combo{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
 .buy-amount-row .amt-max{font:inherit;font-size:11px;padding:4px 6px;border:2px solid #111;background:#fff;color:#111;cursor:pointer}
 .buy-amount-row .amt-max:hover,.buy-amount-row .amt-max[aria-pressed="true"]{background:#111;color:#fff}
 #perk-summary{font-size:12px;line-height:1.5;margin:0 0 12px;padding:8px;border:2px dashed #111}
@@ -1165,7 +1167,7 @@ setTimeout(()=>{if(!done)window.bootFail("timeout")},20000);
 <div id="auto-slot" hidden><div id="shop-card" class="shop-card"><div id="shop-title" class="shop-title"></div><div id="shop-description" class="shop-description"></div><label class="buy-amount-row" for="auto-amount">BUY AMOUNT <input id="auto-amount" class="buy-amount" type="text" value="" placeholder="99" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Auto Clicker buy amount" title="Enter a whole number or MAX"></label><button id="buy-button" class="buy-button" type="button"></button></div></div>
 <div id="power-slot" hidden><div id="power-card" class="shop-card power-shop-card"><div id="power-title" class="shop-title"></div><div id="power-description" class="shop-description"></div><label class="buy-amount-row" for="power-amount">AMOUNT <input id="power-amount" class="buy-amount" type="text" value="" placeholder="99" autocomplete="off" spellcheck="false" maxlength="20" aria-label="Click Power buy amount" title="Enter a whole number or MAX"><button id="power-max" class="amt-max" type="button" aria-pressed="false" title="Toggle MAX / 1">MAX</button></label><button id="power-buy" class="buy-button power-buy-button" type="button"></button></div></div>
 </div>
-<div id="notification" role="status"><div id="notification-title"></div><div id="notification-text"></div></div>
+<div id="notification" role="status" popover="manual"><div id="notification-title"></div><div id="notification-text"></div></div>
 <dialog id="settings-panel" class="egg-dialog" aria-labelledby="settings-title">
   <div class="panel-header"><h2 id="settings-title">SETTINGS</h2><button id="close-settings" type="button" aria-label="Close settings">X</button></div>
   <div class="settings-body">
@@ -2186,7 +2188,7 @@ function notify(title,message){
   if(notices.length>=3){notices.length=0;notices.push(["MANY UPDATES","CHECK ACHIEVEMENTS"]);if(noticeTimer===null)nextNotice();return}
   notices.push([title,message]);if(noticeTimer===null)nextNotice();
 }
-function nextNotice(){const n=notices.shift();if(!n){$("notification").classList.remove("visible");noticeTimer=null;return}$("notification-title").textContent=n[0];$("notification-text").textContent=n[1];$("notification").classList.add("visible");noticeTimer=setTimeout(()=>{$("notification").classList.remove("visible");noticeTimer=setTimeout(nextNotice,200)},2400)}
+function nextNotice(){const e=$("notification"),n=notices.shift();if(!n){e.classList.remove("visible");noticeTimer=null;setTimeout(()=>{if(noticeTimer===null&&!e.classList.contains("visible")){try{e.hidePopover()}catch{}}},260);return}$("notification-title").textContent=n[0];$("notification-text").textContent=n[1];try{if(e.matches(":popover-open"))e.hidePopover();e.showPopover()}catch{}e.classList.add("visible");noticeTimer=setTimeout(()=>{$("notification").classList.remove("visible");noticeTimer=setTimeout(nextNotice,200)},2400)}
 const ACHIEVEMENTS=[
 ["first_max","YOO WELCOME MAX","Click MAX for the first time.",s=>s.manual>=1,5],
 ["ten_max","MAX IS HOTTT","Earn 10 MAX in total.",s=>s.total>=10,10],
@@ -2731,7 +2733,7 @@ function invSetFav(uids,v){let n=0;for(const i of state.inventory)if(uids.has(i.
 $("inv-fuse").addEventListener("click",()=>{
   if(!perk("fusion")){notify("LOCKED","Buy MAX FUSION (30 RP) in REBIRTH PERKS.");return}
   const eq=state.equippedUid,list=state.inventory.filter(i=>invSel.has(i.uid)&&!i.fav&&i.uid!==eq);
-  if(list.length!==2){notify("FUSE","Turn SELECT on and pick exactly 2 identical MAX (not favorite / equipped).");return}
+  if(list.length!==2){notify("FUSE","Pick exactly 2 identical MAX (picked "+list.length+"). SELECT must be ON. Favorites and the equipped MAX can't be fused.");return}
   const a=list[0],lv=a.fu|0;
   if(list.some(i=>i.id!==a.id||(i.fu|0)!==lv)){notify("FUSE","Both must be the same MAX number and the same fusion level.");return}
   if(lv>=FUSE_MAX){notify("FUSE","Max fusion level reached.");return}
@@ -4493,7 +4495,7 @@ function buildCard(muts,w,tier){
 }
 window.wxCardSync=function(force){
   document.body.classList.toggle("wx-on",!!(fxOn&&WX.type&&WX.level>.3));
-  document.body.classList.toggle("wx-night",fxOn&&["rainy","stormy","aurora","meteor","bloodmoon","firefly","eclipse","blackhole","tornado","hail"].includes(WX.type)&&WX.level>.3);
+  document.body.classList.toggle("wx-night",fxOn&&["aurora","meteor","bloodmoon","firefly","eclipse","blackhole"].includes(WX.type)&&WX.level>.3);
   const it=equippedItem(),muts=it?itemMutations(it):[],tiers=it?itemTiers(it):[],w=cardWeather(),sig=(it?it.uid:0)+"|"+muts.join(",")+"|"+tiers.join(",")+"|"+w+"|"+fxOn;
   if(!force&&sig===lastSig)return;
   lastSig=sig;curMuts=new Set(muts);curTier=tiers;buildCard(muts,w,tiers);ensureLoop();
