@@ -1009,6 +1009,9 @@ body.perf #collection-grid .mut-fx.t-shiny{animation:none}
 #inv-pager button:not(:disabled):hover{background:#111!important;color:#fff!important}
 </style>
 <style id="mobile-fix">
+body.lite *,body.lite *::before,body.lite *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scroll-behavior:auto!important}
+body.lite #collection-grid .mut-fx,body.lite #max-effect,body.lite .hatch-shell-piece{display:none!important}
+body.lite #treasure-banner.on{box-shadow:none}
 #treasure-banner{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:19;padding:6px 12px;border:3px solid #111;background:#ffe08a;color:#111;font-size:12px;font-weight:bold;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis}
 #treasure-banner.on{box-shadow:0 0 14px 3px rgba(255,200,60,.9);animation:trPulse 1.4s ease-in-out infinite alternate}
 #treasure-banner.soon{background:#fff;font-size:11px}
@@ -1216,6 +1219,7 @@ setTimeout(()=>{if(!done)window.bootFail("timeout")},20000);
     <label id="sfx-volume-control" for="sfx-volume"><span>SFX</span><input id="sfx-volume" type="range" min="0" max="100" step="1" value="70" aria-label="Sound effects volume"><span id="sfx-volume-value">70%</span></label>
     <button id="auto-equip-toggle" class="settings-toggle" type="button" aria-pressed="false">AUTO EQUIP NEW MAX: OFF</button>
     <button id="weather-fx-toggle" class="settings-toggle" type="button" aria-pressed="true">WEATHER EFFECTS: ON</button>
+    <button id="lite-toggle" class="settings-toggle" type="button" aria-pressed="false">LITE MODE (LESS LAG): OFF</button>
     <button id="abbrev-toggle" class="settings-toggle" type="button" aria-pressed="true">SHORT NUMBERS (K/M/B/T/Qa): ON</button>
     <button id="qol-quick" class="settings-toggle" type="button" aria-pressed="false">QUICK EGG HATCH: OFF</button>
     <button id="qol-perf" class="settings-toggle" type="button" aria-pressed="false">PERFORMANCE MODE (TABLET): OFF</button>
@@ -1310,20 +1314,18 @@ const EGG_DELAY_MIN=300000, EGG_DELAY_MAX=600000;
 const EGGS={
   silver:{shop:true,label:"SILVER EGG",fallback:"SILVER<br>EGG",price:25000,offerWeight:35,ad:"silveregg.png",egg:"silveregg.png",
     pool:[{id:5,weight:18},{id:6,weight:18},{id:7,weight:14},{id:8,weight:14},{id:9,weight:8},{id:10,weight:8},{id:32,weight:20}]},
-  rainbow:{shop:false,label:"RAINBOW EGG",fallback:"RAINBOW<br>MAX EGG",price:EGG_PRICE,offerWeight:45,ad:"rainbowmaxeggad.png",egg:"rainbowmaxegg.png",
-    pool:[{id:11,weight:60},{id:12,weight:30},{id:13,weight:10}]},
+  rainbow:{shop:false,label:"RAINBOW EGG",fallback:"RAINBOW<br>MAX EGG",price:2000000000,offerWeight:45,rainbowChance:.05,ad:"rainbowmaxeggad.png",egg:"rainbowmaxegg.png",
+    pool:[{id:56,weight:600},{id:57,weight:290},{id:58,weight:109},{id:59,weight:1}]},
   gold:{shop:true,label:"GOLD EGG",fallback:"GOLD<br>EGG",price:250000,offerWeight:20,ad:"goldegg.png",egg:"goldegg.png",
     pool:[{id:33,weight:30},{id:34,weight:10},{id:32,weight:14},{id:9,weight:23},{id:10,weight:23}]},
   red:{shop:true,label:"RED EGG",fallback:"RED<br>EGG",price:20000000,offerWeight:6,ad:"redegg.png",egg:"redegg.png",
     pool:[{id:21,weight:26},{id:22,weight:26},{id:23,weight:22},{id:25,weight:22},{id:14,weight:4},{id:34,weight:6}]},
   green:{shop:true,label:"GREEN EGG",fallback:"GREEN<br>EGG",price:150000000,offerWeight:3,ad:"greenegg.png",egg:"greenegg.png",
-    pool:[{id:50,weight:600},{id:52,weight:540},{id:53,weight:440},{id:54,weight:269},{id:55,weight:150},{id:51,weight:1}]},
-  rainbow2:{shop:true,label:"RAINBOW EGG 2ND EDITION",fallback:"RAINBOW<br>EGG 2",price:2000000000,offerWeight:1,rainbowChance:.05,ad:"rainbowmaxeggad.png",egg:"rainbowmaxegg.png",
-    pool:[{id:56,weight:600},{id:57,weight:290},{id:58,weight:109},{id:59,weight:1}]}
+    pool:[{id:50,weight:600},{id:52,weight:540},{id:53,weight:440},{id:54,weight:269},{id:55,weight:150},{id:51,weight:1}]}
 };
 const GOLD_EXTRA_WEIGHT=12;
 const IMG_OK={};
-const EGG_IDS=[...new Set([...Object.values(EGGS).flatMap(e=>e.pool.map(p=>p.id)),...GOLD_EXTRA_IDS])].filter(id=>id>=11);
+const EGG_IDS=[...new Set([...Object.values(EGGS).flatMap(e=>e.pool.map(p=>p.id)),...GOLD_EXTRA_IDS,11,12,13])].filter(id=>id>=11);
 function eggPool(type){
   const e=EGGS[type||eggType]||EGGS.rainbow;
   if(e!==EGGS.gold)return e.pool;
@@ -3754,8 +3756,30 @@ function mergeInventoryLists(base,extra){
   if(changed)state.nextInventoryUid=Math.max(state.nextInventoryUid||1,next);
   return changed;
 }
+let csLocked=false,csLastFp="";
+function csFp(p){try{return [Math.floor(Number(p.total)||0),(p.inventory||[]).length,Number(p.bigUpdate&&p.bigUpdate.rebirths)||0,Number(p.bigUpdate&&p.bigUpdate.rp)||0].join("|")}catch{return ""}}
+function csConflict(){
+  if(csLocked)return;csLocked=true;
+  if(csTimer){clearTimeout(csTimer);csTimer=null}
+  try{localStorage.setItem("max_click_simulator_conflict_backup",lastSavedRaw||"")}catch{}
+  const o=document.createElement("div");o.id="cs-conflict";
+  o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:18px;color:#fff;text-align:center;font-family:inherit";
+  o.innerHTML='<div style="max-width:420px;border:3px solid #fff;padding:22px;background:#111"><div style="font-size:18px;font-weight:bold;margin-bottom:10px">THIS PAGE IS OUT OF DATE</div><div style="font-size:13px;line-height:1.5;margin-bottom:8px">Your account was played on another device. To protect your progress (rebirths, MAX, mutations) this page stopped saving.</div><div style="font-size:12px;line-height:1.5;opacity:.8;margin-bottom:16px">Bu hesap baska bir cihazda oynandi. Ilerlemen silinmesin diye bu sayfa kayit almayi durdurdu. Yenile, en son kayit yuklensin.</div><button id="cs-conflict-btn" type="button" style="font:inherit;font-size:14px;padding:12px 18px;border:3px solid #fff;background:#fff;color:#111;cursor:pointer;font-weight:bold">RELOAD &amp; LOAD LATEST SAVE</button></div>';
+  document.body.append(o);
+  document.getElementById("cs-conflict-btn").addEventListener("click",()=>{try{localStorage.setItem("max_force_cloud_pull","1")}catch{}location.reload()});
+}
+async function csStaleCheck(){
+  const id=sbCurrentUser()?.id;if(!id||csLocked||!csLastCloudAt||csPulling)return;
+  try{
+    const rows=await sbRequest(`${CS_TABLE}?select=save,updated_at&user_id=eq.${encodeURIComponent(id)}&limit=1`);
+    const r=rows&&rows[0];if(!r||!r.save)return;
+    const raw=typeof r.save==='string'?r.save:JSON.stringify(r.save),cp=parseSave(raw);
+    if(cp&&csAtNum(r.updated_at)>csAtNum(csLastCloudAt)&&csFp(cp)!==csLastFp&&localSig()!==lastPushedSig)csConflict();
+  }catch{}
+}
 async function csPull(quiet=false){
-  const id=sbCurrentUser()?.id;if(!id)return;
+  const id=sbCurrentUser()?.id;if(!id||csLocked)return;
+  let forced=false;try{forced=localStorage.getItem("max_force_cloud_pull")==="1"}catch{}
   if(forceFreshReset){
     /* v13: right after a reset wipe. If this account ALREADY has a cloud save written after the reset
        (e.g. played on another device), load that one instead of overwriting it with an empty save. */
@@ -3774,7 +3798,7 @@ async function csPull(quiet=false){
     forceFreshReset=false;
     try{localStorage.removeItem(FORCE_FRESH_KEY)}catch{}
   }
-  if(quiet&&(localSig()!==lastPushedSig||csTimer||csPulling))return;   /* never let the cloud overwrite unsynced local changes (rebirth / egg / spend) */
+  if(quiet&&(localSig()!==lastPushedSig||csTimer||csPulling)){if(localSig()!==lastPushedSig&&!csTimer&&!csPulling)csStaleCheck();return}   /* never let the cloud overwrite unsynced local changes (rebirth / egg / spend) */
   if(typeof checkGlobalReset==="function"&&!(await checkGlobalReset()))return;
   const sigAtStart=localSig();
   if(!quiet)csReady=false;
@@ -3808,7 +3832,7 @@ async function csPull(quiet=false){
          The save with MORE total progress wins as a whole; ties go to this device. */
       let cloudTotal=0;try{cloudTotal=Number(parsed.total)||0}catch{}
       if(quiet&&csRebirths(parsed)<(Number(bu.rebirths)||0)){csPulling=false;return}
-      if(localDirty&&!quiet&&!csCloudBeatsLocal(parsed,cloudTotal)&&beforeInv){
+      if(!forced&&localDirty&&!quiet&&!csCloudBeatsLocal(parsed,cloudTotal)&&beforeInv){
         csReady=true;csLastCloudAt=row.updated_at||csLastCloudAt;
         csStatus('CLOUD SAVE: KEPT THIS DEVICE (MORE PROGRESS)');
         csPulling=false;
@@ -3816,12 +3840,15 @@ async function csPull(quiet=false){
         return;
       }
       applyCloudRaw(raw,parsed);
+      if(forced){try{localStorage.removeItem("max_force_cloud_pull")}catch{}}
+      csLastFp=csFp(parsed);
       csReady=true;
       csLastCloudAt=row.updated_at||csLastCloudAt;
       lastPushedSig=localSig();csPulling=false;
       csStatus('CLOUD SAVE: LOADED '+state.inventory.length+' MAX · '+new Date().toLocaleTimeString());
       if(!quiet)notify('CLOUD SAVE LOADED','EVERYTHING ON YOUR ACCOUNT IS BACK');
     }else{
+      if(forced){try{localStorage.removeItem("max_force_cloud_pull")}catch{}}
       csReady=true;csPulling=false;await csPush();if(!quiet)notify('CLOUD SAVE CREATED','YOUR PROGRESS IS NOW ON YOUR ACCOUNT');
     }
   }catch(e){csPulling=false;csStatus('CLOUD SAVE ERROR: '+(e.message||'failed')+' (run the SQL setup)',true);try{csAutoRecover(e)}catch{}}
@@ -3834,7 +3861,7 @@ async function ensureResetMarker(){
   }catch{}
 }
 async function csPush(){
-  const id=sbCurrentUser()?.id;if(!csReady||!id)return;
+  const id=sbCurrentUser()?.id;if(!csReady||!id||csLocked)return;
   await ensureResetMarker();
   if(!lastPushedSig&&typeof checkGlobalReset==="function"&&!(await checkGlobalReset()))return;
   const fresh=forceFreshReset;
@@ -3846,15 +3873,17 @@ async function csPush(){
       if(raw&&csLastCloudAt&&csAtNum(cAt)>csAtNum(csLastCloudAt)){
         const cloud=loadGame(raw),cpar=parseSave(raw);
         if(csCloudBeatsLocal(cpar,cloud.total)){
-          applyCloudRaw(raw,cpar);csLastCloudAt=cAt;lastPushedSig=localSig();
+          applyCloudRaw(raw,cpar);csLastCloudAt=cAt;csLastFp=csFp(cpar);lastPushedSig=localSig();
           csStatus('CLOUD SAVE: LOADED NEWER SAVE FROM ANOTHER DEVICE');return;
         }
+        /* another device saved newer data and this page is the stale one: NEVER overwrite it */
+        if(csFp(cpar)!==csLastFp){csConflict();return}
       }
     }catch{}
   }
-  const pushAt=new Date().toISOString();
-  await sbRequest(`${CS_TABLE}?on_conflict=user_id`,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:id,save:lastSavedRaw||JSON.stringify(snapshot()),updated_at:pushAt,reset_at:lastGlobalReset||null})});
-  csLastCloudAt=pushAt;
+  const pushAt=new Date().toISOString(),pushRaw=lastSavedRaw||JSON.stringify(snapshot());
+  await sbRequest(`${CS_TABLE}?on_conflict=user_id`,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:id,save:pushRaw,updated_at:pushAt,reset_at:lastGlobalReset||null})});
+  csLastCloudAt=pushAt;try{csLastFp=csFp(parseSave(pushRaw))}catch{}
   if(fresh){
     forceFreshReset=false;
     try{localStorage.removeItem(FORCE_FRESH_KEY)}catch{}
@@ -3875,7 +3904,7 @@ function csAutoRecover(e){
   }
 }
 function csSchedule(){
-  if(!csReady||!sbCurrentUser())return;
+  if(!csReady||!sbCurrentUser()||csLocked)return;
   if(csTimer)return;
   if(localSig()===lastPushedSig)return;
   csTimer=setTimeout(()=>{
@@ -5329,6 +5358,17 @@ const fxBtn=$("weather-fx-toggle");
 function paintFxBtn(){if(!fxBtn)return;fxBtn.setAttribute("aria-pressed",String(fxOn));fxBtn.textContent=`WEATHER EFFECTS: ${fxOn?"ON":"OFF"}`}
 if(fxBtn)fxBtn.addEventListener("click",()=>{fxOn=!fxOn;write(FX_KEY,fxOn?"on":"off");paintFxBtn();errors=0;if(!fxOn){if(raf){cancelAnimationFrame(raf);raf=0}endLoop()}window.wxCardSync(true);ensureLoop()});
 paintFxBtn();
+/* LITE MODE: no animations/transitions/blur, no card effect overlays, weather effects off (default ON for phones/tablets) */
+(function(){
+  const K="max_lite",btn=$("lite-toggle");if(!btn)return;
+  let v=null;try{v=localStorage.getItem(K)}catch{}
+  let on;
+  if(v===null){on=!!(window.matchMedia&&matchMedia("(pointer:coarse) and (max-width:1024px)").matches);try{localStorage.setItem(K,on?"1":"0")}catch{}if(on&&fxOn)setTimeout(()=>{if(fxOn)fxBtn.click()},800)}
+  else on=v==="1";
+  const apply=()=>{document.body.classList.toggle("lite",on);btn.setAttribute("aria-pressed",String(on));btn.textContent="LITE MODE (LESS LAG): "+(on?"ON":"OFF")};
+  btn.addEventListener("click",()=>{on=!on;try{localStorage.setItem(K,on?"1":"0")}catch{}apply();if(on&&fxOn)fxBtn.click()});
+  apply();
+})();
 
 
 let rzT=0;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(resize,150)});
